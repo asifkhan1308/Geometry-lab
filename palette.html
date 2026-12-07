@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Palette — colour from images, tokens and contrast · eternldraft</title>
+<meta name="description" content="Pull a palette from any image or build a colour harmony, generate OKLCH tint scales, check WCAG contrast, and export CSS variables, Tailwind, design tokens, Adobe ASE and GPL swatches.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/palette">
+<meta property="og:title" content="Palette · eternldraft">
+<meta property="og:description" content="Image to palette, tint scales, contrast checks and swatch files for Figma, Adobe, Procreate and code.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/palette">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.pg{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.src{position:relative;border-radius:14px;overflow:hidden;background:var(--bg2);cursor:crosshair}
+.src canvas{width:100%;height:auto}
+.src .pin{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.swatch{position:relative;display:grid;grid-template-rows:110px auto;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.swatch .c{position:relative;cursor:pointer}
+.swatch .c input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.swatch .c .lk{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff;font-size:11px;z-index:2}
+.swatch .c .lk[aria-pressed=true]{background:#fff;color:#000}
+.swatch .m{padding:9px 10px;display:grid;gap:2px;font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.swatch .m b{font-family:var(--font);font-size:13px;color:var(--ink);font-weight:600;cursor:copy}
+.scales{display:grid;gap:4px}
+.scale{display:grid;grid-template-columns:70px repeat(11,1fr);gap:3px;align-items:stretch}
+.scale>span{font-family:var(--mono);font-size:10px;color:var(--ink3);align-self:center}
+.scale i{height:36px;border-radius:7px;cursor:copy;position:relative}
+.scale i:hover::after{content:attr(data-h);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 10px var(--mono);padding:3px 6px;border-radius:5px;white-space:nowrap;z-index:5;font-style:normal}
+.steps{display:grid;grid-template-columns:70px repeat(11,1fr);gap:3px;font-family:var(--mono);font-size:9.5px;color:var(--ink3);text-align:center}
+.cx{overflow-x:auto}
+.cx table{border-collapse:separate;border-spacing:3px;font-family:var(--mono);font-size:10.5px}
+.cx td,.cx th{width:62px;height:46px;border-radius:7px;text-align:center;font-weight:500}
+.cx th{color:var(--ink3);font-weight:400}
+.cx th i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle}
+.cx td small{display:block;font-size:9px;opacity:.85}
+.grad{height:76px;border-radius:14px}
+.mock{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
+.mock .ui{border-radius:20px;padding:18px;display:grid;gap:10px;align-content:start;min-height:200px}
+.mock .ui h4{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+.mock .ui p{margin:0;font-size:12px;opacity:.8}
+.mock .ui .b{justify-self:start;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600}
+.mock .post{border-radius:20px;display:grid;place-items:center;font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:.9;padding:16px;text-align:center}
+.stage[data-sim=protan]>:not(.stagebar){filter:url(#cb-protan)}.stage[data-sim=deutan]>:not(.stagebar){filter:url(#cb-deutan)}.stage[data-sim=tritan]>:not(.stagebar){filter:url(#cb-tritan)}.stage[data-sim=achroma]>:not(.stagebar){filter:url(#cb-achroma)}
+.lib-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.pal{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg2);text-align:left;font-size:13px;font-weight:500;transition:box-shadow .2s}
+.pal:hover{box-shadow:0 0 0 1px var(--line2)}
+.pal .strip{display:flex;height:22px;border-radius:6px;overflow:hidden;grid-column:1/-1}
+.pal .strip i{flex:1}
+.pal .x{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);font-size:14px}
+.pal .x:hover{background:var(--fill);color:var(--ink)}
+@media (max-width:1100px){.pg{grid-template-columns:1fr}}
+</style>
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Palette</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/palette" aria-current="page">Palette</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="cb-protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"/></filter>
+<filter id="cb-deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"/></filter>
+<filter id="cb-tritan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0"/></filter>
+<filter id="cb-achroma" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0"/></filter>
+</defs></svg>
+<main class="tool">
+  <section class="stage" aria-label="Palette">
+    <div class="stagebar"><h1><small>04 / Colour systems</small>Palette</h1><div class="chips" style="align-items:center"><div class="seg" role="group" aria-label="History"><button id="undoBtn" aria-label="Undo" title="Undo (⌘Z)" disabled>↶ Undo</button><button id="redoBtn" aria-label="Redo" title="Redo (⇧⌘Z)" disabled>Redo ↷</button></div><button class="btn sm" id="shuffleBtn">Shuffle unlocked</button><button class="btn sm" id="sortBtn">Sort by lightness</button><label class="sr" for="sim">Simulate colour vision</label><select id="sim" style="width:auto;min-height:30px;border-radius:999px;font-size:13px"><option value="">Normal vision</option><option value="protan">Protanopia (no red)</option><option value="deutan">Deuteranopia (no green)</option><option value="tritan">Tritanopia (no blue)</option><option value="achroma">Achromatopsia (no colour)</option></select></div></div>
+    <div class="pg">
+      <div class="card">
+        <div class="lbl"><span>Source</span><span class="note" id="srcName">sample portrait</span></div>
+        <div class="src" id="src"><canvas id="srcCv" aria-label="Source image. Click to pick a colour."></canvas></div>
+        <p class="note" style="margin:8px 0 0">Pins mark where each colour was found. Click the image to replace the selected swatch with the colour under the cursor.</p>
+      </div>
+      <div class="stack" style="gap:14px">
+        <div class="card"><div class="lbl"><span>Swatches</span><span class="note">Click a colour to edit · ◆ locks it</span></div><div class="sw" id="sw"></div></div>
+        <div class="card"><div class="lbl"><span>In use</span><span class="note">Interface card · poster</span></div><div class="mock" id="mock"></div></div>
+      </div>
+    </div>
+    <div class="card"><div class="lbl"><span>Tint &amp; shade scales · OKLCH</span><span class="note">Hover for hex · click to copy</span></div><div class="scales" id="scales"></div></div>
+    <div class="pg" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div class="card"><div class="lbl"><span>Contrast · WCAG 2.2</span><span class="note">Text colour on background</span></div><div class="cx" id="cx"></div></div>
+      <div class="card"><div class="lbl"><span>Gradient</span><button class="btn sm" id="gradCopy">Copy CSS</button></div><div class="grad" id="grad"></div><div class="row two" style="margin-top:10px"><label for="gradSpace">Interpolate in</label><select id="gradSpace"><option value="oklch">OKLCH (vivid)</option><option value="oklab">OKLab (smooth)</option><option value="srgb">sRGB (classic)</option></select></div></div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Source</h2>
+      <div class="stack">
+        <div class="drop" id="drop"><b>Drop an image</b><span>Photo, artwork, a screenshot of a frame · or paste with ⌘/Ctrl V</span></div>
+        <div class="row"><label for="count">Colours</label><input type="range" id="count" min="3" max="10" step="1" value="6"><output class="v" id="countV">6</output></div>
+        <div class="row two"><label for="mood">Pick</label><select id="mood"><option value="balanced">Balanced</option><option value="vivid">Most vivid</option><option value="dominant">Most common</option><option value="muted">Muted</option></select></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Or build a harmony</h2>
+      <div class="stack">
+        <div class="row two"><label for="base">Base colour</label><input type="color" id="base" value="#ff6b57"></div>
+        <div class="chips" id="harm"><button class="chip" data-h="mono">Mono</button><button class="chip" data-h="analog">Analogous</button><button class="chip" data-h="comp">Complement</button><button class="chip" data-h="split">Split</button><button class="chip" data-h="triad">Triad</button><button class="chip" data-h="tetrad">Tetrad</button></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">★</span>Saved palettes</h2>
+      <p class="help">Keep palettes for later. They stay in this browser.</p>
+      <div class="stack">
+        <div class="lib-add"><input type="text" id="palName" placeholder="Name this palette" maxlength="40" aria-label="Palette name"><button class="btn sm pri" id="palSave">Save</button></div>
+        <div id="pals" class="stack" style="gap:6px"></div>
+        <p class="note" id="palsEmpty">No saved palettes yet.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Names</h2>
+      <p class="help">Token names used in every export.</p>
+      <div class="row two"><label for="naming">Style</label><select id="naming"><option value="role">Roles (primary, accent…)</option><option value="color">Colour names</option><option value="index">Numbered</option></select></div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Export</h2>
+      <div class="tabs" role="tablist" id="exTabs"></div>
+      <div class="codebox"><pre id="exOut"></pre><button class="btn sm" id="exCopy">Copy</button></div>
+      <div class="split2" style="margin-top:10px"><button class="btn sm" id="aseBtn">Adobe .ASE</button><button class="btn sm" id="gplBtn">GPL (Procreate / GIMP)</button><button class="btn sm" id="svgBtn">SVG swatch sheet</button><button class="btn sm" id="pngBtn">PNG swatch sheet</button></div>
+      <p class="note" style="margin-top:8px">.ASE opens in Illustrator, Photoshop, InDesign and After Effects (Swatches › Import). GPL imports into Procreate, GIMP, Krita and Inkscape.</p>
+    </div>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h4>Tools</h4><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h4>For</h4><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h4>Studio</h4><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h4>Credits</h4><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script src="/assets/palette.js"></script>
+</body></html>

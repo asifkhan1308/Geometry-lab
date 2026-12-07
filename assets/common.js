@@ -1,0 +1,189 @@
+// eternldraft Studio — shared shell: theme, menu, ⌘K command palette, shortcuts, PWA, toasts and file helpers (exposes window.ED)
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const MOD = isMac ? "⌘" : "Ctrl ";
+
+  // ------------------------------------------------------------ appearance
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  const stored = () => { try { return localStorage.getItem("ed-theme"); } catch { return null; } };
+  function setTheme(t, persist = true) {
+    root.dataset.theme = t;
+    if (persist) try { localStorage.setItem("ed-theme", t); } catch {}
+    $$("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(t === "dark")));
+    dispatchEvent(new CustomEvent("ed:theme", { detail: t }));
+  }
+  if (!root.dataset.theme) setTheme(stored() || (mq.matches ? "dark" : "light"), false);
+  mq.addEventListener?.("change", (e) => { if (!stored()) setTheme(e.matches ? "dark" : "light", false); });
+  const toggleTheme = () => { setTheme(root.dataset.theme === "dark" ? "light" : "dark"); toast(root.dataset.theme === "dark" ? "Dark appearance" : "Light appearance"); };
+
+  // ------------------------------------------------------------ toast
+  let toastEl, toastT;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  async function copy(text, label = "Copied") {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    toast(label);
+  }
+
+  function download(blobOrUrl, name) {
+    const url = typeof blobOrUrl === "string" ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    if (typeof blobOrUrl !== "string") setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  // drag-and-drop + click-to-pick for a .drop zone
+  function dropZone(el, accept, onFile) {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = accept; inp.hidden = true; el.after(inp);
+    el.tabIndex = 0; el.setAttribute("role", "button");
+    el.addEventListener("click", () => inp.click());
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+    inp.addEventListener("change", () => { if (inp.files[0]) onFile(inp.files[0]); inp.value = ""; });
+    ["dragenter", "dragover"].forEach((t) => el.addEventListener(t, (e) => { e.preventDefault(); el.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((t) => el.addEventListener(t, (e) => { e.preventDefault(); el.classList.remove("over"); }));
+    el.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) onFile(f); });
+    return inp;
+  }
+
+  const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+
+  // range inputs: paint the filled part of the track
+  const paint = (el) => { const mn = +el.min || 0, mx = +el.max || 100; el.style.setProperty("--p", ((+el.value - mn) / (mx - mn || 1)) * 100 + "%"); };
+  document.addEventListener("input", (e) => { if (e.target.type === "range") paint(e.target); });
+  const paintAll = (r = document) => $$("input[type=range]", r).forEach(paint);
+
+  // ------------------------------------------------------------ dialogs
+  function sheet(html, label) {
+    const ovl = document.createElement("div"); ovl.className = "sheet-ovl";
+    ovl.innerHTML = `<div class="sheet-box" role="dialog" aria-modal="true" aria-label="${label}">${html}<div style="margin-top:22px;text-align:right"><button class="btn pri" data-close>Done</button></div></div>`;
+    const prev = document.activeElement;
+    const close = () => { ovl.remove(); removeEventListener("keydown", esc, true); prev?.focus?.(); };
+    const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    ovl.addEventListener("click", (e) => { if (e.target === ovl || e.target.closest("[data-close]")) close(); });
+    addEventListener("keydown", esc, true);
+    document.body.appendChild(ovl); $("[data-close]", ovl).focus();
+    return { el: ovl, close };
+  }
+
+  const shortcuts = [
+    [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / P", "Go to Overview, Lab, Foil, Motion, Palette"],
+  ];
+  function showKeys() {
+    const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
+    sheet(`<h3>Keyboard shortcuts</h3><p class="note">Shortcuts work when you are not typing in a field.</p><div class="keys">${rows}</div>`, "Keyboard shortcuts");
+  }
+
+  // ------------------------------------------------------------ PWA
+  let installEvt = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
+  async function install() {
+    if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; toast(r.outcome === "accepted" ? "Installed" : "Not installed"); return; }
+    if (matchMedia("(display-mode: standalone)").matches) return toast("Already running as an app");
+    sheet(`<h3>Install eternldraft Studio</h3><p class="note" style="font-size:14px;line-height:1.55">Use it like a native app, offline included.</p><div class="keys"><kbd>Safari</kbd><span>Share › Add to Dock (Mac) or Add to Home Screen (iPhone, iPad)</span><kbd>Chrome · Edge</kbd><span>The install icon at the right of the address bar</span></div>`, "Install");
+  }
+  if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+
+  // ------------------------------------------------------------ ⌘K command palette
+  const PAGES = [
+    { t: "Overview", d: "All tools", i: "◎", go: "/", k: "home studio start" },
+    { t: "Geometry Lab", d: "Sacred geometry, logos and patterns", i: "⬡", go: "/lab", k: "geometry logo pattern grid vector svg" },
+    { t: "Holo Foil Studio", d: "Holographic foil cards and objects", i: "✦", go: "/holo", k: "foil holographic 3d card emboss render video" },
+    { t: "Motion Curves", d: "Easing and spring editor", i: "〰", go: "/motion", k: "easing bezier spring animation after effects css" },
+    { t: "Palette", d: "Image to palette, scales and tokens", i: "◐", go: "/palette", k: "colour color palette tokens contrast swatch" },
+    { t: "Privacy", d: "What stays on your device", i: "🔒", go: "/privacy", k: "privacy data" },
+  ];
+  const commands = [];
+  const baseActions = () => [
+    { t: root.dataset.theme === "dark" ? "Use light appearance" : "Use dark appearance", i: "◑", run: toggleTheme, k: "theme dark light mode appearance" },
+    { t: "Keyboard shortcuts", i: "⌨", run: showKeys, k: "keys help" },
+    { t: "Install as an app", i: "⇣", run: install, k: "pwa install offline" },
+    { t: "Copy link to this page", i: "🔗", run: () => copy(location.href, "Link copied"), k: "share url" },
+  ];
+  let cmdOpen = false;
+  function openCmdk() {
+    if (cmdOpen) return; cmdOpen = true;
+    const ovl = document.createElement("div"); ovl.className = "cmdk";
+    ovl.innerHTML = `<div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Search"><div class="cmdk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search tools and actions" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="cmdkList" autocomplete="off" spellcheck="false"></div><div class="cmdk-list" id="cmdkList" role="listbox"></div></div>`;
+    document.body.appendChild(ovl);
+    const inp = $("input", ovl), list = $(".cmdk-list", ovl), prev = document.activeElement;
+    let items = [], sel = 0;
+    const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+    const groups = () => [
+      ["This page", commands],
+      ["Go to", PAGES.filter((p) => p.go !== here).map((p) => ({ ...p, run: () => (location.href = p.go) }))],
+      ["Studio", baseActions()],
+    ];
+    const score = (it, q) => { if (!q) return 1; const s = (it.t + " " + (it.d || "") + " " + (it.k || "")).toLowerCase(); return q.split(/\s+/).every((w) => s.includes(w)) ? (it.t.toLowerCase().startsWith(q) ? 3 : 2) : 0; };
+    function draw() {
+      const q = inp.value.trim().toLowerCase(); items = []; let html = "";
+      for (const [g, arr] of groups()) {
+        const hit = arr.map((it) => [it, score(it, q)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+        if (!hit.length) continue;
+        html += `<h6>${g}</h6>` + hit.map((it) => { items.push(it); const n = items.length - 1; return `<button class="cmdk-item" role="option" data-n="${n}" aria-selected="${n === sel}"><i>${it.i || "›"}</i><span>${it.t}</span>${it.d ? `<small>${it.d}</small>` : it.key ? `<small>${it.key}</small>` : ""}</button>`; }).join("");
+      }
+      list.innerHTML = html || `<div class="cmdk-empty">No results for “${inp.value.replace(/</g, "&lt;")}”</div>`;
+    }
+    const mark = () => { $$(".cmdk-item", list).forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.n === sel))); $(`[data-n="${sel}"]`, list)?.scrollIntoView({ block: "nearest" }); };
+    const close = () => { cmdOpen = false; ovl.remove(); prev?.focus?.(); };
+    const run = (n) => { const it = items[n]; if (!it) return; close(); setTimeout(() => it.run(), 0); };
+    inp.addEventListener("input", () => { sel = 0; draw(); });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); mark(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
+      else if (e.key === "Enter") { e.preventDefault(); run(sel); }
+      else if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+    list.addEventListener("click", (e) => { const b = e.target.closest(".cmdk-item"); if (b) run(+b.dataset.n); });
+    list.addEventListener("mousemove", (e) => { const b = e.target.closest(".cmdk-item"); if (b && +b.dataset.n !== sel) { sel = +b.dataset.n; mark(); } });
+    ovl.addEventListener("click", (e) => { if (e.target === ovl) close(); });
+    draw(); inp.focus();
+  }
+
+  // ------------------------------------------------------------ keyboard
+  const typing = (e) => e.target.closest?.("input,textarea,select,[contenteditable]") && !e.target.matches?.("input[type=range],input[type=color],input[type=checkbox]");
+  let gPending = 0;
+  addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdk(); return; }
+    if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || cmdOpen || $(".sheet-ovl")) return;
+    if (e.key === "/") { e.preventDefault(); openCmdk(); }
+    else if (e.key === "?") { e.preventDefault(); showKeys(); }
+    else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
+    else if (e.key === "g") { gPending = Date.now(); }
+    else if (gPending && Date.now() - gPending < 1200) {
+      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", p: "/palette" }[e.key]; gPending = 0;
+      if (to) { e.preventDefault(); location.href = to; }
+    }
+  });
+
+  // ------------------------------------------------------------ wire the shell
+  function wire() {
+    const mb = $(".menu-btn"), tl = $(".tools");
+    if (mb && tl) {
+      mb.addEventListener("click", (e) => { e.stopPropagation(); const o = tl.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
+      document.addEventListener("click", (e) => { if (!tl.contains(e.target)) { tl.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); } });
+    }
+    $$("[data-cmdk]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openCmdk(); }));
+    $$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); toggleTheme(); }));
+    $$("[data-keys]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); showKeys(); }));
+    $$("[data-install]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); install(); }));
+    setTheme(root.dataset.theme, false);
+    const kb = $(".kbd-hint kbd"); if (kb && !isMac) kb.textContent = "Ctrl K";
+    paintAll();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+
+  // tools register their own commands and shortcuts: ED.command({t, run, i, k, key}) · ED.shortcut(key, description)
+  const command = (c) => commands.push(c);
+  const shortcut = (k, d) => shortcuts.push([k, d]);
+
+  window.ED = { $, $$, toast, copy, download, dropZone, paintAll, stamp, sheet, command, shortcut, setTheme, openCmdk, isMac, MOD };
+})();

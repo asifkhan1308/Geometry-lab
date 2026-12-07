@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Privacy · eternldraft Studio</title>
+<meta name="description" content="eternldraft Studio runs entirely in your browser. Your files are never uploaded, there is no account and no tracking.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/privacy">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.doc{width:min(760px,calc(100% - 40px));margin:0 auto;padding:80px 0 110px}
+.doc .eyebrow-t{font-size:17px}
+.doc h1{margin:8px 0 0;font-family:var(--display);font-size:clamp(40px,6vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.doc .lead{font-size:21px;line-height:1.45;color:var(--ink3);margin:18px 0 44px}
+.doc h2{margin:44px 0 10px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.doc p,.doc li{font-size:17px;line-height:1.6;color:var(--ink2)}
+.doc ul{padding-left:20px}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
+.points div{padding:22px;border-radius:20px;background:var(--bg2)}
+.points b{display:block;font-size:17px;margin-bottom:4px}
+.points span{font-size:14px;color:var(--ink3);line-height:1.45}
+@media (max-width:700px){.points{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Privacy</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/palette">Palette</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+<main class="doc">
+  <span class="eyebrow-t">Privacy</span>
+  <h1>Your work stays yours.</h1>
+  <p class="lead">eternldraft Studio is a set of tools that run entirely in your browser. There is nothing to sign up for and nothing to upload.</p>
+  <div class="points">
+    <div><b>On-device</b><span>Images, video, audio, logos and 3D models are processed by your own CPU and GPU.</span></div>
+    <div><b>No account</b><span>No sign-up, no email, no profile. Exports carry no watermark.</span></div>
+    <div><b>No tracking</b><span>No analytics, advertising or third-party scripts are loaded.</span></div>
+  </div>
+  <h2>What is stored, and where</h2>
+  <p>To let you pick up where you left off, a few things are saved in your browser’s local storage on this device only:</p>
+  <ul>
+    <li>Tool settings (for example the foil, curve or palette options you last used).</li>
+    <li>Curves you save in Motion Curves and palettes you save in Palette.</li>
+    <li>Your light or dark appearance choice and the discipline you picked on the home page.</li>
+  </ul>
+  <p>Clearing your browser’s site data for this website removes all of it. Nothing is synced to a server.</p>
+  <h2>Offline use</h2>
+  <p>If you install the studio as an app, a service worker keeps a copy of the pages and code on your device so the tools open offline. It caches the site’s own files only, never your work.</p>
+  <h2>Hosting</h2>
+  <p>The site is served as static files by its hosting provider, which may keep standard server logs (such as IP address and requested page) for security and reliability, as any website does.</p>
+  <h2>Open-source parts</h2>
+  <p>Holographic rendering uses <a class="lnk" href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot</a> (MIT) and <a class="lnk" href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT), both served from this site.</p>
+  <h2>Questions</h2>
+  <p>Message <a class="lnk" href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">@eternldraft on Instagram</a>.</p>
+  <p class="note" style="margin-top:30px">Last updated 7 December 2026.</p>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h4>Tools</h4><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h4>For</h4><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h4>Studio</h4><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h4>Credits</h4><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+</body></html>

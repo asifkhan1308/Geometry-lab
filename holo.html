@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Holo Foil Studio · eternldraft</title>
+<meta name="description" content="Put your logo on a foil-stamped card, a holographic trading card or a 3D object. Seven physically rendered holographic foils. Export PNG up to 4K, video loops and PNG sequences, or copy the code for your site.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/holo">
+<meta property="og:title" content="Holo Foil Studio · eternldraft">
+<meta property="og:description" content="Physically rendered holographic foil for logos, cards and 3D objects — in your browser.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/holo">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.frame-wrap{flex:1;min-height:420px;display:grid;place-items:center;position:relative}
+.frame{position:relative;width:100%;height:100%;max-height:calc(100dvh - var(--nav) - 150px);border-radius:var(--r-lg);overflow:hidden;background:#0b0b0c;box-shadow:var(--shadow);touch-action:none;cursor:grab}
+.frame:active{cursor:grabbing}
+.frame canvas{width:100%!important;height:100%!important}
+.brk{position:absolute;width:14px;height:14px;border-color:rgba(255,255,255,.35);border-style:solid;pointer-events:none;z-index:2}
+.brk.a{top:10px;left:10px;border-width:1px 0 0 1px}.brk.b{top:10px;right:10px;border-width:1px 1px 0 0}.brk.c{bottom:10px;left:10px;border-width:0 0 1px 1px}.brk.d{bottom:10px;right:10px;border-width:0 1px 1px 0}
+.ann{position:absolute;z-index:2;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.62);pointer-events:none;font-variant-numeric:tabular-nums;mix-blend-mode:difference}
+.ann.tl{top:14px;left:32px}.ann.tr{top:14px;right:32px}.ann.bl{bottom:14px;left:32px}.ann.br{bottom:14px;right:32px}
+.status{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:rgba(11,11,12,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:13px;font-weight:500;color:#f5f5f7;transition:opacity .4s var(--ease)}
+.status.off{opacity:0;pointer-events:none}
+.status .sp{width:26px;height:26px;margin:0 auto 12px;border-radius:50%;background:conic-gradient(from 0deg,#ff8a7a,#ffd27a,#9cf2c2,#7ad7ff,#b59cff,#ff8a7a);-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rec{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#ff3b30;color:#fff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.rec::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.ratios{display:flex;gap:4px}
+.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mat{position:relative;display:grid;gap:6px;padding:6px;border-radius:14px;background:var(--bg2);text-align:left;transition:box-shadow .2s,transform .2s var(--spring)}.mat:active{transform:scale(.97)}
+.mat:hover{box-shadow:0 0 0 1px var(--line2)}
+.mat[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.mat:disabled{opacity:.3;pointer-events:none}
+.mat i{display:block;aspect-ratio:1.4;border-radius:8px;background-size:200% 200%;animation:sheen 6s ease-in-out infinite alternate}
+.mat b{font-size:12px;font-weight:600;line-height:1.2;padding:0 2px}
+.mat small{display:block;font-size:11px;color:var(--ink3);font-weight:400}
+@keyframes sheen{to{background-position:100% 100%}}
+.m-prism{background:linear-gradient(120deg,#c9ccd2,#f3a9b5 18%,#f8e7a0 30%,#a9f1c9 44%,#9ad6ff 58%,#c9b2ff 72%,#d6d8dc 86%,#f3a9b5)}
+.m-shatter{background:conic-gradient(from 30deg at 30% 40%,#b48a3b,#f7d77c,#8f6a2a,#ffe9a8,#c3e9ff,#b48a3b,#e9c063,#ffb3c5,#b48a3b)}
+.m-nebula{background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#9ff 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#f9c 0 1px,transparent 2px),linear-gradient(135deg,#071a4a,#1a3f9e 45%,#4a2aa0 70%,#0a1f5c)}
+.m-sparkle{background:radial-gradient(circle,#fff 0 .8px,transparent 1.4px) 0 0/7px 7px,linear-gradient(135deg,#8fd0ff,#bfe7ff 50%,#7fb8f0)}
+.m-vortex{background:repeating-conic-gradient(from 0deg at 50% 50%,#c89b3c 0 8deg,#ffe7a3 14deg,#9a6f22 22deg,#ffd47a 30deg)}
+.m-volume{background:radial-gradient(circle at 50% 45%,#7dffb5 0 12%,transparent 34%),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 6px),linear-gradient(135deg,#06261c,#0d4a36)}
+.m-emboss{background:radial-gradient(circle at 50% 50%,transparent 0 18%,#f3f1ea 19%),linear-gradient(120deg,#f3a9b5,#f8e7a0,#a9f1c9,#9ad6ff,#c9b2ff)}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.look{display:grid;gap:6px;padding:0;text-align:left;font-size:12px;font-weight:500;color:var(--ink2);transition:transform .2s var(--spring)}
+.look i{display:block;aspect-ratio:1.5;border-radius:12px;background-size:200% 200%;animation:sheen 6s ease-in-out infinite alternate;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
+.look i{position:relative}
+.lk-foil,.lk-gold,.lk-silver{animation:none!important}
+.lk-foil{background:#151513}.lk-gold{background:#efe9dc}.lk-silver{background:#1d2b4a}
+.lk-foil::after,.lk-gold::after,.lk-silver::after{content:"";position:absolute;inset:18% 30%;-webkit-mask:url(/logo.svg) center/contain no-repeat;mask:url(/logo.svg) center/contain no-repeat;background-size:300% 300%;animation:sheen 5s ease-in-out infinite alternate}
+.lk-foil::after{background-image:linear-gradient(120deg,#f3a9b5,#f8e7a0,#a9f1c9,#9ad6ff,#c9b2ff,#f3a9b5)}
+.lk-gold::after{background-image:linear-gradient(120deg,#9a6f22,#ffe7a3,#c89b3c,#fff3c9,#9a6f22)}
+.lk-silver::after{background-image:linear-gradient(120deg,#8e9399,#ffffff,#a9afb7,#f2f4f7,#7d838b)}
+.look:hover{color:var(--ink)}.look:active{transform:scale(.96)}
+.look[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.objs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.obj{display:grid;justify-items:center;gap:5px;padding:11px 4px 9px;border-radius:14px;background:var(--bg2);font-size:11.5px;font-weight:500;color:var(--ink2);transition:all .2s var(--ease)}.obj:active{transform:scale(.96)}
+.obj svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}
+.obj:hover{color:var(--ink);background:var(--fill)}
+.obj[aria-pressed=true]{color:var(--on-accent);background:var(--accent)}
+.only{display:none}.only.show{display:grid}
+.logo-prev{display:flex;align-items:center;gap:10px}
+.logo-prev img{width:52px;height:52px;object-fit:contain;border-radius:12px;background:repeating-conic-gradient(#222 0 25%,#191919 0 50%) 0 0/10px 10px;}
+.kbd{font:500 11px var(--font);padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--ink2)}
+.legal{padding:18px 22px 26px;font-size:12px;line-height:1.5;color:var(--ink3)}
+.legal a{color:var(--link)}
+.fail{display:grid;gap:10px;max-width:360px;text-align:center;padding:20px;font-size:14px;color:#d2d2d7}
+</style>
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Holo Foil</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo" aria-current="page">Holo Foil</a><a href="/motion">Motion</a><a href="/palette">Palette</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>02 / Holographic materials</small>Holo Foil Studio</h1>
+      <div class="ratios" role="group" aria-label="Frame ratio">
+        <button class="chip" data-ratio="fill" aria-pressed="true">Fill</button>
+        <button class="chip" data-ratio="1">1:1</button>
+        <button class="chip" data-ratio="0.8">4:5</button>
+        <button class="chip" data-ratio="0.5625">9:16</button>
+        <button class="chip" data-ratio="1.7778">16:9</button>
+      </div>
+    </div>
+    <div class="frame-wrap" id="wrap">
+      <div class="frame" id="frame">
+        <span class="brk a"></span><span class="brk b"></span><span class="brk c"></span><span class="brk d"></span>
+        <span class="ann tl" id="annMat">Prism rainbow</span>
+        <span class="ann tr" id="annDim">—</span>
+        <span class="ann bl" id="annObj">Card · 63 × 88 mm</span>
+        <span class="ann br" id="annFps">— fps</span>
+        <div class="rec" id="rec" hidden>Recording 0.0s</div>
+        <div class="status" id="status"><div><div class="sp"></div><span id="statusTxt">Compiling foil shader…</span></div></div>
+      </div>
+    </div>
+    <p class="note">Drag or move the pointer over the preview to tilt it. Colour comes from real diffraction, so it changes as the light angle changes. <span class="kbd">Space</span> pause · <span class="kbd">R</span> reset view</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">★</span>Looks</h2>
+      <p class="help">Start from a finished look, then change anything below.</p>
+      <div class="looks" id="looks"><button class="look" data-look="foil"><i class="lk-foil"></i><span>Foil business card</span></button><button class="look" data-look="gold"><i class="lk-gold"></i><span>Gold on cream</span></button><button class="look" data-look="silver"><i class="lk-silver"></i><span>Silver on navy</span></button><button class="look" data-look="trading"><i class="m-prism"></i><span>Trading card</span></button><button class="look" data-look="ice"><i class="m-shatter" style="filter:hue-rotate(160deg) saturate(.6) brightness(1.1)"></i><span>Cracked ice</span></button><button class="look" data-look="orb"><i class="m-nebula"></i><span>Galaxy orb</span></button><button class="look" data-look="chrome"><i class="m-sparkle"></i><span>Sparkle knot</span></button><button class="look" data-look="hologram"><i class="m-volume"></i><span>Hologram</span></button><button class="look" data-look="medal"><i class="m-vortex"></i><span>Vortex badge</span></button></div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">1</span>Object</h2>
+      <div class="objs" role="group" aria-label="Object">
+        <button class="obj" data-obj="card" aria-pressed="true"><svg viewBox="0 0 26 26"><rect x="6" y="3" width="14" height="20" rx="2"/></svg>Card</button>
+        <button class="obj" data-obj="paper"><svg viewBox="0 0 26 26"><rect x="4" y="6" width="18" height="14" rx="1"/><circle cx="13" cy="13" r="3"/></svg>Paper</button>
+        <button class="obj" data-obj="coin"><svg viewBox="0 0 26 26"><ellipse cx="13" cy="13" rx="9" ry="9"/><ellipse cx="13" cy="13" rx="5.5" ry="5.5"/></svg>Badge</button>
+        <button class="obj" data-obj="sphere"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="9"/><ellipse cx="13" cy="13" rx="9" ry="3.4"/></svg>Sphere</button>
+        <button class="obj" data-obj="torus"><svg viewBox="0 0 26 26"><ellipse cx="13" cy="13" rx="10" ry="6"/><ellipse cx="13" cy="12.4" rx="4" ry="1.8"/></svg>Torus</button>
+        <button class="obj" data-obj="knot"><svg viewBox="0 0 26 26"><path d="M8 18c-5-4 0-13 6-9s4 12-2 10-5-10 2-12 9 6 4 10"/></svg>Knot</button>
+        <button class="obj" data-obj="box"><svg viewBox="0 0 26 26"><path d="M5 9l8-4 8 4v9l-8 4-8-4z M5 9l8 4 8-4 M13 13v9"/></svg>Box</button>
+        <button class="obj" data-obj="model"><svg viewBox="0 0 26 26"><path d="M13 3l9 5v10l-9 5-9-5V8z"/><path d="M9 13h8M13 9v8"/></svg>Your GLB</button>
+      </div>
+      <div class="drop only" id="glbDrop" style="margin-top:10px"><b>Drop a .glb / .gltf model</b><span>Drawn with your model’s geometry. Draco and meshopt files work.</span></div>
+      <div class="row only" id="sizeRow" style="margin-top:8px"><label for="sizeMm">Real size</label><input type="range" id="sizeMm" min="20" max="600" step="5" value="120"><output class="v" id="sizeV">120mm</output></div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">2</span>Material</h2>
+      <div class="mats" role="group" aria-label="Material" id="mats">
+        <button class="mat" data-m="prism" aria-pressed="true"><i class="m-prism"></i><b>Prism Rainbow<small>Classic trading card</small></b></button>
+        <button class="mat" data-m="shatter"><i class="m-shatter"></i><b>Gold Shatter<small>Cracked ice</small></b></button>
+        <button class="mat" data-m="nebula"><i class="m-nebula"></i><b>Nebula Glitter<small>Galaxy flakes</small></b></button>
+        <button class="mat" data-m="sparkle"><i class="m-sparkle"></i><b>Sky Sparkle<small>Speckle film</small></b></button>
+        <button class="mat" data-m="vortex"><i class="m-vortex"></i><b>Gilded Vortex<small>Kinetic swirl</small></b></button>
+        <button class="mat" data-m="volume"><i class="m-volume"></i><b>Volume Hologram<small>3D inside the film</small></b></button>
+        <button class="mat" data-m="emboss" disabled><i class="m-emboss"></i><b>Foil Emboss<small>Paper only</small></b></button>
+      </div>
+      <div class="row two only" id="subjRow" style="margin-top:10px"><label for="subject">Subject</label><select id="subject"><option>eagle</option><option>chip</option><option>wolf</option><option>globe</option><option>skull</option><option>falcon</option><option>emblem</option></select></div>
+    </div>
+
+    <div class="sec only" id="paperSec">
+      <h2><span class="n">3</span>Logo &amp; paper</h2>
+      <p class="help">Your mark is hot-stamped in foil and pressed into heavy paper. SVG or PNG with transparency works best.</p>
+      <div class="stack">
+        <div class="logo-prev"><img id="logoImg" alt="Current logo" src="/logo.svg"><div class="drop" id="logoDrop" style="flex:1;padding:12px"><b>Drop your logo</b><span>SVG · PNG · WebP</span></div></div>
+        <div class="row two"><label for="foil">Foil</label><select id="foil"><option value="rainbow">Rainbow</option><option value="concentric">Concentric rings</option><option value="sparkle">Sparkle cells</option><option value="silver">Silver mirror</option><option value="gold">Gold mirror</option></select></div>
+        <div class="row two"><label for="profile">Relief</label><select id="profile"><option value="round">Rounded emboss</option><option value="bevel">Bevelled</option><option value="dome">Domed</option><option value="deboss">Deboss (pressed in)</option></select></div>
+        <div class="row"><label for="lw">Logo width</label><input type="range" id="lw" min="8" max="56" step="1" value="38"><output class="v" id="lwV">38mm</output></div>
+        <div class="row"><label for="lh">Relief height</label><input type="range" id="lh" min="0" max="600" step="10" value="350"><output class="v" id="lhV">350µm</output></div>
+        <div class="row"><label for="ly">Position Y</label><input type="range" id="ly" min="10" max="78" step="0.5" value="44"><output class="v" id="lyV">44mm</output></div>
+        <div class="row two"><label for="stock">Paper stock</label><select id="stock"><option>cotton</option><option>felt</option><option>smooth</option><option>laid</option><option>linen</option><option>kraft</option></select></div>
+        <div class="row two"><label for="paper">Paper colour</label><div style="display:flex;gap:6px;align-items:center"><input type="color" id="paper" value="#151513"><div class="chips" id="paperSw"><button class="chip" data-c="#151513">Ink</button><button class="chip" data-c="#f3f1ea">Cream</button><button class="chip" data-c="#1d2b4a">Navy</button><button class="chip" data-c="#5b1f24">Oxblood</button></div></div></div>
+        <div class="row two"><label for="sticker">Hologram sticker</label><select id="sticker"><option value="">None</option><option>globe</option><option>eagle</option><option>emblem</option><option>chip</option><option>wolf</option><option>falcon</option><option>skull</option></select></div>
+        <div class="drop" id="printDrop"><b>Optional: printed artwork under the foil</b><span>A photo or design printed on the paper</span></div>
+        <button class="btn sm ghost" id="printClear" hidden>Remove printed artwork</button>
+      </div>
+    </div>
+
+    <div class="sec only" id="cardSec">
+      <h2><span class="n">3</span>Card finish</h2>
+      <div class="stack">
+        <div class="row two"><label for="print">Print layout</label><select id="print"><option value="none">Foil edge to edge</option><option value="frame">Framed card</option><option value="window">Picture window</option><option value="art">Full printed design</option></select></div>
+        <div class="row two"><label for="texture">Texture</label><select id="texture"><option value="crosshatch">Crosshatch</option><option value="lines">Fine lines</option><option value="none">Smooth</option></select></div>
+        <div class="row"><label for="wear">Wear</label><input type="range" id="wear" min="0" max="1" step="0.01" value="0.05"><output class="v" id="wearV">0.05</output></div>
+        <div class="row two"><label for="back">Back colour</label><input type="color" id="back" value="#22304a"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">4</span>Light &amp; camera</h2>
+      <div class="stack">
+        <div class="chips" role="group" aria-label="Lighting preset" id="presets">
+          <button class="chip" data-p="studio" aria-pressed="true">Studio</button><button class="chip" data-p="spot">Spot</button><button class="chip" data-p="softbox">Softbox</button><button class="chip" data-p="strip">Strip</button><button class="chip" data-p="dark">Dark</button><button class="chip" data-p="desk">Desk</button><button class="chip" data-p="office">Office</button><button class="chip" data-p="raking">Raking</button>
+        </div>
+        <div class="row two"><label for="bg">Background</label><div style="display:flex;gap:6px;align-items:center"><input type="color" id="bg" value="#0a0a09"><div class="chips"><button class="chip" data-bg="#0a0a09">Black</button><button class="chip" data-bg="#ffffff">White</button><button class="chip" data-bg="#e9e4da">Bone</button><button class="chip" data-bg="#3a4458">Slate</button></div></div></div>
+        <div class="row"><label for="ev">Exposure</label><input type="range" id="ev" min="-2" max="2" step="0.05" value="0.5"><output class="v" id="evV">+0.50</output></div>
+        <div class="row"><label for="grain">Film grain</label><input type="range" id="grain" min="0" max="0.5" step="0.01" value="0.08"><output class="v" id="grainV">0.08</output></div>
+        <div class="row"><label for="glare">Glare</label><input type="range" id="glare" min="0" max="0.1" step="0.002" value="0.03"><output class="v" id="glareV">0.030</output></div>
+        <div class="row two"><label for="dof">Depth of field</label><select id="dof"><option value="0">Off — sharp everywhere</option><option value="1">On — lens blur</option></select></div>
+        <div class="row two"><label for="quality">Quality</label><select id="quality"><option value="low">Draft (fast)</option><option value="medium" selected>Medium</option><option value="high">High (slow GPUs beware)</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">5</span>Motion</h2>
+      <div class="stack">
+        <div class="chips" role="group" aria-label="Motion" id="motion">
+          <button class="chip" data-mo="pointer" aria-pressed="true">Pointer tilt</button><button class="chip" data-mo="sway">Sway loop</button><button class="chip" data-mo="turn">Turntable</button><button class="chip" data-mo="still">Still</button>
+        </div>
+        <div class="row"><label for="amp">Tilt amount</label><input type="range" id="amp" min="2" max="40" step="1" value="18"><output class="v" id="ampV">18°</output></div>
+        <div class="row"><label for="loop">Loop length</label><input type="range" id="loop" min="2" max="16" step="0.5" value="6"><output class="v" id="loopV">6.0s</output></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">6</span>Fine-tune</h2>
+      <p class="help">Every physical setting of the current foil: grating pitch, flake size, tint, coat. Hover a label to read what it does.</p>
+      <details class="adv"><summary>Material parameters <span id="pCount" class="mono"></span></summary><div id="params" class="stack"></div></details>
+      <div class="split2" style="margin-top:10px"><button class="btn sm" id="randBtn">Random seed</button><button class="btn sm" id="resetBtn">Reset foil</button></div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">7</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="outSize">Size</label><select id="outSize"><option value="1080">1080 px (long edge)</option><option value="2160" selected>2160 px · 4K-ready</option><option value="3840">3840 px · 4K UHD</option></select></div>
+        <button class="btn pri wide" id="pngBtn">Save PNG still</button>
+        <div class="split2"><button class="btn wide" id="vidBtn">Record video loop</button><button class="btn wide" id="seqBtn">PNG sequence (ZIP)</button></div>
+        <div class="row two"><label for="vidRes">Video size</label><select id="vidRes"><option value="720">720p</option><option value="1080" selected>1080p</option></select></div>
+        <p class="note">Video records one seamless loop of the current motion in real time (MP4 where the browser supports it, else WebM). The PNG sequence renders every frame exactly at 30 fps for After Effects, Premiere, Resolve or Figma prototypes.</p>
+        <span class="msg" id="expMsg" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">8</span>Code &amp; settings</h2>
+      <p class="help">For UI and web developers: the exact look as a three.js page, or as settings JSON.</p>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-code="html">Embed page</button><button role="tab" aria-selected="false" data-code="json">Settings JSON</button><button role="tab" aria-selected="false" data-code="import">Import</button></div>
+      <div class="codebox" id="codeView"><pre id="codeOut"></pre><button class="btn sm" id="codeCopy">Copy</button></div>
+      <div id="importView" class="stack" hidden><textarea id="importIn" rows="5" placeholder='Paste settings JSON from this studio, or a "Copy settings" blob from holo.spot'></textarea><button class="btn sm" id="importBtn">Apply settings</button></div>
+      <button class="btn sm ghost" id="codeDl" style="margin-top:8px">Download .html</button>
+    </div>
+
+    <p class="legal">Foil rendering by <a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot</a> (MIT, © Dmitry Kurash), the engine of holo.spot. Runs on your GPU; nothing is uploaded. Needs WebGL 2 — a recent desktop browser works best.</p>
+  </aside>
+</main>
+
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h4>Tools</h4><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h4>For</h4><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h4>Studio</h4><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h4>Credits</h4><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/","holospot":"/holospot/dist/holo.js"}}</script>
+<script type="module" src="/assets/holo-studio.js"></script>
+</body></html>

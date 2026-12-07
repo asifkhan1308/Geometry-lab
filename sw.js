@@ -1,0 +1,27 @@
+// eternldraft Studio service worker: pages network-first (fresh when online, cached when offline), static files cache-first.
+const VERSION = "ed-studio-2026-12-07";
+const SHELL = [
+  "/", "/lab", "/holo", "/motion", "/palette", "/privacy",
+  "/assets/site.css", "/assets/common.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/palette.js", "/assets/lab-theme.css", "/assets/sigil.svg",
+  "/app.js", "/logo.svg", "/portrait.webp", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (req.mode === "navigate") {
+    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("/"))));
+    return;
+  }
+  e.respondWith(caches.match(req).then((hit) => {
+    const net = fetch(req).then((res) => { if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return res; });
+    return hit ? (url.pathname.startsWith("/assets/") ? (net.catch(() => hit), hit) : hit) : net;
+  }));
+});

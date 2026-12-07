@@ -1,0 +1,14 @@
+/* Geometry Lab — Apple Pro-app dark skin layered over the lab's own styles (remaps its design tokens). */
+:root{
+  --bg:#000000;--s1:#111113;--s2:#1c1c1e;--s3:#2c2c2e;
+  --ink:#f5f5f7;--ink2:rgba(245,245,247,.74);--ink3:rgba(245,245,247,.56);--ink4:rgba(245,245,247,.16);
+  --coral:#0a84ff;--coral2:rgba(10,132,255,.2);--sand:#ff9f0a;--bronze:#a2845e;--mute:#8e8e93;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Inter",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"JetBrains Mono",monospace;
+}
+body{letter-spacing:-.005em}
+::selection{background:rgba(10,132,255,.35)}
+:focus-visible{outline:3px solid rgba(10,132,255,.6)!important;outline-offset:2px;border-radius:6px}
+.who a.dm.suite{color:#2997ff!important;font-family:var(--sans);letter-spacing:0;text-transform:none}
+.who a.dm.suite:hover{text-decoration:underline}

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>eternldraft Studio — browser tools for designers, motion and video</title>
+<meta name="description" content="Free creator tools for designers, UI/UX, graphic designers, video editors and motion designers: geometric line art from photos and video, physically rendered holographic foil, easing and spring curves, and colour palettes. Everything runs in your browser.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Asif Khan">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/">
+<meta property="og:title" content="eternldraft Studio">
+<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Curves and Palette — creator tools that run in your browser.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://eternldraft-geometry-lab.vercel.app/#site","name":"eternldraft Studio","url":"https://eternldraft-geometry-lab.vercel.app/","author":{"@id":"https://eternldraft-geometry-lab.vercel.app/#asif"}},
+{"@type":"Person","@id":"https://eternldraft-geometry-lab.vercel.app/#asif","name":"Asif Khan","jobTitle":"Motion designer and CGI artist","url":"https://www.instagram.com/eternldraft/","sameAs":["https://www.instagram.com/eternldraft/"]},
+{"@type":"ItemList","name":"eternldraft tools","itemListElement":[
+{"@type":"ListItem","position":1,"url":"https://eternldraft-geometry-lab.vercel.app/lab","name":"Geometry Lab"},
+{"@type":"ListItem","position":2,"url":"https://eternldraft-geometry-lab.vercel.app/holo","name":"Holo Foil Studio"},
+{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Curves"},
+{"@type":"ListItem","position":4,"url":"https://eternldraft-geometry-lab.vercel.app/palette","name":"Palette"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Are the tools free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No account, no watermark on exports."}},
+{"@type":"Question","name":"Are my files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Images, video, logos, models and music are processed on your own device and never sent to a server."}},
+{"@type":"Question","name":"Which formats can I export?","acceptedAnswer":{"@type":"Answer","text":"PNG, JPEG and WebP up to 8K, MP4, MOV and WebM video, PNG sequences, SVG, CSS, Tailwind, design tokens, Adobe ASE and GPL swatches, After Effects keyframe values and expressions, Lottie, Figma, SwiftUI, Compose and Flutter code."}}]}]}</script>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+main{overflow:hidden}
+.wrap{width:min(1180px,calc(100% - 40px));margin:0 auto}
+.hero{text-align:center;padding:64px 0 0}
+.hero .eyebrow{font-size:21px;font-weight:600;color:var(--orange);letter-spacing:-.01em}
+.hero h1{margin:6px auto 0;max-width:15ch;font-family:var(--display);font-size:clamp(48px,8vw,96px);font-weight:700;line-height:1.02;letter-spacing:-.045em}
+.hero h1 em{font-style:normal;background:var(--holo);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 8s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+.hero .lead{max-width:640px;margin:20px auto 0;font-size:clamp(19px,2vw,24px);line-height:1.38;color:var(--ink3);letter-spacing:-.015em}
+.hero .cta{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap;margin-top:28px}
+.showcase{position:relative;width:min(1040px,calc(100% - 40px));margin:52px auto 0;aspect-ratio:16/9;border-radius:var(--r-lg);background:#0b0b0c;overflow:hidden;box-shadow:var(--shadow-lg)}
+.showcase canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.showcase .fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(60% 70% at 50% 45%,#232326,#0b0b0c)}
+.showcase .fallback svg{width:22%;color:#f5f5f7;opacity:.85}
+.showcase .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;padding:18px 22px;font-size:13px;font-weight:500;color:rgba(255,255,255,.7);background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.showcase .cap a{color:#2997ff}
+.who{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:26px auto 0;font-size:14px;color:var(--ink3)}
+.who span{padding:6px 14px;border-radius:999px;background:var(--bg2)}
+
+.blk{padding:120px 0 0}
+.shd{text-align:center;margin-bottom:46px}
+.shd small{display:block;font-size:17px;font-weight:600;color:var(--orange);margin-bottom:8px;letter-spacing:-.01em}
+.shd h2{margin:0;font-family:var(--display);font-size:clamp(36px,5.2vw,64px);font-weight:700;line-height:1.05;letter-spacing:-.035em}
+.shd p{max-width:640px;margin:18px auto 0;font-size:19px;line-height:1.42;color:var(--ink3)}
+
+.bento{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.tile{position:relative;display:flex;flex-direction:column;min-height:580px;padding:44px 40px 0;border-radius:var(--r-lg);background:var(--bg2);overflow:hidden;text-align:center;transition:transform .5s var(--ease)}
+.tile:hover{transform:scale(1.008)}
+.tile.dark{background:#000;color:#f5f5f7}
+[data-theme=dark] .tile{background:var(--card)}
+[data-theme=dark] .tile.dark{background:#0b0b0c;box-shadow:0 0 0 1px var(--line)}
+.tile .k{font-size:15px;font-weight:600;color:var(--orange)}
+.tile.dark .k{color:#ff9f0a}
+.tile h3{margin:6px 0 0;font-family:var(--display);font-size:clamp(30px,3.4vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.08}
+.tile p{max-width:420px;margin:10px auto 0;font-size:17px;line-height:1.45;color:var(--ink3)}
+.tile.dark p{color:#a1a1a6}
+.tile .links{display:flex;justify-content:center;gap:22px;margin-top:16px}
+.tile .links .more{font-size:17px}
+.tile.dark .more{color:#2997ff}
+.tile .vis{position:relative;flex:1;margin:30px -40px 0;display:grid;place-items:end center;min-height:260px}
+.tile .fmt{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tile .fmt span{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--ink2)}
+.tile.dark .fmt span{background:rgba(255,255,255,.1);color:#d2d2d7}
+/* tile visuals */
+.v-lab img{width:78%;max-width:420px;aspect-ratio:4/3;object-fit:cover;border-radius:20px 20px 0 0;filter:grayscale(1) contrast(1.25) brightness(.55)}
+.v-lab svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:78%;max-width:420px;aspect-ratio:4/3}
+.foil{width:min(260px,60%);aspect-ratio:63/88;margin-bottom:-60px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(115deg,#1b1b1d 20%,#2a2a2e 40%,#1b1b1d 60%);box-shadow:0 30px 80px rgba(0,0,0,.6);transform:perspective(900px) rotateX(14deg) rotateY(-12deg);transition:transform .7s var(--ease)}
+.tile:hover .foil{transform:perspective(900px) rotateX(6deg) rotateY(8deg)}
+.foil .mark{width:58%;aspect-ratio:1;background:var(--holo);background-size:300% 300%;-webkit-mask:url(/logo.svg) center/contain no-repeat;mask:url(/logo.svg) center/contain no-repeat;animation:flow 6s linear infinite}
+.v-motion svg{width:78%;max-width:440px;margin-bottom:36px;overflow:visible}
+.v-pal{grid-template-columns:repeat(5,1fr)!important;align-items:end;gap:10px;padding:0 40px 44px;place-items:end stretch!important}
+.v-pal i{display:block;border-radius:16px;animation:rise 1s var(--spring) both}
+.v-pal i:nth-of-type(1){height:150px;background:#ff6b57}.v-pal i:nth-of-type(2){height:200px;background:#ffb347;animation-delay:.06s}.v-pal i:nth-of-type(3){height:170px;background:#34c759;animation-delay:.12s}.v-pal i:nth-of-type(4){height:230px;background:#0a84ff;animation-delay:.18s}.v-pal i:nth-of-type(5){height:130px;background:#bf5af2;animation-delay:.24s}
+@keyframes rise{from{transform:scaleY(.2);transform-origin:bottom;opacity:0}}
+
+.roles{display:grid;justify-items:center;gap:34px}
+.rtabs{display:flex;flex-wrap:wrap;justify-content:center;padding:3px;border-radius:999px;background:var(--bg2)}
+.rtabs button{padding:9px 20px;border-radius:999px;font-size:15px;font-weight:500;color:var(--ink2);transition:all .25s var(--ease)}
+.rtabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.rpanel{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;animation:fadeup .5s var(--ease)}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}}
+.rcopy{padding:44px;border-radius:var(--r-lg);background:var(--bg2);display:flex;flex-direction:column}
+[data-theme=dark] .rcopy,[data-theme=dark] .recipe{background:var(--card)}
+.rcopy h3{margin:0;font-family:var(--display);font-size:clamp(28px,3vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.08}
+.rcopy p{font-size:17px;line-height:1.5;color:var(--ink3);margin:14px 0 0}
+.rcopy .fmt{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:26px}
+.rcopy .fmt span{font-size:12px;font-weight:500;padding:5px 11px;border-radius:999px;background:var(--card);color:var(--ink2);box-shadow:0 0 0 1px var(--line)}
+.recipes{display:grid;gap:12px}
+.recipe{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:18px;padding:22px 24px;border-radius:22px;background:var(--bg2);transition:transform .3s var(--spring),box-shadow .3s}
+.recipe:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.recipe em{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--card);font-style:normal;font-size:22px;box-shadow:0 0 0 1px var(--line)}
+.recipe b{display:block;font-size:17px;font-weight:600;letter-spacing:-.015em}
+.recipe span{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--ink3)}
+.recipe::after{content:"›";font-size:26px;color:var(--ink4)}
+
+.privacy{border-radius:var(--r-lg);background:#000;color:#f5f5f7;padding:90px 40px;text-align:center;position:relative;overflow:hidden}
+[data-theme=dark] .privacy{background:var(--card)}
+.privacy .lock{width:64px;height:64px;margin:0 auto 18px;color:#f5f5f7}
+.privacy h2{margin:0;font-family:var(--display);font-size:clamp(36px,5vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.privacy p{max-width:620px;margin:16px auto 0;font-size:19px;line-height:1.45;color:#a1a1a6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:880px;margin:54px auto 0}
+.stats b{display:block;font-family:var(--display);font-size:clamp(40px,5vw,64px);font-weight:700;letter-spacing:-.04em;background:var(--holo);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{display:block;margin-top:4px;font-size:15px;color:#a1a1a6}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{padding:30px 26px;border-radius:24px;background:var(--bg2)}
+[data-theme=dark] .step{background:var(--card)}
+.step i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-weight:600;font-size:16px}
+.step h3{margin:18px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.02em}
+.step p{margin:0;font-size:15px;line-height:1.47;color:var(--ink3)}
+
+.faq{max-width:820px;margin:0 auto;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 4px;font-size:19px;font-weight:600;letter-spacing:-.015em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:28px;font-weight:300;color:var(--ink3);transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:-6px 4px 24px;font-size:17px;line-height:1.55;color:var(--ink3);max-width:700px}
+
+.maker{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;padding:56px;border-radius:var(--r-lg);background:var(--bg2)}
+[data-theme=dark] .maker{background:var(--card)}
+.maker .sgbig{width:140px;height:140px;color:var(--ink)}
+.maker h3{margin:0;font-family:var(--display);font-size:clamp(28px,3vw,40px);font-weight:700;letter-spacing:-.03em}
+.maker p{margin:12px 0 0;font-size:17px;line-height:1.55;color:var(--ink3);max-width:620px}
+.maker .links{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.endcta{text-align:center;padding:120px 0}
+.endcta h2{margin:0;font-family:var(--display);font-size:clamp(36px,5vw,64px);font-weight:700;letter-spacing:-.035em}
+.endcta .cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+
+@media (max-width:900px){
+  .bento,.rpanel{grid-template-columns:1fr}
+  .tile{min-height:520px;padding:36px 24px 0}.tile .vis{margin:26px -24px 0}
+  .steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr}
+  .maker{grid-template-columns:1fr;padding:36px}.maker .sgbig{width:80px;height:80px}
+  .rcopy{padding:32px}.blk{padding-top:90px}
+}
+@media (max-width:560px){.steps{grid-template-columns:1fr}.showcase{aspect-ratio:4/5}.hero{padding-top:44px}.recipe{grid-template-columns:44px 1fr;padding:18px}.recipe::after{display:none}.recipe em{width:44px;height:44px}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Studio</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/palette">Palette</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">eternldraft Studio</div>
+      <h1>Make things that <em>move.</em></h1>
+      <p class="lead">Four pro tools for design, UI/UX, graphics, video and motion. They run in your browser, and nothing is ever uploaded.</p>
+      <div class="cta"><a class="btn pri lg" href="#tools">Explore the tools</a><a class="more" href="/holo">Try Holo Foil</a></div>
+    </div>
+    <div class="showcase reveal" id="heroCard" aria-label="Live holographic foil: the eternldraft mark stamped on black paper. Move the pointer to tilt it.">
+      <div class="fallback" id="heroFallback"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg></div>
+      <div class="cap"><span id="heroCap">Foil emboss · rainbow · rendered live on your GPU</span><a href="/holo">Make your own ›</a></div>
+    </div>
+    <div class="who wrap" aria-label="Made for"><span>Designers</span><span>UI/UX</span><span>Graphic designers</span><span>Video editors</span><span>Motion designers</span></div>
+  </section>
+
+  <section class="blk wrap" id="tools">
+    <div class="shd reveal"><small>The toolkit</small><h2>Four tools. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
+    <div class="bento">
+      <a class="tile dark reveal" href="/lab">
+        <span class="k">Geometry Lab</span><h3>Footage, redrawn<br>as geometry.</h3>
+        <p>Points, contour lines and shapes from any photo or clip. Twenty finishes, music-reactive motion.</p>
+        <div class="links"><span class="more">Open the lab</span></div>
+        <div class="fmt"><span>MP4 · MOV · WebM</span><span>8K stills</span><span>9:16 → 21:9</span></div>
+        <div class="vis v-lab"><img src="/portrait.webp" alt="" loading="lazy"><svg viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true"><g stroke="#fff" stroke-width=".3" fill="none" opacity=".9"><path d="M42 12 50 20 58 12 62 26 50 32 38 26Z M38 26 30 46 50 42 70 46 62 26 M50 32 50 42 M30 46 20 75 M70 46 82 75 M50 42 44 75 M50 42 58 75"/></g><g fill="#fff"><circle cx="42" cy="12" r=".9"/><circle cx="58" cy="12" r=".9"/><circle cx="50" cy="20" r=".9"/><circle cx="62" cy="26" r=".9"/><circle cx="38" cy="26" r=".9"/><circle cx="50" cy="32" r=".9"/><circle cx="30" cy="46" r=".9"/><circle cx="70" cy="46" r=".9"/><circle cx="50" cy="42" r=".9"/></g></svg></div>
+      </a>
+      <a class="tile dark reveal" href="/holo">
+        <span class="k">Holo Foil Studio</span><h3>Real holographic foil.<br>Physically rendered.</h3>
+        <p>Your logo hot-stamped on paper, a trading card, or foil on any 3D model. Seven foils, nine looks.</p>
+        <div class="links"><span class="more">Open the studio</span></div>
+        <div class="fmt"><span>PNG 4K</span><span>Video loop</span><span>PNG sequence</span><span>three.js code</span></div>
+        <div class="vis"><div class="foil"><i class="mark"></i></div></div>
+      </a>
+      <a class="tile reveal" href="/motion">
+        <span class="k">Motion Curves</span><h3>The curve behind<br>great motion.</h3>
+        <p>Shape a Bezier or a spring, see it on real UI, copy it for any tool. Save your own library.</p>
+        <div class="links"><span class="more">Open curves</span></div>
+        <div class="fmt"><span>AE Speed / Influence</span><span>Lottie</span><span>SwiftUI · Compose</span><span>CSS</span></div>
+        <div class="vis v-motion"><svg viewBox="0 0 340 150" aria-hidden="true"><path d="M10 140 C 120 140, 70 10, 330 12" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><line x1="10" y1="140" x2="120" y2="140" stroke="var(--accent)" stroke-width="1.5"/><line x1="330" y1="12" x2="70" y2="10" stroke="var(--accent)" stroke-width="1.5"/><circle cx="120" cy="140" r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="70" cy="10" r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/></svg></div>
+      </a>
+      <a class="tile reveal" href="/palette">
+        <span class="k">Palette</span><h3>Colour systems<br>from any frame.</h3>
+        <p>Pull colour from an image, build OKLCH scales, check contrast and colour-blind safety, export everywhere.</p>
+        <div class="links"><span class="more">Open palette</span></div>
+        <div class="fmt"><span>Adobe .ase</span><span>Tailwind</span><span>Design tokens</span></div>
+        <div class="vis v-pal"><i></i><i></i><i></i><i></i><i></i></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="blk wrap" id="roles">
+    <div class="shd reveal"><small>Built for how you work</small><h2>Start from what you do.</h2></div>
+    <div class="roles reveal">
+      <div class="rtabs" role="tablist" aria-label="Discipline" id="rtabs"></div>
+      <div class="rpanel" role="tabpanel" id="rpanel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="blk wrap">
+    <div class="privacy reveal">
+      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      <h2>Private by design.</h2>
+      <p>Your footage, logos, models and palettes are processed on your device. No account, no upload, no watermark.</p>
+      <div class="stats"><div><b>0</b><span>files uploaded, ever</span></div><div><b>40+</b><span>export formats</span></div><div><b>100%</b><span>works offline once installed</span></div></div>
+    </div>
+  </section>
+
+  <section class="blk wrap">
+    <div class="shd reveal"><small>How it fits together</small><h2>Source to delivery.</h2><p>Use one tool or chain them all.</p></div>
+    <div class="steps reveal">
+      <div class="step"><i>1</i><h3>Bring anything</h3><p>Photos, clips, a logo SVG, a GLB model, a frame grab, a song.</p></div>
+      <div class="step"><i>2</i><h3>Make it yours</h3><p>Looks, effects, foils, palettes and curves, tunable down to the physics.</p></div>
+      <div class="step"><i>3</i><h3>Add motion</h3><p>Beat-reactive loops, pointer tilt, turntables, springs and staggers.</p></div>
+      <div class="step"><i>4</i><h3>Deliver natively</h3><p>Video, image sequences, swatch files, tokens, keyframe values and code.</p></div>
+    </div>
+  </section>
+
+  <section class="blk wrap">
+    <div class="shd reveal"><small>Questions</small><h2>Good to know.</h2></div>
+    <div class="faq reveal">
+      <details><summary>Are the tools free?</summary><p>Yes. They run in your browser with no account, and exports carry no watermark.</p></details>
+      <details><summary>Are my files uploaded anywhere?</summary><p>No. Images, video, logos, 3D models and music are processed on your own device and never sent to a server. Settings, saved curves and saved palettes are kept in your browser so you can pick up where you left off.</p></details>
+      <details><summary>Can I install it like an app?</summary><p>Yes. In Safari choose Share › Add to Dock or Add to Home Screen; in Chrome or Edge use the install icon in the address bar. Once installed, the tools open in their own window and work offline.</p></details>
+      <details><summary>What do I need to run Holo Foil?</summary><p>A browser with WebGL 2 and hardware graphics: a recent Chrome, Edge, Safari or Firefox on a laptop or desktop. The foil is computed per wavelength of light, so it is heavy. Use Draft quality on older machines and phones.</p></details>
+      <details><summary>Can I use the exports in client work?</summary><p>Yes. What you make is yours. The holographic engine is the open-source holospot kit (MIT licence); if you ship the generated three.js code, keep its licence notice.</p></details>
+      <details><summary>How do I get a curve into After Effects?</summary><p>Motion Curves gives you the exact Speed and Influence for both keyframes of a move (Keyframe Velocity dialog), and for springs a ready-to-paste expression.</p></details>
+      <details><summary>Are there keyboard shortcuts?</summary><p>Press ⌘K (Ctrl K on Windows) anywhere to search tools and actions, and ? to see every shortcut for the page you are on.</p></details>
+    </div>
+  </section>
+
+  <section class="blk wrap">
+    <div class="maker reveal">
+      <svg class="sgbig" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg>
+      <div><h3>Made by a motion designer.</h3><p>eternldraft Studio is built by Asif Khan, a motion designer and CGI artist. These are the tools I wanted on my own desk: fast, private, and exporting straight into real production software.</p>
+        <div class="links"><a class="btn pri" href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Follow on Instagram</a><a class="btn" href="https://ig.me/m/eternldraft" target="_blank" rel="noopener">Get in touch</a></div></div>
+    </div>
+  </section>
+
+  <section class="endcta wrap reveal">
+    <h2>Ready when you are.</h2>
+    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Curves</a><a class="btn lg" href="/palette">Palette</a></div>
+  </section>
+</main>
+
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h4>Tools</h4><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h4>For</h4><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h4>Studio</h4><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h4>Credits</h4><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script src="/assets/home.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/","holospot":"/holospot/dist/holo.js"}}</script>
+<script type="module" src="/assets/home-hero.js"></script>
+</body></html>
