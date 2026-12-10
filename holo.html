@@ -68,7 +68,7 @@
 .logo-prev img{width:52px;height:52px;object-fit:contain;border-radius:12px;background:repeating-conic-gradient(#222 0 25%,#191919 0 50%) 0 0/10px 10px;}
 .kbd{font:500 11px var(--font);padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--ink2)}
 .legal{padding:18px 22px 26px;font-size:12px;line-height:1.5;color:var(--ink3)}
-.legal a{color:var(--link)}
+.legal a{color:var(--link);text-decoration:underline}
 .fail{display:grid;gap:10px;max-width:360px;text-align:center;padding:20px;font-size:14px;color:#d2d2d7}
 </style>
 </head><body>
@@ -219,7 +219,7 @@
       <h2><span class="n">8</span>Code &amp; settings</h2>
       <p class="help">For UI and web developers: the exact look as a three.js page, or as settings JSON.</p>
       <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-code="html">Embed page</button><button role="tab" aria-selected="false" data-code="json">Settings JSON</button><button role="tab" aria-selected="false" data-code="import">Import</button></div>
-      <div class="codebox" id="codeView"><pre id="codeOut"></pre><button class="btn sm" id="codeCopy">Copy</button></div>
+      <div class="codebox" id="codeView"><pre id="codeOut" tabindex="0" aria-label="Generated code"></pre><button class="btn sm" id="codeCopy">Copy</button></div>
       <div id="importView" class="stack" hidden><textarea id="importIn" rows="5" placeholder='Paste settings JSON from this studio, or a "Copy settings" blob from holo.spot'></textarea><button class="btn sm" id="importBtn">Apply settings</button></div>
       <button class="btn sm ghost" id="codeDl" style="margin-top:8px">Download .html</button>
     </div>
@@ -231,10 +231,10 @@
 <footer class="sfoot">
   <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
   <div class="fcols">
-    <div><h4>Tools</h4><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
-    <div><h4>For</h4><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
-    <div><h4>Studio</h4><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
-    <div><h4>Credits</h4><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
   </div>
   <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
 </footer>

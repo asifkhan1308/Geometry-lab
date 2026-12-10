@@ -41,8 +41,9 @@
 .grad{height:76px;border-radius:14px}
 .mock{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
 .mock .ui{border-radius:20px;padding:18px;display:grid;gap:10px;align-content:start;min-height:200px}
+.mock .ui .h{display:block;font-weight:700;margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.1}
 .mock .ui h4{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.1}
-.mock .ui p{margin:0;font-size:12px;opacity:.8}
+.mock .ui p{margin:0;font-size:12px}
 .mock .ui .b{justify-self:start;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600}
 .mock .post{border-radius:20px;display:grid;place-items:center;font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:.9;padding:16px;text-align:center}
 .stage[data-sim=protan]>:not(.stagebar){filter:url(#cb-protan)}.stage[data-sim=deutan]>:not(.stagebar){filter:url(#cb-deutan)}.stage[data-sim=tritan]>:not(.stagebar){filter:url(#cb-tritan)}.stage[data-sim=achroma]>:not(.stagebar){filter:url(#cb-achroma)}
@@ -85,7 +86,7 @@
     </div>
     <div class="card"><div class="lbl"><span>Tint &amp; shade scales · OKLCH</span><span class="note">Hover for hex · click to copy</span></div><div class="scales" id="scales"></div></div>
     <div class="pg" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <div class="card"><div class="lbl"><span>Contrast · WCAG 2.2</span><span class="note">Text colour on background</span></div><div class="cx" id="cx"></div></div>
+      <div class="card"><div class="lbl"><span>Contrast · WCAG 2.2</span><span class="note">Text colour on background</span></div><div class="cx" id="cx" tabindex="0" role="region" aria-label="Contrast matrix"></div></div>
       <div class="card"><div class="lbl"><span>Gradient</span><button class="btn sm" id="gradCopy">Copy CSS</button></div><div class="grad" id="grad"></div><div class="row two" style="margin-top:10px"><label for="gradSpace">Interpolate in</label><select id="gradSpace"><option value="oklch">OKLCH (vivid)</option><option value="oklab">OKLab (smooth)</option><option value="srgb">sRGB (classic)</option></select></div></div>
     </div>
   </section>
@@ -123,7 +124,7 @@
     <div class="sec">
       <h2><span class="n">4</span>Export</h2>
       <div class="tabs" role="tablist" id="exTabs"></div>
-      <div class="codebox"><pre id="exOut"></pre><button class="btn sm" id="exCopy">Copy</button></div>
+      <div class="codebox"><pre id="exOut" tabindex="0" aria-label="Exported tokens"></pre><button class="btn sm" id="exCopy">Copy</button></div>
       <div class="split2" style="margin-top:10px"><button class="btn sm" id="aseBtn">Adobe .ASE</button><button class="btn sm" id="gplBtn">GPL (Procreate / GIMP)</button><button class="btn sm" id="svgBtn">SVG swatch sheet</button><button class="btn sm" id="pngBtn">PNG swatch sheet</button></div>
       <p class="note" style="margin-top:8px">.ASE opens in Illustrator, Photoshop, InDesign and After Effects (Swatches › Import). GPL imports into Procreate, GIMP, Krita and Inkscape.</p>
     </div>
@@ -132,10 +133,10 @@
 <footer class="sfoot">
   <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
   <div class="fcols">
-    <div><h4>Tools</h4><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
-    <div><h4>For</h4><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
-    <div><h4>Studio</h4><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
-    <div><h4>Credits</h4><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
   </div>
   <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
 </footer>

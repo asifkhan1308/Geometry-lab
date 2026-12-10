@@ -1,5 +1,5 @@
 // eternldraft Studio service worker: pages network-first (fresh when online, cached when offline), static files cache-first.
-const VERSION = "ed-studio-2026-12-07";
+const VERSION = "ed-studio-2026-12-10";
 const SHELL = [
   "/", "/lab", "/holo", "/motion", "/palette", "/privacy",
   "/assets/site.css", "/assets/common.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/palette.js", "/assets/lab-theme.css", "/assets/sigil.svg",

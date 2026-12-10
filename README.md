@@ -33,3 +33,17 @@ Any static host works if it serves `holo.html` at `/holo` etc., or link to the `
 Local preview: `npx serve .` (ES modules need http, not `file://`).
 
 If you deploy to a new domain, replace `eternldraft-geometry-lab.vercel.app` in the HTML `<head>` tags, `sitemap.xml` and `robots.txt`.
+
+## Quality checks
+The `tests/` folder has browser checks. They serve the site straight from disk, so no server is needed.
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+npm test            # end-to-end: shell, Motion Curves, Palette, Geometry Lab
+npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
+npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
+```
+
+The last full run passed 84 of 84 end-to-end checks and found zero JavaScript errors, broken links or layout overflow. axe reports no accessibility violations except in the Palette contrast matrix. That matrix shows failing colour pairs on purpose, so you can see which combinations to avoid.

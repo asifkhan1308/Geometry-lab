@@ -114,14 +114,17 @@
     $("#scales").innerHTML = `<div class="steps"><span></span>${SCALE_STEPS.map((s) => `<span>${s}</span>`).join("")}</div>` + S.colors.map((c, i) => `<div class="scale"><span>${nm[i]}</span>${scale(c).map((h) => `<i style="background:${h}" data-h="${h}"></i>`).join("")}</div>`).join("");
     $$("#scales i").forEach((e) => e.addEventListener("click", () => copy(e.dataset.h, e.dataset.h + " copied")));
     // contrast
-    const head = `<tr><th></th>${S.colors.map((c) => `<th><i style="background:${hex(c)}"></i></th>`).join("")}</tr>`;
-    $("#cx").innerHTML = `<table aria-label="Contrast ratios, rows are text colours, columns are backgrounds">${head}${S.colors.map((t) => `<tr><th><i style="background:${hex(t)}"></i></th>${S.colors.map((b) => { const r = contrast(t, b), g = r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA LARGE" : "FAIL"; return `<td style="background:${hex(b)};color:${hex(t)}">${r.toFixed(1)}<small>${t === b ? "—" : g}</small></td>`; }).join("")}</tr>`).join("")}</table>`;
+    const head = `<tr><th scope="col"><span class="sr">Text \\ background</span></th>${S.colors.map((c, i) => `<th scope="col"><i style="background:${hex(c)}"></i><span class="sr">${nm[i]} ${hex(c)} background</span></th>`).join("")}</tr>`;
+    $("#cx").innerHTML = `<table aria-label="Contrast ratios, rows are text colours, columns are backgrounds">${head}${S.colors.map((t) => `<tr><th scope="row"><i style="background:${hex(t)}"></i><span class="sr">${hex(t)} text</span></th>${S.colors.map((b) => { const r = contrast(t, b), g = r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA LARGE" : "FAIL"; return `<td style="background:${hex(b)};color:${hex(t)}">${r.toFixed(1)}<small>${t === b ? "—" : g}</small></td>`; }).join("")}</tr>`).join("")}</table>`;
     // gradient
     $("#grad").style.background = gradCSS();
     // mockups: pick the best background/text pair
     const byL = [...S.colors].sort((a, b) => lum(a) - lum(b)), dark = byL[0], light = byL[byL.length - 1];
-    const acc = [...S.colors].sort((a, b) => lab2lch(rgb2lab(b))[1] - lab2lch(rgb2lab(a))[1])[0], btnTxt = contrast(acc, dark) > contrast(acc, light) ? dark : light;
-    $("#mock").innerHTML = `<div class="ui" style="background:${hex(dark)};color:${hex(light)}"><span class="lbl" style="color:${hex(acc)}">New release</span><h4>Colour that holds together.</h4><p>Contrast ${contrast(light, dark).toFixed(1)}:1 between text and background.</p><span class="b" style="background:${hex(acc)};color:${hex(btnTxt)}">Get started</span></div><div class="post" style="background:${gradCSS(135)};color:${hex(S.colors.reduce((a, c) => a + lum(c), 0) / S.colors.length < 0.25 ? light : dark)}">ETERNL<br>DRAFT</div>`;
+    const W = [255, 255, 255], K = [0, 0, 0], best = (bg, ...c) => c.reduce((a, x) => (contrast(x, bg) > contrast(a, bg) ? x : a));
+    const readable = (fg, bg) => (contrast(fg, bg) >= 4.5 ? fg : best(bg, fg, W, K));
+    const acc = [...S.colors].sort((a, b) => lab2lch(rgb2lab(b))[1] - lab2lch(rgb2lab(a))[1])[0], btnTxt = best(acc, dark, light, W, K);
+    const txt = readable(light, dark), accTxt = readable(acc, dark), postBg = S.colors.reduce((a, c) => a + lum(c), 0) / S.colors.length;
+    $("#mock").innerHTML = `<div class="ui" style="background:${hex(dark)};color:${hex(txt)}"><span class="lbl" style="color:${hex(accTxt)}">New release</span><span class="h">Colour that holds together.</span><p>Contrast ${contrast(light, dark).toFixed(1)}:1 between your lightest and darkest colour${contrast(light, dark) < 4.5 ? " — below 4.5:1, so text falls back to " + (txt === W ? "white" : "black") : ""}.</p><span class="b" style="background:${hex(acc)};color:${hex(btnTxt)}">Get started</span></div><div class="post" style="background:${gradCSS(135)};color:${hex(postBg < 0.25 ? light : dark)}" aria-hidden="true">ETERNL<br>DRAFT</div>`;
     renderEx(); save();
   }
   let rT; const renderSoon = () => { clearTimeout(rT); rT = setTimeout(render, 60); };

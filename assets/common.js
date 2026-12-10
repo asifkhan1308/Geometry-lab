@@ -13,7 +13,7 @@
   function setTheme(t, persist = true) {
     root.dataset.theme = t;
     if (persist) try { localStorage.setItem("ed-theme", t); } catch {}
-    $$("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(t === "dark")));
+    $$("button[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(t === "dark")));
     dispatchEvent(new CustomEvent("ed:theme", { detail: t }));
   }
   if (!root.dataset.theme) setTheme(stored() || (mq.matches ? "dark" : "light"), false);
