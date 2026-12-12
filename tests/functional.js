@@ -68,7 +68,7 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     console.log("\n# Motion Studio");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/motion", errs);
     ok((await p.$$(".tcard")).length >= 30, `template gallery shows ${(await p.$$(".tcard")).length} templates`);
-    await p.click(".chip[data-cat=Logo]"); ok((await p.$$(".tcard")).length === 7, "category filter narrows the gallery");
+    await p.click(".chip[data-cat=Logo]"); ok((await p.$$(".tcard")).length === 19, "category filter narrows the gallery");
     await p.click(".chip[data-cat=All]"); await p.click(".tcard[data-tpl=lowerthird]"); await p.fill("#txt", "Jane Doe"); await p.fill("#sub", "Director");
     ok((await p.textContent("#srcBadge")).includes("Lower third"), "picking a template updates the preview");
     await p.selectOption("#bgmode", "none"); await p.fill("#dur", "1"); await p.dispatchEvent("#dur", "input");

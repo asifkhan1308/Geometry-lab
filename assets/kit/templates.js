@@ -474,6 +474,321 @@ def({ id: "logo3d", name: "3D logo reveal", cat: "Logo", dur: 4.5, desc: "Your l
     if (hasText) { const k = P.ease(seg(t, d * 0.42, d * 0.62)) * (1 - seg(t, d * 0.86, d)); fit(ctx, P.text, W * 0.8, S * 0.07, P, 700); ctx.globalAlpha = k; ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(P.text, W / 2, H * 0.8 + (1 - k) * S * 0.03); if (P.sub) { fit(ctx, P.sub, W * 0.7, S * 0.032, P, 500, true); ctx.fillStyle = P.c1; ctx.fillText(P.sub, W / 2, H * 0.87); } ctx.globalAlpha = 1; ctx.textAlign = "start"; }
   } });
 
+// ============ MORE TEXT
+// lays out the characters of s centred on cx with the current font; returns [{ch, x (centre), w}], total width
+function charLayout(ctx, s, cx, extra = 0) {
+  const chars = [...s], ws = chars.map((c) => ctx.measureText(c).width), total = ws.reduce((a, b) => a + b, 0) + extra * (chars.length - 1);
+  let x = cx - total / 2; return { total, items: chars.map((ch, i) => { const o = { ch, x: x + ws[i] / 2, w: ws[i] }; x += ws[i] + extra; return o; }) };
+}
+function subLine(ctx, P, t, W, y, S, a0, a1, out0, out1) {
+  if (!P.sub) return; fit(ctx, P.sub, W * 0.7, S * 0.045, P, 500, true);
+  ctx.globalAlpha = P.ease(seg(t, a0, a1)) * (1 - seg(t, out0, out1)); ctx.fillStyle = P.c1; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(P.sub, W / 2, y); ctx.globalAlpha = 1;
+}
+const outBounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+
+def({ id: "blurIn", name: "Blur focus", cat: "Text", dur: 3.5, desc: "Letters pull into focus one by one, then soften away.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "Into focus", d = P.dur, size = fit(ctx, s, W * 0.84, S * 0.15, P, 700);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; const L = charLayout(ctx, s, W / 2);
+    L.items.forEach((c, i) => {
+      const a = P.ease(seg(t, 0.05 + i * 0.045, 0.05 + i * 0.045 + d * 0.3)), b = seg(t, d * 0.8 + i * 0.01, d * 0.96), k = a * (1 - b);
+      if (k <= 0) return; ctx.filter = k < 0.999 ? `blur(${((1 - k) * size * 0.22).toFixed(1)}px)` : "none";
+      ctx.globalAlpha = k; ctx.fillStyle = P.ink; ctx.fillText(c.ch, c.x, H / 2 + (1 - a) * size * 0.12);
+    });
+    ctx.filter = "none"; ctx.globalAlpha = 1; subLine(ctx, P, t, W, H / 2 + size * 0.85, S, d * 0.35, d * 0.55, d * 0.8, d * 0.92);
+  } });
+
+def({ id: "scramble", name: "Decode", cat: "Text", dur: 3.5, desc: "Random glyphs cycle and lock into your words — tech and data vibes.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "DECODING", d = P.dur, G = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*<>/";
+    const size = fit(ctx, s, W * 0.84, S * 0.14, P, 700); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const L = charLayout(ctx, s, W / 2), n = L.items.length;
+    L.items.forEach((c, i) => {
+      if (c.ch === " ") return; const start = d * 0.04 + (i / n) * d * 0.15, lock = d * 0.18 + (i / n) * d * 0.4, unlock = d * 0.78 + ((n - i) / n) * d * 0.1, gone = unlock + d * 0.06;
+      if (t < start || t > gone) return; const r = rng(Math.floor(t * 26) * 131 + i * 7 + 1); r();
+      const locked = t >= lock && t < unlock; ctx.fillStyle = locked ? P.ink : P.c1; ctx.globalAlpha = locked ? 1 : 0.85;
+      ctx.fillText(locked ? c.ch : G[Math.floor(r() * G.length)], c.x, H / 2);
+    });
+    ctx.globalAlpha = 1; subLine(ctx, P, t, W, H / 2 + size * 0.85, S, d * 0.5, d * 0.62, d * 0.78, d * 0.88);
+  } });
+
+def({ id: "wave", name: "Wave", cat: "Text", dur: 2.4, loop: true, desc: "Letters ride a smooth wave — loops forever.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "Good vibes", size = fit(ctx, s, W * 0.82, S * 0.15, P, 800);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; const L = charLayout(ctx, s, W / 2);
+    L.items.forEach((c, i) => { const ph = TAU * (t / P.dur) - i * 0.45, y = Math.sin(ph); ctx.fillStyle = y < -0.55 ? P.c1 : P.ink; ctx.save(); ctx.translate(c.x, H / 2 - y * size * 0.18); ctx.rotate(Math.cos(ph) * 0.08); ctx.fillText(c.ch, 0, 0); ctx.restore(); });
+  } });
+
+def({ id: "barWipe", name: "Bar wipe", cat: "Text", dur: 4, desc: "A colour bar sweeps across and leaves the text behind it.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "Bold reveal", d = P.dur, size = fit(ctx, s, W * 0.8, S * 0.14, P, 800);
+    const tw = ctx.measureText(s).width, x0 = (W - tw) / 2, pad = size * 0.12, y = H / 2;
+    const io = E.inOutCubic; let l, r, on;
+    if (t < d * 0.75) { l = io(seg(t, d * 0.3, d * 0.55)); r = io(seg(t, d * 0.05, d * 0.3)); on = t >= d * 0.3; }
+    else { l = io(seg(t, d * 0.88, d * 0.98)); r = io(seg(t, d * 0.75, d * 0.88)); on = t < d * 0.88; }
+    if (on) { ctx.fillStyle = P.ink; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText(s, x0, y); }
+    ctx.fillStyle = P.c1; if (r > l) ctx.fillRect(x0 - pad + (tw + pad * 2) * l, y - size * 0.62, (tw + pad * 2) * (r - l), size * 1.24);
+    subLine(ctx, P, t, W, y + size * 0.95, S, d * 0.5, d * 0.62, d * 0.75, d * 0.85);
+  } });
+
+def({ id: "splitLine", name: "Split headline", cat: "Text", dur: 3.5, desc: "The top and bottom halves slide in from opposite sides and lock.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "SPLIT SECOND", d = P.dur, size = fit(ctx, s, W * 0.84, S * 0.16, P, 900);
+    const a = P.ease(seg(t, 0.05, d * 0.4)), b = E.inCubic(seg(t, d * 0.8, d * 0.96)), y = H / 2, top = y - size * 0.6, mid = y;
+    ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    [[top, mid - top, -1], [mid, size * 0.62, 1]].forEach(([y0, h, dir]) => { ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, h); ctx.clip(); ctx.fillText(s, W / 2 + dir * ((1 - a) * W * 0.7) - dir * b * W * 0.7, y); ctx.restore(); });
+    const lw = W * 0.86 * seg(t, d * 0.25, d * 0.45) * (1 - seg(t, d * 0.75, d * 0.85)); ctx.fillStyle = P.c1; ctx.fillRect(W / 2 - lw / 2, mid - Math.max(1, size * 0.012), lw, Math.max(2, size * 0.024));
+    subLine(ctx, P, t, W, y + size * 0.95, S, d * 0.4, d * 0.55, d * 0.78, d * 0.9);
+  } });
+
+def({ id: "neon", name: "Neon sign", cat: "Text", dur: 4, desc: "Flickers on like a neon tube, glows, then buzzes off.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "Open late", d = P.dur, size = fit(ctx, s, W * 0.8, S * 0.15, P, 600);
+    const f = Math.floor(t * 30), r = rng(f * 17 + 3); r();
+    let on = t > d * 0.06 && (t > d * 0.32 || r() > 0.5); if (t > d * 0.55 && t < d * 0.58 && r() > 0.4) on = false; if (t > d * 0.86) on = r() > seg(t, d * 0.86, d * 0.98) * 1.2;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.strokeStyle = P.c1; ctx.lineWidth = Math.max(1, size * 0.035); ctx.globalAlpha = 0.25; ctx.strokeText(s, W / 2, H / 2);
+    if (!on) { ctx.globalAlpha = 1; return; }
+    const pulse = 0.85 + 0.15 * Math.sin(t * 9);
+    ctx.globalAlpha = 1; ctx.shadowColor = P.c1; ctx.shadowBlur = size * 0.5 * pulse; ctx.lineWidth = Math.max(1, size * 0.05); ctx.strokeText(s, W / 2, H / 2);
+    ctx.shadowBlur = size * 0.18; ctx.fillStyle = P.ink; ctx.fillText(s, W / 2, H / 2); ctx.shadowBlur = 0;
+    if (P.sub) { fit(ctx, P.sub, W * 0.6, S * 0.045, P, 500, true); ctx.shadowColor = P.c2; ctx.shadowBlur = S * 0.02; ctx.fillStyle = P.c2; ctx.fillText(P.sub, W / 2, H / 2 + size * 0.95); ctx.shadowBlur = 0; }
+  } });
+
+def({ id: "wordStack", name: "Word punch", cat: "Text", dur: 3.2, desc: "One huge word at a time, cut to the beat — fast kinetic typography.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), words = (P.text || "Fast. Bold. Loud.").split(/\s+/).filter(Boolean), d = P.dur, n = words.length, slot = (d * 0.92) / n, i = Math.floor(t / slot);
+    if (i >= n) return; const w = words[i], k = seg(t - i * slot, 0, slot * 0.35), sc = 1.25 - 0.25 * E.outExpo(k);
+    fit(ctx, w, W * 0.82, S * 0.32, P, 900); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = i % 2 ? P.c1 : P.ink;
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, k * 3); ctx.fillText(w, 0, 0); ctx.restore();
+  } });
+
+def({ id: "letterFlip", name: "Letter flip", cat: "Text", dur: 3.5, desc: "Each letter flips around in 3D, like a departure board.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "FLIP IT", d = P.dur, size = fit(ctx, s, W * 0.82, S * 0.16, P, 800);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; const L = charLayout(ctx, s, W / 2);
+    L.items.forEach((c, i) => {
+      const a = P.ease(seg(t, 0.05 + i * 0.07, 0.05 + i * 0.07 + d * 0.22)), b = E.inCubic(seg(t, d * 0.78 + i * 0.03, d * 0.9 + i * 0.03));
+      const ang = (1 - a) * Math.PI * 0.5 + b * Math.PI * 0.5, sy = Math.cos(ang); if (sy <= 0.01) return;
+      ctx.save(); ctx.translate(c.x, H / 2); ctx.scale(1, sy); ctx.fillStyle = P.ink; ctx.globalAlpha = 0.4 + 0.6 * sy; ctx.fillText(c.ch, 0, 0); ctx.restore();
+    });
+    subLine(ctx, P, t, W, H / 2 + size * 0.9, S, d * 0.45, d * 0.6, d * 0.8, d * 0.92);
+  } });
+
+def({ id: "tracking", name: "Cinematic title", cat: "Text", dur: 5, desc: "Wide-tracked letters drift together and fade, like a film title.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = (P.text || "The long road").toUpperCase(), d = P.dur, size = fit(ctx, s, W * 0.6, S * 0.09, P, 300);
+    const a = E.outCubic(seg(t, 0, d * 0.75)), fade = seg(t, 0, d * 0.25) * (1 - seg(t, d * 0.78, d)), extra = size * (1.1 - 0.75 * a);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; const L = charLayout(ctx, s, W / 2, extra);
+    ctx.globalAlpha = fade; ctx.fillStyle = P.ink; L.items.forEach((c) => ctx.fillText(c.ch, c.x, H / 2)); ctx.globalAlpha = 1;
+    if (P.sub) { fit(ctx, P.sub, W * 0.5, S * 0.03, P, 400, true); ctx.globalAlpha = seg(t, d * 0.3, d * 0.5) * (1 - seg(t, d * 0.75, d * 0.95)); ctx.fillStyle = P.c1; ctx.fillText(P.sub.toUpperCase(), W / 2, H / 2 + size * 1.3); ctx.globalAlpha = 1; }
+  } });
+
+def({ id: "underline", name: "Underline swoosh", cat: "Text", dur: 3.5, desc: "The line fades up and a hand-drawn swoosh underlines it.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "Worth it", d = P.dur, size = fit(ctx, s, W * 0.8, S * 0.15, P, 800);
+    const a = P.ease(seg(t, 0.05, d * 0.3)), out = 1 - seg(t, d * 0.85, d), tw = ctx.measureText(s).width, y = H / 2 - size * 0.1;
+    ctx.globalAlpha = a * out; ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s, W / 2, y + (1 - a) * size * 0.2); ctx.globalAlpha = out;
+    const p = E.inOutCubic(seg(t, d * 0.3, d * 0.6)), x0 = W / 2 - tw * 0.52, x1 = W / 2 + tw * 0.52, yy = y + size * 0.62;
+    ctx.beginPath(); ctx.moveTo(x0, yy + size * 0.06); ctx.bezierCurveTo(x0 + tw * 0.3, yy - size * 0.08, x1 - tw * 0.35, yy + size * 0.14, x1, yy - size * 0.04);
+    ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, size * 0.075); ctx.strokeStyle = P.c1; const len = tw * 1.3; ctx.setLineDash([len, len]); ctx.lineDashOffset = len * (1 - p); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 1; subLine(ctx, P, t, W, yy + size * 0.6, S, d * 0.5, d * 0.65, d * 0.85, d);
+  } });
+
+def({ id: "rotator", name: "Rotating words", cat: "Text", dur: 6, loop: true, fields: { text: "Words (comma separated)", sub: "Fixed line" }, desc: "A fixed line with words that roll through below it — hero headers.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), words = (P.text || "design, motion, brands").split(",").map((w) => w.trim()).filter(Boolean), sub = P.sub || "We make", n = words.length, slot = P.dur / n;
+    const longest = words.reduce((a, b) => (b.length > a.length ? b : a), ""), size = fit(ctx, longest, W * 0.8, S * 0.16, P, 800), y = H / 2 + size * 0.35;
+    fit(ctx, sub, W * 0.8, size * 0.5, P, 500, true); ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = 0.7; ctx.fillText(sub, W / 2, y - size * 0.95); ctx.globalAlpha = 1;
+    const i = Math.floor(t / slot) % n, k = E.inOutCubic(seg(t % slot, slot * 0.78, slot)); ctx.font = font(P, size, 800);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, y - size * 0.62, W, size * 1.24); ctx.clip(); ctx.fillStyle = P.c1;
+    ctx.fillText(words[i], W / 2, y - k * size * 1.2); ctx.fillText(words[(i + 1) % n], W / 2, y + (1 - k) * size * 1.2); ctx.restore();
+  } });
+
+def({ id: "strokeDraw", name: "Stroke draw", cat: "Text", dur: 4, desc: "The letter outlines draw themselves, then fill with colour.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), s = P.text || "Handmade", d = P.dur, size = fit(ctx, s, W * 0.82, S * 0.17, P, 800);
+    const a = E.inOutCubic(seg(t, 0.05, d * 0.55)), fill = seg(t, d * 0.5, d * 0.68), out = 1 - seg(t, d * 0.85, d), len = size * 3;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = out;
+    ctx.globalAlpha = fill * out; ctx.fillStyle = P.c1; ctx.fillText(s, W / 2, H / 2);
+    ctx.globalAlpha = out; ctx.strokeStyle = P.ink; ctx.lineWidth = Math.max(1.5, size * 0.025); ctx.lineJoin = "round"; ctx.setLineDash([len, len]); ctx.lineDashOffset = len * (1 - a); ctx.strokeText(s, W / 2, H / 2); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    subLine(ctx, P, t, W, H / 2 + size * 0.9, S, d * 0.55, d * 0.7, d * 0.85, d);
+  } });
+
+// ============ MORE SOCIAL & VIDEO
+def({ id: "countdown", name: "Countdown", cat: "Social & video", dur: 3, size: [1080, 1080], alphaFirst: true, desc: "3 · 2 · 1 with a ring that empties each second.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), n = Math.max(1, Math.round(P.dur)), i = Math.min(n - 1, Math.floor(t)), f = t - i, R = S * 0.3;
+    ctx.lineWidth = S * 0.025; ctx.strokeStyle = P.ink; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = P.c1; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - f)); ctx.stroke();
+    const k = E.outBack(seg(f, 0, 0.35)); ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.font = font(P, S * 0.32, 800); ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(n - i), 0, S * 0.01); ctx.restore();
+  } });
+
+def({ id: "subscribe", name: "Subscribe button", cat: "Social & video", dur: 3.5, alphaFirst: true, fields: { text: "Button", sub: "After click" }, desc: "A button pops in, a cursor clicks it, it flips to “Subscribed”.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, a = E.outBack(seg(t, 0.05, d * 0.2)), out = E.inCubic(seg(t, d * 0.85, d)), clicked = t > d * 0.5;
+    const label = clicked ? P.sub || "Subscribed" : P.text || "Subscribe", bh = S * 0.13; ctx.font = font(P, bh * 0.42, 700); const bw = Math.max(ctx.measureText(P.text || "Subscribe").width, ctx.measureText(P.sub || "Subscribed").width) + bh * 1.1;
+    const press = 1 - 0.08 * Math.sin(Math.PI * seg(t, d * 0.45, d * 0.55)), sc = a * (1 - out) * press; if (sc <= 0) return;
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fillStyle = clicked ? "#8e8e93" : P.c1; ctx.fill();
+    ctx.fillStyle = clicked ? "#fff" : readable(P.c1); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, 0, 0); ctx.restore();
+    const m = E.inOutCubic(seg(t, d * 0.2, d * 0.45)), cx = lerp(W * 0.8, W / 2 + bw * 0.25, m), cy = lerp(H * 0.85, H / 2 + bh * 0.15, m), cs = S * 0.05 * (t > d * 0.45 && t < d * 0.55 ? 0.85 : 1);
+    if (t > d * 0.15 && out < 1) { ctx.globalAlpha = 1 - out; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = cs * 0.08; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + cs); ctx.lineTo(cx + cs * 0.28, cy + cs * 0.75); ctx.lineTo(cx + cs * 0.65, cy + cs * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
+  } });
+
+// ============ MORE LOGO
+function logoLayer(W, H, L, box, tint, cx = W / 2, cy = H / 2) { const c = new OffscreenCanvas(Math.max(1, W), Math.max(1, H)), x = c.getContext("2d"); drawLogo(x, L, cx, cy, box, tint); return c; }
+function logoName(ctx, P, t, W, y, S, a0, a1, out0, out1) {
+  if (!P.text) return; fit(ctx, P.text, W * 0.8, S * 0.07, P, 700); const k = P.ease(seg(t, a0, a1)) * (1 - seg(t, out0, out1));
+  ctx.globalAlpha = k; ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(P.text, W / 2, y + (1 - k) * S * 0.02);
+  if (P.sub) { fit(ctx, P.sub, W * 0.7, S * 0.032, P, 500, true); ctx.fillStyle = P.c1; ctx.fillText(P.sub, W / 2, y + S * 0.075); } ctx.globalAlpha = 1;
+}
+const tintOf = (P) => (P.tintLogo ? P.ink : null);
+
+def({ id: "logoBounce", name: "Bounce drop", cat: "Logo", dur: 3.5, logo: true, desc: "Drops in from above, bounces with a squash and a soft shadow.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * (P.text ? 0.36 : 0.46), cy = H / 2 - (P.text ? S * 0.06 : 0);
+    const f = outBounce(seg(t, 0.05, d * 0.5)), b = E.inCubic(seg(t, d * 0.84, d)), y = lerp(-box, cy, f) - b * H;
+    const v = Math.abs(Math.sin(seg(t, 0.05, d * 0.5) * Math.PI * 3.2)) * (1 - seg(t, 0.05, d * 0.5)), sq = 1 - 0.12 * (1 - v) * (f > 0.97 ? 1 : 0) * (1 - seg(t, d * 0.3, d * 0.5));
+    const shadowK = clamp(1 - Math.abs(cy - y) / H) * (1 - b); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.globalAlpha = shadowK; ctx.beginPath(); ctx.ellipse(W / 2, cy + box * 0.55, box * 0.35 * shadowK, box * 0.05, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(W / 2, y + box / 2); ctx.scale(1 / sq, sq); ctx.translate(-W / 2, -(y + box / 2)); drawLogo(ctx, L, W / 2, y, box, tintOf(P)); ctx.restore();
+    logoName(ctx, P, t, W, cy + box * 0.5 + S * 0.09, S, d * 0.45, d * 0.62, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoFlip", name: "Card flip", cat: "Logo", dur: 3.5, logo: true, desc: "A colour card flips over in 3D to show the logo.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.42, cy = H / 2 - (P.text ? S * 0.06 : 0);
+    const a = P.ease(seg(t, 0.1, d * 0.5)), b = E.inCubic(seg(t, d * 0.82, d * 0.97)), ang = (1 - a) * Math.PI + b * Math.PI * 0.5, sx = Math.cos(ang), pop = E.outBack(seg(t, 0, d * 0.15));
+    ctx.save(); ctx.translate(W / 2, cy); ctx.scale(Math.abs(sx) * pop, pop);
+    if (sx < 0) { rr(ctx, -box * 0.6, -box * 0.6, box * 1.2, box * 1.2, box * 0.18); ctx.fillStyle = P.c1; ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(-box * 0.6, -box * 0.05, box * 1.2, box * 0.1); }
+    else { ctx.translate(-W / 2, -cy); drawLogo(ctx, L, W / 2, cy, box, tintOf(P)); }
+    ctx.restore(); logoName(ctx, P, t, W, cy + box * 0.62 + S * 0.08, S, d * 0.45, d * 0.6, d * 0.82, d * 0.92);
+  } });
+
+def({ id: "logoZoom", name: "Zoom punch", cat: "Logo", dur: 3, logo: true, desc: "Rushes in from the camera with motion blur and a shockwave.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.44, hit = d * 0.28;
+    const a = E.outExpo(seg(t, 0, hit)), b = E.inCubic(seg(t, d * 0.84, d)), sc = lerp(7, 1, a) * (1 - b * 0.9);
+    const ring = seg(t, hit * 0.8, hit + d * 0.3); if (ring > 0 && ring < 1) { ctx.strokeStyle = P.c1; ctx.lineWidth = S * 0.02 * (1 - ring); ctx.globalAlpha = 1 - ring; ctx.beginPath(); ctx.arc(W / 2, H / 2, box * (0.5 + ring * 1.4), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+    const ghosts = a < 1 ? 5 : 1;
+    for (let g = ghosts - 1; g >= 0; g--) { const s2 = sc * (1 + g * 0.08 * (1 - a)); ctx.save(); ctx.globalAlpha = (g ? 0.18 : 1) * Math.min(1, a * 3) * (1 - b); ctx.translate(W / 2, H / 2); ctx.scale(s2, s2); ctx.translate(-W / 2, -H / 2); drawLogo(ctx, L, W / 2, H / 2, box, tintOf(P)); ctx.restore(); }
+    ctx.globalAlpha = 1; logoName(ctx, P, t, W, H / 2 + box * 0.5 + S * 0.08, S, hit, hit + d * 0.2, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoNeon", name: "Neon glow", cat: "Logo", dur: 3.5, logo: true, desc: "The logo flickers on in glowing neon in your accent colour.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.42, cy = H / 2 - (P.text ? S * 0.05 : 0), r = rng(Math.floor(t * 30) * 11 + 5); r();
+    let on = t > d * 0.05 && (t > d * 0.3 || r() > 0.5); if (t > d * 0.86) on = r() > seg(t, d * 0.86, d * 0.98) * 1.2;
+    ctx.globalAlpha = 0.18; drawLogo(ctx, L, W / 2, cy, box, P.c1); ctx.globalAlpha = 1; if (!on) return;
+    const pulse = 0.8 + 0.2 * Math.sin(t * 8); ctx.shadowColor = P.c1; ctx.shadowBlur = S * 0.06 * pulse; drawLogo(ctx, L, W / 2, cy, box, P.c1); ctx.shadowBlur = S * 0.02; drawLogo(ctx, L, W / 2, cy, box * 0.985, P.tintLogo ? P.ink : "#ffffff"); ctx.shadowBlur = 0;
+    if (P.text) { fit(ctx, P.text, W * 0.8, S * 0.07, P, 600); ctx.fillStyle = P.ink; ctx.shadowColor = P.c1; ctx.shadowBlur = S * 0.03; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(P.text, W / 2, cy + box * 0.5 + S * 0.09); ctx.shadowBlur = 0; }
+  } });
+
+def({ id: "logoPixel", name: "Pixel resolve", cat: "Logo", dur: 3, logo: true, desc: "Big chunky pixels sharpen step by step into the crisp logo.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = Math.round(S * 0.46), cy = H / 2 - (P.text ? S * 0.05 : 0);
+    const steps = [4, 7, 12, 20, 34, 60, 0], inK = seg(t, d * 0.05, d * 0.5), outK = seg(t, d * 0.8, d * 0.96), k = outK > 0 ? 1 - outK : inK;
+    if (k <= 0) return; const res = steps[Math.min(steps.length - 1, Math.floor(k * steps.length))];
+    if (!res) drawLogo(ctx, L, W / 2, cy, box, tintOf(P));
+    else { const c = new OffscreenCanvas(res, res), x = c.getContext("2d"); drawLogo(x, L, res / 2, res / 2, res, tintOf(P)); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = Math.min(1, k * 4); ctx.drawImage(c, W / 2 - box / 2, cy - box / 2, box, box); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1; }
+    logoName(ctx, P, t, W, cy + box * 0.5 + S * 0.08, S, d * 0.45, d * 0.6, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoPulse", name: "Pulse rings", cat: "Logo", dur: 2.4, loop: true, logo: true, desc: "Rings ripple out from a gently breathing logo — loops forever.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.32;
+    for (let i = 0; i < 3; i++) { const u = ((t / d + i / 3) % 1); ctx.strokeStyle = i % 2 ? P.c2 : P.c1; ctx.lineWidth = S * 0.012 * (1 - u); ctx.globalAlpha = (1 - u) * 0.8; ctx.beginPath(); ctx.arc(W / 2, H / 2, box * (0.55 + u * 0.9), 0, TAU); ctx.stroke(); }
+    ctx.globalAlpha = 1; const sc = 1 + 0.04 * Math.sin((TAU * t) / d); ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -H / 2); drawLogo(ctx, L, W / 2, H / 2, box, tintOf(P)); ctx.restore();
+  } });
+
+def({ id: "logoSpin", name: "Spin in", cat: "Logo", dur: 3.5, logo: true, desc: "Spins and grows into place with a shine across it.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.42, cy = H / 2 - (P.text ? S * 0.05 : 0);
+    const a = E.outBack(seg(t, 0.05, d * 0.45)), b = E.inCubic(seg(t, d * 0.84, d)), sc = Math.max(0, a) * (1 - b), rot = (1 - E.outCubic(seg(t, 0.05, d * 0.45))) * -Math.PI * 1.5 + b * Math.PI;
+    if (sc <= 0) return; const layer = logoLayer(W, H, L, box, tintOf(P), W / 2, cy), sp = seg(t, d * 0.45, d * 0.7);
+    if (sp > 0 && sp < 1) { const x = layer.getContext("2d"); x.globalCompositeOperation = "source-atop"; x.fillStyle = shine(x, W / 2 - box / 2, cy - box / 2, box, box, sp, "rgba(255,255,255,.8)"); x.fillRect(0, 0, W, H); }
+    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-W / 2, -cy); ctx.drawImage(layer, 0, 0); ctx.restore();
+    logoName(ctx, P, t, W, cy + box * 0.5 + S * 0.08, S, d * 0.4, d * 0.58, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoBlinds", name: "Blinds", cat: "Logo", dur: 3.5, logo: true, desc: "Vertical blinds open one by one to reveal the logo.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.46, cy = H / 2 - (P.text ? S * 0.05 : 0), n = 10, layer = logoLayer(W, H, L, box, tintOf(P), W / 2, cy);
+    const x0 = W / 2 - box / 2, sw = box / n;
+    for (let i = 0; i < n; i++) { const a = P.ease(seg(t, 0.05 + i * 0.05, 0.05 + i * 0.05 + d * 0.3)), b = E.inCubic(seg(t, d * 0.78 + i * 0.02, d * 0.9 + i * 0.02)), k = a * (1 - b); if (k <= 0) continue; const w = sw * k, xs = x0 + i * sw + (sw - w) / 2;
+      ctx.drawImage(layer, xs, cy - box / 2, w, box, xs, cy - box / 2, w, box); ctx.fillStyle = P.c1; ctx.globalAlpha = (1 - k) * 0.9; ctx.fillRect(xs, cy - box / 2, Math.max(1, w * 0.12), box); ctx.globalAlpha = 1; }
+    logoName(ctx, P, t, W, cy + box * 0.5 + S * 0.08, S, d * 0.45, d * 0.6, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoFloat", name: "Idle float", cat: "Logo", dur: 4, loop: true, logo: true, desc: "Gently floats with a soft shadow and a shine — seamless loop for sites.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.42, ph = (TAU * t) / d, y = H / 2 - Math.sin(ph) * S * 0.03;
+    const sk = 0.75 + 0.25 * Math.sin(ph); ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.globalAlpha = 0.5 + 0.4 * (1 - sk); ctx.beginPath(); ctx.ellipse(W / 2, H / 2 + box * 0.62, box * 0.32 * (1.15 - sk * 0.3), box * 0.04, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    const layer = logoLayer(W, H, L, box, tintOf(P), W / 2, y), sp = seg(t / d, 0.35, 0.75);
+    if (sp > 0 && sp < 1) { const x = layer.getContext("2d"); x.globalCompositeOperation = "source-atop"; x.fillStyle = shine(x, W / 2 - box / 2, y - box / 2, box, box, sp); x.fillRect(0, 0, W, H); }
+    ctx.save(); ctx.translate(W / 2, y); ctx.rotate(Math.sin(ph + 0.6) * 0.03); ctx.translate(-W / 2, -y); ctx.drawImage(layer, 0, 0); ctx.restore();
+  } });
+
+def({ id: "logoInk", name: "Ink spread", cat: "Logo", dur: 4, logo: true, desc: "Blots of colour bloom like ink and the logo appears inside them.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.46, cy = H / 2 - (P.text ? S * 0.05 : 0), r = rng(21), blobs = [];
+    for (let i = 0; i < 9; i++) blobs.push([W / 2 + (r() - 0.5) * box, cy + (r() - 0.5) * box, box * (0.35 + r() * 0.4), r() * 0.25]);
+    const grow = (dl) => E.outCubic(seg(t, d * (0.05 + dl), d * (0.4 + dl))) * (1 - E.inCubic(seg(t, d * (0.8 + dl * 0.3), d * (0.95 + dl * 0.2))));
+    [[P.c2, 1.25, 0], [P.c1, 1.1, 0.04]].forEach(([c, k, lag]) => { ctx.fillStyle = c; ctx.globalAlpha = 0.9; blobs.forEach(([x, y, R, dl]) => { const g = grow(dl + lag); if (g > 0) { ctx.beginPath(); ctx.arc(x, y, R * k * g, 0, TAU); ctx.fill(); } }); });
+    ctx.globalAlpha = 1; ctx.save(); ctx.beginPath(); blobs.forEach(([x, y, R, dl]) => { const g = grow(dl + 0.08); if (g > 0) { ctx.moveTo(x + R * g, y); ctx.arc(x, y, R * g, 0, TAU); } }); ctx.clip();
+    drawLogo(ctx, L, W / 2, cy, box, P.tintLogo ? P.ink : readable(P.c1)); ctx.restore();
+    logoName(ctx, P, t, W, cy + box * 0.62 + S * 0.08, S, d * 0.5, d * 0.65, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoSplit", name: "Split & lock", cat: "Logo", dur: 3, logo: true, desc: "Top and bottom halves slide in from opposite edges and snap with a flash.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.46, cy = H / 2 - (P.text ? S * 0.05 : 0), layer = logoLayer(W, H, L, box, tintOf(P), W / 2, cy);
+    const a = E.outExpo(seg(t, 0.05, d * 0.4)), b = E.inExpo(seg(t, d * 0.82, d)), off = (1 - a) * H * 0.7 + b * H * 0.7;
+    ctx.drawImage(layer, 0, 0, W, cy, 0, -off, W, cy); ctx.drawImage(layer, 0, cy, W, H - cy, 0, cy + off, W, H - cy);
+    const fl = seg(t, d * 0.3, d * 0.45); if (fl > 0 && fl < 1) { ctx.fillStyle = P.c1; ctx.globalAlpha = 1 - fl; const w = box * (0.4 + fl * 1.2); ctx.fillRect(W / 2 - w / 2, cy - S * 0.004, w, S * 0.008); ctx.globalAlpha = 1; }
+    logoName(ctx, P, t, W, cy + box * 0.5 + S * 0.08, S, d * 0.4, d * 0.55, d * 0.8, d * 0.9);
+  } });
+
+def({ id: "logoTrace", name: "Clock wipe", cat: "Logo", dur: 3.5, logo: true, desc: "A radial sweep draws the logo on like a clock hand, with a ring.",
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, L = logoOrMark(P), box = S * 0.42, cy = H / 2 - (P.text ? S * 0.05 : 0);
+    const a = E.inOutCubic(seg(t, 0.05, d * 0.5)), b = E.inOutCubic(seg(t, d * 0.8, d * 0.97)), st = -Math.PI / 2 + b * TAU, en = -Math.PI / 2 + a * TAU, R = box * 0.85;
+    if (a <= 0 || b >= 1) return;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(W / 2, cy); ctx.arc(W / 2, cy, R * 1.2, st, en); ctx.closePath(); ctx.clip(); drawLogo(ctx, L, W / 2, cy, box, tintOf(P)); ctx.restore();
+    ctx.strokeStyle = P.c1; ctx.lineWidth = S * 0.012; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(W / 2, cy, R, st, en); ctx.stroke();
+    ctx.fillStyle = P.c1; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(en) * R, cy + Math.sin(en) * R, S * 0.016, 0, TAU); ctx.fill();
+    logoName(ctx, P, t, W, cy + R + S * 0.07, S, d * 0.45, d * 0.6, d * 0.8, d * 0.9);
+  } });
+
+// ============ TRANSITIONS (transparent overlays: cover the frame at the midpoint, clear by the end)
+def({ id: "trSwipe", name: "Colour swipe", cat: "Transitions", dur: 1.4, alphaFirst: true, desc: "Three colour panels sweep across — cut your footage at the midpoint.",
+  draw(ctx, t, W, H, P) {
+    ctx.clearRect(0, 0, W, H); const d = P.dur, io = E.inOutCubic;
+    [P.c3, P.c2, P.c1].forEach((c, i) => { const r = io(seg(t, i * d * 0.07, d * 0.5)), l = io(seg(t, d * 0.5, d * 0.93 - i * d * 0.07)); if (r > l) { ctx.fillStyle = c; ctx.fillRect(W * l - 1, 0, W * (r - l) + 2, H); } });
+  } });
+def({ id: "trIris", name: "Circle iris", cat: "Transitions", dur: 1.4, alphaFirst: true, desc: "A circle closes the shot, then opens on the next one.",
+  draw(ctx, t, W, H, P) {
+    ctx.clearRect(0, 0, W, H); const d = P.dur, R = Math.hypot(W, H) / 2 + 2, a = E.inOutCubic(seg(t, 0, d * 0.5)), b = E.inOutCubic(seg(t, d * 0.5, d));
+    if (t < d * 0.5) { ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * Math.min(1, a * 1.15), 0, TAU); ctx.fill(); ctx.fillStyle = P.c1; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * a, 0, TAU); ctx.fill(); }
+    else { ctx.fillStyle = P.c1; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, R * b, 0, TAU, true); ctx.fill("evenodd"); }
+  } });
+def({ id: "trDiagonal", name: "Diagonal wipe", cat: "Transitions", dur: 1.2, alphaFirst: true, desc: "A slanted band slides across the frame.",
+  draw(ctx, t, W, H, P) {
+    ctx.clearRect(0, 0, W, H); const d = P.dur, k = H * 0.5, io = E.inOutCubic, r = io(seg(t, 0, d * 0.5)) * (W + k), l = io(seg(t, d * 0.5, d)) * (W + k);
+    [[P.c2, 0.06], [P.c1, 0]].forEach(([c, lead]) => { const R = Math.min(W + k, r + lead * W), Lf = l; if (R <= Lf) return; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(Lf - k, H); ctx.lineTo(Lf, 0); ctx.lineTo(R, 0); ctx.lineTo(R - k, H); ctx.closePath(); ctx.fill(); });
+  } });
+def({ id: "trShutter", name: "Shutter", cat: "Transitions", dur: 1.2, alphaFirst: true, desc: "Bars close from top and bottom, then open again.",
+  draw(ctx, t, W, H, P) {
+    ctx.clearRect(0, 0, W, H); const d = P.dur, k = t < d / 2 ? E.inOutCubic(seg(t, 0, d / 2)) : 1 - E.inOutCubic(seg(t, d / 2, d)), h = (H / 2 + 1) * k;
+    ctx.fillStyle = P.c1; ctx.fillRect(0, 0, W, h); ctx.fillRect(0, H - h, W, h); ctx.fillStyle = P.c2; ctx.fillRect(0, h - H * 0.01, W, H * 0.01 * k); ctx.fillRect(0, H - h, W, H * 0.01 * k);
+  } });
+def({ id: "trLogo", name: "Logo stinger", cat: "Transitions", dur: 2, alphaFirst: true, logo: true, desc: "Colour fills the frame, your logo pops in the middle, then wipes away.",
+  draw(ctx, t, W, H, P) {
+    ctx.clearRect(0, 0, W, H); const d = P.dur, S = Math.min(W, H), io = E.inOutCubic, r = io(seg(t, 0, d * 0.3)), l = io(seg(t, d * 0.7, d));
+    ctx.fillStyle = P.c2; ctx.fillRect(W * io(seg(t, d * 0.75, d)) - 1, 0, W * (io(seg(t, 0, d * 0.25)) - io(seg(t, d * 0.75, d))) + 2, H);
+    if (r > l) { ctx.fillStyle = P.c1; ctx.fillRect(W * l - 1, 0, W * (r - l) + 2, H); }
+    const k = E.outBack(seg(t, d * 0.25, d * 0.45)) * (1 - E.inCubic(seg(t, d * 0.62, d * 0.72)));
+    if (k > 0) { ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-W / 2, -H / 2); drawLogo(ctx, logoOrMark(P), W / 2, H / 2, S * 0.36, P.tintLogo ? P.ink : readable(P.c1)); ctx.restore(); }
+  } });
+
 // ============ BRAND (used by Brand Kit; also available in Motion Studio)
 def({ id: "paletteReveal", name: "Palette reveal", cat: "Brand", dur: 4, opaque: true, desc: "Brand colours sweep in as bars with their HEX codes.",
   draw(ctx, t, W, H, P) {

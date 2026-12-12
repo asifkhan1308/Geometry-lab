@@ -52,8 +52,8 @@ function props(transparent) {
     tintLogo: S.tint, three, palette: [S.c1, S.c2, S.c3, S.ink, S.bgc],
   };
 }
-const DEFAULT_TEXT = { kinetic: "Make it move", typewriter: "Hello, world.", letters: "POP!", gradient: "Gradient", glitch: "GLITCH", counter: "12,500+", highlight: "Design that works", outline: "OUTLINE", lowerthird: "Alex Morgan", caption: "This is how captions should look", quote: "Simplicity is the ultimate sophistication.", cta: "Get started →", toast: "New message", live: "LIVE", logoReveal: "", typeSpecimen: "", paletteReveal: "" };
-const DEFAULT_SUB = { lowerthird: "Creative Director", toast: "Your export is ready to download", counter: "happy customers", quote: "Leonardo da Vinci" };
+const DEFAULT_TEXT = { kinetic: "Make it move", typewriter: "Hello, world.", letters: "POP!", gradient: "Gradient", glitch: "GLITCH", counter: "12,500+", highlight: "Design that works", outline: "OUTLINE", lowerthird: "Alex Morgan", caption: "This is how captions should look", quote: "Simplicity is the ultimate sophistication.", cta: "Get started →", toast: "New message", live: "LIVE", logoReveal: "", typeSpecimen: "", paletteReveal: "", blurIn: "Into focus", scramble: "DECODED", wave: "Good vibes", barWipe: "Breaking news", splitLine: "Split the line", neon: "OPEN LATE", wordStack: "Think. Make. Ship.", letterFlip: "FLIP", tracking: "Breathe", underline: "Underlined", rotator: "Brands, Motion, Interfaces, Stories", strokeDraw: "Draw", countdown: "", subscribe: "Subscribe" };
+const DEFAULT_SUB = { lowerthird: "Creative Director", toast: "Your export is ready to download", counter: "happy customers", quote: "Leonardo da Vinci", blurIn: "A short subtitle", tracking: "Less is more", splitLine: "and come back together", rotator: "We design" };
 
 // ------------------------------------------------------------------ rendering
 let busy = false;

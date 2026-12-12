@@ -447,6 +447,9 @@ const ANIMS = [
   { tpl: "logoWipe" }, { tpl: "logoGlitch" }, { tpl: "logoStamp" }, { tpl: "kinetic", text: "name" },
   { tpl: "typewriter", text: "tagline" }, { tpl: "letters", text: "name" }, { tpl: "gradient", text: "name" }, { tpl: "lowerthird", text: "name", sub: "tagline" },
   { tpl: "paletteReveal", text: "name" }, { tpl: "typeSpecimen" }, { tpl: "socialIntro", text: "name", sub: "tagline" }, { tpl: "mesh" },
+  { tpl: "logoBounce", text: "name" }, { tpl: "logoZoom", text: "name" }, { tpl: "logoInk", text: "name" }, { tpl: "logoNeon", text: "name" },
+  { tpl: "logoSpin", text: "name" }, { tpl: "logoBlinds", text: "name" }, { tpl: "logoTrace", text: "name" }, { tpl: "logoPulse" },
+  { tpl: "blurIn", text: "name", sub: "tagline" }, { tpl: "scramble", text: "name" }, { tpl: "tracking", text: "name", sub: "tagline" }, { tpl: "trLogo" },
 ];
 let three3d = null, shapes = null, L3D = null, threeBusy = false;
 async function ensure3D() {
