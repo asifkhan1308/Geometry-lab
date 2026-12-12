@@ -1,7 +1,7 @@
 // Functional tests: clicks real controls, checks downloads, outputs, navigation, persistence, service worker.
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".wasm": "application/wasm" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".wasm": "application/wasm" };
 const root = path.resolve(process.argv[2] || path.join(__dirname, "..")), only = process.argv[3];
 const resolve = (u) => { if (u.endsWith("/")) u += "index.html"; let f = path.join(root, decodeURIComponent(u)); if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html"; return fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
 let pass = 0, fail = 0;

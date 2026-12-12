@@ -4,7 +4,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Holo Foil Studio · eternldraft</title>
-<meta name="description" content="Put your logo on a foil-stamped card, a holographic trading card or a 3D object. Seven physically rendered holographic foils. Export PNG up to 4K, video loops and PNG sequences, or copy the code for your site.">
+<meta name="description" content="Turn your logo into a 3D holographic foil object, a foil-stamped card or a trading card. Drag to rotate, then export PNG, seamless WebM / MP4 / GIF loops, PNG sequences or a GLB 3D model — rendered on your own GPU.">
 <link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/holo">
 <meta property="og:title" content="Holo Foil Studio · eternldraft">
 <meta property="og:description" content="Physically rendered holographic foil for logos, cards and 3D objects — in your browser.">
@@ -69,6 +69,22 @@
 .kbd{font:500 11px var(--font);padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--ink2)}
 .legal{padding:18px 22px 26px;font-size:12px;line-height:1.5;color:var(--ink3)}
 .legal a{color:var(--link);text-decoration:underline}
+.tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tb .btn{min-height:32px;padding:0 13px;font-size:13px}
+.tb .btn svg{width:15px;height:15px}
+.hint{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:2;padding:7px 13px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5f5f7;font-size:12px;font-weight:500;pointer-events:none;white-space:nowrap;transition:opacity .5s}
+.hint.off{opacity:0}
+.frame.over{box-shadow:0 0 0 3px var(--accent),var(--shadow)}
+.frame:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.fmtgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.fmt{display:grid;gap:2px;padding:12px 10px;border-radius:14px;background:var(--bg2);text-align:left;transition:box-shadow .2s,transform .2s var(--spring)}
+.fmt b{font-size:13px;font-weight:600}.fmt small{font-size:11.5px;color:var(--ink3)}
+.fmt:hover{box-shadow:0 0 0 1px var(--line2)}.fmt:active{transform:scale(.97)}
+.fmt[aria-checked=true]{box-shadow:0 0 0 2px var(--accent)}
+.exbar{height:6px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:14px}.exbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.quick .btn{min-height:34px;padding:0 8px;font-size:13px}
+@media (max-width:560px){.fmtgrid{grid-template-columns:repeat(2,1fr)}}
 .fail{display:grid;gap:10px;max-width:360px;text-align:center;padding:20px;font-size:14px;color:#d2d2d7}
 </style>
 </head><body>
@@ -90,6 +106,11 @@
         <button class="chip" data-ratio="0.5625">9:16</button>
         <button class="chip" data-ratio="1.7778">16:9</button>
       </div>
+      <div class="tb" role="toolbar" aria-label="Quick actions">
+        <button class="btn" id="tbLogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m-5 5 5-5 5 5M5 20h14"/></svg>Upload logo</button>
+        <button class="btn" id="tbReset" aria-label="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Reset</button>
+        <button class="btn pri" id="tbExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Export</button>
+      </div>
     </div>
     <div class="frame-wrap" id="wrap">
       <div class="frame" id="frame">
@@ -98,11 +119,11 @@
         <span class="ann tr" id="annDim">—</span>
         <span class="ann bl" id="annObj">Card · 63 × 88 mm</span>
         <span class="ann br" id="annFps">— fps</span>
-        <div class="rec" id="rec" hidden>Recording 0.0s</div>
+        <div class="hint" id="hint"><span id="hintTxt">Drag to rotate · scroll or pinch to zoom · shift-drag to pan · double-click to reset</span></div>
         <div class="status" id="status"><div><div class="sp"></div><span id="statusTxt">Compiling foil shader…</span></div></div>
       </div>
     </div>
-    <p class="note">Drag or move the pointer over the preview to tilt it. Colour comes from real diffraction, so it changes as the light angle changes. <span class="kbd">Space</span> pause · <span class="kbd">R</span> reset view</p>
+    <p class="note">Drag to rotate it any way you like, scroll or pinch to zoom, shift-drag to pan. Drop an SVG or PNG logo on the preview to make it a 3D foil object. Colour comes from real diffraction, so it changes as the light angle changes. <span class="kbd">Space</span> pause · <span class="kbd">R</span> reset view · <span class="kbd">E</span> export</p>
   </section>
 
   <aside class="panel" id="panel" aria-label="Controls">
@@ -117,12 +138,27 @@
       <div class="objs" role="group" aria-label="Object">
         <button class="obj" data-obj="card" aria-pressed="true"><svg viewBox="0 0 26 26"><rect x="6" y="3" width="14" height="20" rx="2"/></svg>Card</button>
         <button class="obj" data-obj="paper"><svg viewBox="0 0 26 26"><rect x="4" y="6" width="18" height="14" rx="1"/><circle cx="13" cy="13" r="3"/></svg>Paper</button>
+        <button class="obj" data-obj="logo"><svg viewBox="0 0 26 26"><path d="M13 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M13 3v4"/></svg>Your logo</button>
         <button class="obj" data-obj="coin"><svg viewBox="0 0 26 26"><ellipse cx="13" cy="13" rx="9" ry="9"/><ellipse cx="13" cy="13" rx="5.5" ry="5.5"/></svg>Badge</button>
         <button class="obj" data-obj="sphere"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="9"/><ellipse cx="13" cy="13" rx="9" ry="3.4"/></svg>Sphere</button>
         <button class="obj" data-obj="torus"><svg viewBox="0 0 26 26"><ellipse cx="13" cy="13" rx="10" ry="6"/><ellipse cx="13" cy="12.4" rx="4" ry="1.8"/></svg>Torus</button>
         <button class="obj" data-obj="knot"><svg viewBox="0 0 26 26"><path d="M8 18c-5-4 0-13 6-9s4 12-2 10-5-10 2-12 9 6 4 10"/></svg>Knot</button>
         <button class="obj" data-obj="box"><svg viewBox="0 0 26 26"><path d="M5 9l8-4 8 4v9l-8 4-8-4z M5 9l8 4 8-4 M13 13v9"/></svg>Box</button>
+        <button class="obj" data-obj="tag"><svg viewBox="0 0 26 26"><rect x="8" y="3" width="10" height="20" rx="4"/><circle cx="13" cy="7" r="1.3"/></svg>Dog tag</button>
+        <button class="obj" data-obj="star"><svg viewBox="0 0 26 26"><path d="M13 3.5l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>Star</button>
+        <button class="obj" data-obj="heart"><svg viewBox="0 0 26 26"><path d="M13 21S4 15.5 4 9.5A4.5 4.5 0 0 1 13 8a4.5 4.5 0 0 1 9 1.5C22 15.5 13 21 13 21z"/></svg>Heart</button>
+        <button class="obj" data-obj="gem"><svg viewBox="0 0 26 26"><path d="M7 5h12l4 5-10 12L3 10z M3 10h20 M10 5l3 17 3-17"/></svg>Gem</button>
+        <button class="obj" data-obj="ring"><svg viewBox="0 0 26 26"><ellipse cx="13" cy="14" rx="9" ry="8"/><ellipse cx="13" cy="14" rx="6.5" ry="5.6"/></svg>Ring</button>
+        <button class="obj" data-obj="capsule"><svg viewBox="0 0 26 26"><rect x="3" y="9" width="20" height="8" rx="4"/><path d="M13 9v8"/></svg>Capsule</button>
+        <button class="obj" data-obj="can"><svg viewBox="0 0 26 26"><ellipse cx="13" cy="5.5" rx="6.5" ry="2.2"/><path d="M6.5 5.5v15c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2v-15"/></svg>Can</button>
+        <button class="obj" data-obj="phone"><svg viewBox="0 0 26 26"><rect x="8" y="3" width="10" height="20" rx="2.5"/><path d="M11.5 5.5h3"/></svg>Phone</button>
+        <button class="obj" data-obj="disc"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="9.5"/><circle cx="13" cy="13" r="2.5"/><circle cx="13" cy="13" r="6"/></svg>Vinyl</button>
         <button class="obj" data-obj="model"><svg viewBox="0 0 26 26"><path d="M13 3l9 5v10l-9 5-9-5V8z"/><path d="M9 13h8M13 9v8"/></svg>Your GLB</button>
+      </div>
+      <div class="stack only" id="logoOpts" style="margin-top:10px">
+        <div class="logo-prev"><img id="logo3dImg" alt="Your logo" src="/logo.svg"><div class="drop" id="logo3dDrop" style="flex:1;padding:12px"><b>Drop your logo</b><span>SVG works best · PNG is traced</span></div></div>
+        <div class="row"><label for="ldepth">Thickness</label><input type="range" id="ldepth" min="0.02" max="0.5" step="0.01" value="0.14"><output class="v" id="ldepthV">14%</output></div>
+        <div class="row"><label for="lbevel">Bevel</label><input type="range" id="lbevel" min="0" max="0.08" step="0.002" value="0.025"><output class="v" id="lbevelV">2.5%</output></div>
       </div>
       <div class="drop only" id="glbDrop" style="margin-top:10px"><b>Drop a .glb / .gltf model</b><span>Drawn with your model’s geometry. Draco and meshopt files work.</span></div>
       <div class="row only" id="sizeRow" style="margin-top:8px"><label for="sizeMm">Real size</label><input type="range" id="sizeMm" min="20" max="600" step="5" value="120"><output class="v" id="sizeV">120mm</output></div>
@@ -189,7 +225,7 @@
       <h2><span class="n">5</span>Motion</h2>
       <div class="stack">
         <div class="chips" role="group" aria-label="Motion" id="motion">
-          <button class="chip" data-mo="pointer" aria-pressed="true">Pointer tilt</button><button class="chip" data-mo="sway">Sway loop</button><button class="chip" data-mo="turn">Turntable</button><button class="chip" data-mo="still">Still</button>
+          <button class="chip" data-mo="free" aria-pressed="true">Free (drag)</button><button class="chip" data-mo="pointer">Pointer tilt</button><button class="chip" data-mo="sway">Sway</button><button class="chip" data-mo="turn">Turntable</button><button class="chip" data-mo="float">Float</button><button class="chip" data-mo="flip">Flip</button>
         </div>
         <div class="row"><label for="amp">Tilt amount</label><input type="range" id="amp" min="2" max="40" step="1" value="18"><output class="v" id="ampV">18°</output></div>
         <div class="row"><label for="loop">Loop length</label><input type="range" id="loop" min="2" max="16" step="0.5" value="6"><output class="v" id="loopV">6.0s</output></div>
@@ -205,13 +241,10 @@
 
     <div class="sec">
       <h2><span class="n">7</span>Export</h2>
+      <p class="help">Stills, seamless video loops, GIFs, frame sequences and a real 3D model. Press <span class="kbd">E</span> any time.</p>
       <div class="stack">
-        <div class="row two"><label for="outSize">Size</label><select id="outSize"><option value="1080">1080 px (long edge)</option><option value="2160" selected>2160 px · 4K-ready</option><option value="3840">3840 px · 4K UHD</option></select></div>
-        <button class="btn pri wide" id="pngBtn">Save PNG still</button>
-        <div class="split2"><button class="btn wide" id="vidBtn">Record video loop</button><button class="btn wide" id="seqBtn">PNG sequence (ZIP)</button></div>
-        <div class="row two"><label for="vidRes">Video size</label><select id="vidRes"><option value="720">720p</option><option value="1080" selected>1080p</option></select></div>
-        <p class="note">Video records one seamless loop of the current motion in real time (MP4 where the browser supports it, else WebM). The PNG sequence renders every frame exactly at 30 fps for After Effects, Premiere, Resolve or Figma prototypes.</p>
-        <span class="msg" id="expMsg" aria-live="polite"></span>
+        <button class="btn pri wide" id="expOpen" data-export="">Export…</button>
+        <div class="quick"><button class="btn" data-export="png">PNG</button><button class="btn" data-export="webm">WebM</button><button class="btn" data-export="mp4">MP4</button><button class="btn" data-export="gif">GIF</button><button class="btn" data-export="glb">GLB 3D</button><button class="btn" data-export="seq">PNG seq.</button></div>
       </div>
     </div>
 
