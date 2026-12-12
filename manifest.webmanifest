@@ -18,7 +18,7 @@
   "shortcuts": [
     { "name": "Geometry Lab", "url": "/lab", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Holo Foil Studio", "url": "/holo", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Motion Curves", "url": "/motion", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Palette", "url": "/palette", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Motion Studio", "url": "/motion", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Brand Kit", "url": "/brand", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

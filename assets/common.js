@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / P", "Go to Overview, Lab, Foil, Motion, Palette"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / B", "Go to Overview, Lab, Foil, Motion, Brand Kit"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -97,8 +97,9 @@
     { t: "Overview", d: "All tools", i: "◎", go: "/", k: "home studio start" },
     { t: "Geometry Lab", d: "Sacred geometry, logos and patterns", i: "⬡", go: "/lab", k: "geometry logo pattern grid vector svg" },
     { t: "Holo Foil Studio", d: "Holographic foil cards and objects", i: "✦", go: "/holo", k: "foil holographic 3d card emboss render video" },
-    { t: "Motion Curves", d: "Easing and spring editor", i: "〰", go: "/motion", k: "easing bezier spring animation after effects css" },
-    { t: "Palette", d: "Image to palette, scales and tokens", i: "◐", go: "/palette", k: "colour color palette tokens contrast swatch" },
+    { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
+    { t: "Brand Kit", d: "Palette, brand book PDF and logo animations", i: "◐", go: "/brand", k: "brand book palette colour color fonts logo reveal swatch ase tokens" },
+      { t: "Easing Curves", d: "Bezier and spring curves for any tool", i: "〰", go: "/curves", k: "easing bezier spring curve after effects css" },
     { t: "Privacy", d: "What stays on your device", i: "🔒", go: "/privacy", k: "privacy data" },
   ];
   const commands = [];
@@ -159,7 +160,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", p: "/palette" }[e.key]; gPending = 0;
+      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });

@@ -4,12 +4,12 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>eternldraft Studio — browser tools for designers, motion and video</title>
-<meta name="description" content="Free creator tools for designers, UI/UX, graphic designers, video editors and motion designers: geometric line art from photos and video, physically rendered holographic foil, easing and spring curves, and colour palettes. Everything runs in your browser.">
+<meta name="description" content="Free creator tools for designers, UI/UX, graphic designers, video editors and motion designers: geometric line art from photos and video, physically rendered holographic foil, web animation with transparent WebM, and brand kits with a brand book PDF. Everything runs in your browser.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Asif Khan">
 <link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/">
 <meta property="og:title" content="eternldraft Studio">
-<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Curves and Palette — creator tools that run in your browser.">
+<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Studio and Brand Kit — creator tools that run in your browser.">
 <meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
@@ -23,8 +23,9 @@
 {"@type":"ItemList","name":"eternldraft tools","itemListElement":[
 {"@type":"ListItem","position":1,"url":"https://eternldraft-geometry-lab.vercel.app/lab","name":"Geometry Lab"},
 {"@type":"ListItem","position":2,"url":"https://eternldraft-geometry-lab.vercel.app/holo","name":"Holo Foil Studio"},
-{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Curves"},
-{"@type":"ListItem","position":4,"url":"https://eternldraft-geometry-lab.vercel.app/palette","name":"Palette"}]},
+{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Studio"},
+{"@type":"ListItem","position":4,"url":"https://eternldraft-geometry-lab.vercel.app/brand","name":"Brand Kit"},
+{"@type":"ListItem","position":5,"url":"https://eternldraft-geometry-lab.vercel.app/curves","name":"Easing Curves"}]},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Are the tools free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No account, no watermark on exports."}},
 {"@type":"Question","name":"Are my files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Images, video, logos, models and music are processed on your own device and never sent to a server."}},
@@ -153,7 +154,7 @@ main{overflow:hidden}
 <a class="skip" href="#main">Skip to content</a>
 <header class="snav">
   <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Studio</small></span></a>
-  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/palette">Palette</a></nav>
+  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/brand">Brand Kit</a></nav>
   <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
 </header>
 
@@ -173,7 +174,7 @@ main{overflow:hidden}
   </section>
 
   <section class="blk wrap" id="tools">
-    <div class="shd reveal"><small>The toolkit</small><h2>Four tools. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
+    <div class="shd reveal"><small>The toolkit</small><h2>Four studios. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
     <div class="bento">
       <a class="tile dark reveal" href="/lab">
         <span class="k">Geometry Lab</span><h3>Footage, redrawn<br>as geometry.</h3>
@@ -184,23 +185,23 @@ main{overflow:hidden}
       </a>
       <a class="tile dark reveal" href="/holo">
         <span class="k">Holo Foil Studio</span><h3>Real holographic foil.<br>Physically rendered.</h3>
-        <p>Your logo hot-stamped on paper, a trading card, or foil on any 3D model. Seven foils, nine looks.</p>
+        <p>Your logo as a 3D foil object or hot-stamped on paper, plus coins, cards, gems and your own GLB. Spin it freely.</p>
         <div class="links"><span class="more">Open the studio</span></div>
-        <div class="fmt"><span>PNG 4K</span><span>Video loop</span><span>PNG sequence</span><span>three.js code</span></div>
+        <div class="fmt"><span>PNG 4K</span><span>WebM · MP4 · GIF loops</span><span>GLB</span><span>three.js code</span></div>
         <div class="vis"><div class="foil"><i class="mark"></i></div></div>
       </a>
       <a class="tile reveal" href="/motion">
-        <span class="k">Motion Curves</span><h3>The curve behind<br>great motion.</h3>
-        <p>Shape a Bezier or a spring, see it on real UI, copy it for any tool. Save your own library.</p>
-        <div class="links"><span class="more">Open curves</span></div>
-        <div class="fmt"><span>AE Speed / Influence</span><span>Lottie</span><span>SwiftUI · Compose</span><span>CSS</span></div>
+        <span class="k">Motion Studio</span><h3>Web animation,<br>rendered on your GPU.</h3>
+        <p>35 templates — text, logo reveals, 3D logos, loaders, backgrounds — or your own After Effects export. Transparent WebM for the web.</p>
+        <div class="links"><span class="more">Open Motion Studio</span></div>
+        <div class="fmt"><span>WebM with alpha</span><span>MP4 · GIF</span><span>Lottie in</span><span>Embed code</span></div>
         <div class="vis v-motion"><svg viewBox="0 0 340 150" aria-hidden="true"><path d="M10 140 C 120 140, 70 10, 330 12" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><line x1="10" y1="140" x2="120" y2="140" stroke="var(--accent)" stroke-width="1.5"/><line x1="330" y1="12" x2="70" y2="10" stroke="var(--accent)" stroke-width="1.5"/><circle cx="120" cy="140" r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="70" cy="10" r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/></svg></div>
       </a>
-      <a class="tile reveal" href="/palette">
-        <span class="k">Palette</span><h3>Colour systems<br>from any frame.</h3>
-        <p>Pull colour from an image, build OKLCH scales, check contrast and colour-blind safety, export everywhere.</p>
-        <div class="links"><span class="more">Open palette</span></div>
-        <div class="fmt"><span>Adobe .ase</span><span>Tailwind</span><span>Design tokens</span></div>
+      <a class="tile reveal" href="/brand">
+        <span class="k">Brand Kit</span><h3>Drop a logo.<br>Get a brand.</h3>
+        <p>Palette, fonts and logo become a brand book PDF, swatch files for every app, and ready-made logo animations.</p>
+        <div class="links"><span class="more">Open Brand Kit</span></div>
+        <div class="fmt"><span>Brand book PDF</span><span>ASE · ACO · Procreate</span><span>Logo reveals</span></div>
         <div class="vis v-pal"><i></i><i></i><i></i><i></i><i></i></div>
       </a>
     </div>
@@ -237,11 +238,12 @@ main{overflow:hidden}
     <div class="shd reveal"><small>Questions</small><h2>Good to know.</h2></div>
     <div class="faq reveal">
       <details><summary>Are the tools free?</summary><p>Yes. They run in your browser with no account, and exports carry no watermark.</p></details>
-      <details><summary>Are my files uploaded anywhere?</summary><p>No. Images, video, logos, 3D models and music are processed on your own device and never sent to a server. Settings, saved curves and saved palettes are kept in your browser so you can pick up where you left off.</p></details>
+      <details><summary>Are my files uploaded anywhere?</summary><p>No. Images, video, logos, 3D models and music are processed on your own device and never sent to a server. Settings, saved curves, fonts, logos and brand kits are kept in your browser so you can pick up where you left off.</p></details>
       <details><summary>Can I install it like an app?</summary><p>Yes. In Safari choose Share › Add to Dock or Add to Home Screen; in Chrome or Edge use the install icon in the address bar. Once installed, the tools open in their own window and work offline.</p></details>
       <details><summary>What do I need to run Holo Foil?</summary><p>A browser with WebGL 2 and hardware graphics: a recent Chrome, Edge, Safari or Firefox on a laptop or desktop. The foil is computed per wavelength of light, so it is heavy. Use Draft quality on older machines and phones.</p></details>
       <details><summary>Can I use the exports in client work?</summary><p>Yes. What you make is yours. The holographic engine is the open-source holospot kit (MIT licence); if you ship the generated three.js code, keep its licence notice.</p></details>
-      <details><summary>How do I get a curve into After Effects?</summary><p>Motion Curves gives you the exact Speed and Influence for both keyframes of a move (Keyframe Velocity dialog), and for springs a ready-to-paste expression.</p></details>
+      <details><summary>Can I make transparent videos for my website?</summary><p>Yes. Motion Studio and Holo Foil export WebM with a transparent background (VP9 alpha) using your browser’s own video encoder, plus an MP4 fallback for Safari and the <code>&lt;video&gt;</code> code to paste. Bring your own animation from After Effects as Lottie JSON, a PNG sequence or a green-screen video.</p></details>
+      <details><summary>How do I get a curve into After Effects?</summary><p>Easing Curves gives you the exact Speed and Influence for both keyframes of a move (Keyframe Velocity dialog), and for springs a ready-to-paste expression.</p></details>
       <details><summary>Are there keyboard shortcuts?</summary><p>Press ⌘K (Ctrl K on Windows) anywhere to search tools and actions, and ? to see every shortcut for the page you are on.</p></details>
     </div>
   </section>
@@ -256,14 +258,14 @@ main{overflow:hidden}
 
   <section class="endcta wrap reveal">
     <h2>Ready when you are.</h2>
-    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Curves</a><a class="btn lg" href="/palette">Palette</a></div>
+    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Studio</a><a class="btn lg" href="/brand">Brand Kit</a></div>
   </section>
 </main>
 
 <footer class="sfoot">
   <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
   <div class="fcols">
-    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Curves</a><a href="/palette">Palette</a></div>
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
     <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
     <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
     <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>

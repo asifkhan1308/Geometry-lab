@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Brand Kit — palette, brand book PDF &amp; logo animations · eternldraft</title>
+<meta name="description" content="Drop your logo and fonts and get a brand book PDF, palette files for every app (ASE, ACO, GPL, Procreate, CSS, Tailwind, tokens) and ready-made logo reveals, 3D logo reveals and text animations as WebM, MP4 and GIF. Free, private, on your device.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/brand">
+<meta property="og:title" content="Brand Kit · eternldraft">
+<meta property="og:description" content="Brand book PDF, palette files and logo animations from your logo and fonts.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/brand">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+<style>
+.bstage{flex:1;min-height:340px;position:relative;border-radius:var(--r-lg)}
+.bstage .dropmsg{position:absolute;inset:0;display:grid;place-items:center;border-radius:var(--r-lg);font-weight:600;color:#fff;background:color-mix(in srgb,var(--accent) 70%,transparent);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+.bstage.over .dropmsg{opacity:1}
+.book{display:grid;gap:18px;max-height:calc(100dvh - var(--nav) - 190px);overflow:auto;padding:4px 4px 20px;scrollbar-width:thin}
+.book figure{margin:0;display:grid;gap:6px}
+.book canvas{width:100%;aspect-ratio:16/9;border-radius:14px;box-shadow:var(--shadow);display:block;background:#fff}
+.book figcaption{font-size:12px;color:var(--ink3);display:flex;justify-content:space-between}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;max-height:calc(100dvh - var(--nav) - 190px);overflow:auto;padding:4px 4px 20px;scrollbar-width:thin}
+.acard{display:grid;gap:8px;padding:8px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.acard .cv{aspect-ratio:16/9;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.acard canvas{max-width:100%;max-height:100%;display:block}
+.acard b{font-size:13px;font-weight:600;padding:0 3px}
+.acard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.acard .acts .btn{min-height:28px;padding:0 10px;font-size:12px;flex:1}
+.acard .bar{height:4px;border-radius:9px;background:var(--fill);overflow:hidden}.acard .bar i{display:block;height:100%;width:0;background:var(--accent)}
+.pal-list{display:grid;gap:6px}
+.pswatch{display:grid;grid-template-columns:40px 1fr auto auto;gap:8px;align-items:center}
+.pswatch input[type=color]{width:40px;height:34px}
+.pswatch input[type=text]{min-height:32px;font-family:var(--mono,ui-monospace,monospace);font-size:13px;text-transform:uppercase}
+.pswatch .role{font-size:11.5px;color:var(--ink3);min-width:62px;text-align:right}
+.pswatch .x{width:26px;height:26px;border-radius:50%;color:var(--ink3)}.pswatch .x:hover{background:var(--fill);color:var(--ink)}
+.pagelist{display:flex;flex-wrap:wrap;gap:6px}
+.pagelist label{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--bg2);cursor:pointer}
+textarea{resize:vertical}
+.paste input{min-height:32px;font-size:13px}
+</style>
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Brand Kit</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/brand" aria-current="page">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>04 / Identity</small>Brand Kit</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions">
+        <div class="seg" role="tablist" aria-label="View" id="views"><button role="tab" data-view="book" aria-selected="true">Brand book</button><button role="tab" data-view="anim" aria-selected="false">Animations</button></div>
+        <button class="btn" id="tbPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg>PDF</button>
+        <button class="btn pri" id="tbKit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Download kit</button>
+      </div>
+    </div>
+    <div class="bstage" id="bstage">
+      <div class="book" id="book" data-v="book" aria-label="Brand book pages"></div>
+      <div class="acards" id="acards" data-v="anim" hidden></div>
+      <div class="dropmsg">Drop a logo, a font or a palette file</div>
+    </div>
+    <p class="note">Drop your logo or font anywhere — the book and every animation update at once. Nothing is uploaded.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Identity</h2>
+      <div class="stack">
+        <div class="row two"><label for="bname">Name</label><input type="text" id="bname" maxlength="40"></div>
+        <div class="row two"><label for="btag">Tagline</label><input type="text" id="btag" maxlength="80"></div>
+        <label class="help" for="babout" style="margin:2px 0 -4px">About the brand (for the book)</label>
+        <textarea id="babout" rows="3" maxlength="420"></textarea>
+        <div class="logo-row"><img id="logoPrev" alt="Logo" src="/logo.svg"><div class="drop" id="logoDrop"><b>Drop your logo</b><span>SVG · PNG · WebP — transparent is best</span></div><button class="btn sm ghost" id="logoClear" hidden>Remove</button></div>
+        <div class="row two"><label for="fontH">Headline font</label><select id="fontH"></select></div>
+        <div class="row two"><label for="fontB">Body font</label><select id="fontB"></select></div>
+        <div class="drop" id="fontDrop"><b>Add your font</b><span>TTF · OTF · WOFF · WOFF2 — stays on this device</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">2</span>Palette</h2>
+      <div class="pal-list" id="palList"></div>
+      <div class="stack" style="margin-top:10px">
+        <div class="split2"><button class="btn sm" id="palAdd">Add colour</button><button class="btn sm" id="palLogo">Colours from logo</button></div>
+        <div class="chips" id="harm" role="group" aria-label="Build from the first colour"><button class="chip" data-h="mono">Mono</button><button class="chip" data-h="analog">Analogous</button><button class="chip" data-h="comp">Complement</button><button class="chip" data-h="split">Split</button><button class="chip" data-h="triad">Triad</button></div>
+        <div class="drop" id="palDrop"><b>Import a palette</b><span>ASE · ACO · GPL · Procreate · JSON · CSS · image</span></div>
+        <div class="split2 paste"><input type="text" id="palPaste" placeholder="Paste HEX codes or a Coolors link" aria-label="Paste colours"><button class="btn sm" id="palPasteGo">Use</button></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">3</span>Palette files</h2>
+      <p class="help">For Illustrator, Photoshop, InDesign, Affinity, Procreate, GIMP, Figma, and your code.</p>
+      <div class="quick" id="palEx">
+        <button class="btn" data-pal="ase">ASE</button><button class="btn" data-pal="aco">ACO</button><button class="btn" data-pal="gpl">GPL</button>
+        <button class="btn" data-pal="swatches">Procreate</button><button class="btn" data-pal="css">CSS</button><button class="btn" data-pal="scss">SCSS</button>
+        <button class="btn" data-pal="tailwind">Tailwind</button><button class="btn" data-pal="json">Tokens</button><button class="btn" data-pal="figma">Figma tokens</button>
+        <button class="btn" data-pal="svg">SVG sheet</button><button class="btn" data-pal="png">PNG sheet</button><button class="btn" data-pal="txt">HEX list</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">4</span>Brand book</h2>
+      <div class="stack">
+        <div class="pagelist" id="pageList"></div>
+        <div class="row two"><label for="bookTheme">Pages</label><select id="bookTheme"><option value="light">Light paper</option><option value="dark">Dark</option></select></div>
+        <div class="split2"><button class="btn pri" id="pdfBtn">Export PDF</button><button class="btn" id="pngsBtn">Pages as PNG</button></div>
+        <span class="msg" id="bookMsg" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">5</span>Animations</h2>
+      <p class="help">Made from your logo, colours and fonts the moment you drop them. Export each one, or all at once.</p>
+      <div class="stack">
+        <div class="row two"><label for="aBg">Background</label><select id="aBg"><option value="none">Transparent</option><option value="dark">Brand dark</option><option value="light">Brand light</option><option value="primary">Primary colour</option></select></div>
+        <div class="row two"><label for="aSize">Size</label><select id="aSize"><option value="auto">Auto · 1920 × 1080</option><option value="1080x1080">1080 × 1080</option><option value="1080x1920">1080 × 1920 · story</option><option value="1280x720">1280 × 720</option></select></div>
+        <div class="row two"><label for="aLook">3D look</label><select id="aLook"><option value="chrome">Chrome</option><option value="gold">Gold</option><option value="brand">Brand colour</option><option value="holo">Holographic</option><option value="glass">Glass</option><option value="clay">Clay</option></select></div>
+        <div class="row two"><label for="aFmt">Export all as</label><select id="aFmt"><option value="webm">WebM</option><option value="mp4">MP4</option><option value="both">WebM + MP4</option><option value="gif">GIF</option></select></div>
+        <button class="btn pri wide" id="animAll">Export all animations (ZIP)</button>
+        <a class="btn wide" id="toMotion" href="/motion?brand=1">Edit in Motion Studio</a>
+      </div>
+    </div>
+
+    <p class="legal">Brand book PDF, palette files and video are all made in your browser. Video encoding: <a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny</a> (MPL-2.0). GIF: <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> (MIT).</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module" src="/assets/brand.js"></script>
+</body></html>

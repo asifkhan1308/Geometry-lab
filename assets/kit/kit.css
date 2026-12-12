@@ -1,0 +1,46 @@
+/* Shared pieces for Motion Studio and Brand Kit */
+.tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tb .btn{min-height:32px;padding:0 13px;font-size:13px}
+.tb .btn svg{width:15px;height:15px}
+.kbd{font:500 11px var(--font);padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--ink2)}
+.legal{padding:18px 22px 26px;font-size:12px;line-height:1.5;color:var(--ink3)}
+.legal a{color:var(--link);text-decoration:underline}
+.checker{background-color:#e9e9ec;background-image:linear-gradient(45deg,#d4d4d8 25%,transparent 25%,transparent 75%,#d4d4d8 75%),linear-gradient(45deg,#d4d4d8 25%,transparent 25%,transparent 75%,#d4d4d8 75%);background-size:22px 22px;background-position:0 0,11px 11px}
+[data-theme=dark] .checker{background-color:#1c1c1f;background-image:linear-gradient(45deg,#26262a 25%,transparent 25%,transparent 75%,#26262a 75%),linear-gradient(45deg,#26262a 25%,transparent 25%,transparent 75%,#26262a 75%)}
+.mstage{flex:1;min-height:340px;display:grid;place-items:center;position:relative}
+.mframe{position:relative;max-width:100%;max-height:calc(100dvh - var(--nav) - 230px);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);display:grid;place-items:center}
+.mframe canvas{display:block;width:100%;height:100%}
+.mframe .dropmsg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-weight:600;color:#fff;background:color-mix(in srgb,var(--accent) 70%,transparent);opacity:0;pointer-events:none;transition:opacity .2s}
+.mframe.over .dropmsg{opacity:1}
+.timeline{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.timeline input[type=range]{flex:1}
+.timeline output{font-size:12.5px;color:var(--ink2);min-width:96px;text-align:right}
+.timeline .icon-btn svg{width:18px;height:18px}
+.badge{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--fill);color:var(--ink2);white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;max-height:470px;overflow:auto;padding:2px;scrollbar-width:thin}
+.tcard{display:grid;gap:6px;padding:6px;border-radius:14px;background:var(--bg2);text-align:left;transition:box-shadow .2s,transform .2s var(--spring)}
+.tcard:hover{box-shadow:0 0 0 1px var(--line2)}.tcard:active{transform:scale(.97)}
+.tcard[aria-selected=true]{box-shadow:0 0 0 2px var(--accent)}
+.tcard canvas{width:100%;aspect-ratio:16/10;border-radius:9px;display:block}
+.tcard b{font-size:12.5px;font-weight:600;padding:0 3px}
+.tcard small{display:block;font-size:11px;color:var(--ink3);font-weight:400;padding:0 3px 2px;line-height:1.35}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-row img{width:52px;height:52px;object-fit:contain;border-radius:12px;padding:4px;background:repeating-conic-gradient(#d9d9de 0 25%,#f1f1f4 0 50%) 0 0/10px 10px}
+[data-theme=dark] .logo-row img{background:repeating-conic-gradient(#2a2a2e 0 25%,#1f1f22 0 50%) 0 0/10px 10px}
+.logo-row .drop{flex:1;padding:12px}
+.swrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.swrow label{display:grid;gap:5px;justify-items:center;font-size:11.5px;color:var(--ink3);font-weight:500}
+.swrow input[type=color]{width:100%;height:38px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.quick .btn{min-height:34px;padding:0 8px;font-size:13px}
+.fmtgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.fmt{display:grid;gap:2px;padding:12px 10px;border-radius:14px;background:var(--bg2);text-align:left;transition:box-shadow .2s,transform .2s var(--spring)}
+.fmt b{font-size:13px;font-weight:600}.fmt small{font-size:11.5px;color:var(--ink3)}
+.fmt:hover{box-shadow:0 0 0 1px var(--line2)}.fmt:active{transform:scale(.97)}
+.fmt[aria-checked=true]{box-shadow:0 0 0 2px var(--accent)}
+.fmt:disabled{opacity:.35;pointer-events:none}
+.exbar{height:6px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:14px}.exbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+input[type=text],input[type=number],textarea{width:100%;min-height:36px;padding:7px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+input[type=text]:focus,input[type=number]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.help b{color:var(--ink);font-weight:600}
+@media (max-width:560px){.fmtgrid{grid-template-columns:repeat(2,1fr)}.swrow{grid-template-columns:repeat(3,1fr)}}

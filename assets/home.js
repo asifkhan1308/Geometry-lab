@@ -3,23 +3,23 @@
   "use strict";
   const { $, $$ } = window.ED;
   const R = [
-    { id: "design", name: "Designer", h: "Visual identity, campaigns, art direction.", p: "Explore looks fast, then lock a system: a palette pulled from the shoot, a premium foil treatment for the mark, and motion that matches the brand.",
-      steps: [["04", "/palette", "Pull the palette from the shoot", "Drop a hero frame, lock the colours you love, export tokens and .ase for the team."], ["02", "/holo", "Mock up foil-stamped stationery", "Your logo on cotton, felt or kraft paper in rainbow, gold or silver foil. 4K stills for the deck."], ["01", "/lab", "Generate key visuals", "Turn portraits into geometric line art for posters and covers, up to A3 at 300 DPI."]],
-      fmt: ["PNG 8K", "A3 300 DPI", ".ase", "SVG", "Design tokens"] },
-    { id: "uiux", name: "UI/UX", h: "Interfaces that feel considered.", p: "Hand developers exact numbers instead of adjectives. Tune easing and springs on a real bottom sheet and staggered grid, build accessible colour scales, and drop a live foil element into a product page.",
-      steps: [["03", "/motion", "Specify motion", "Bezier or spring, previewed on UI. Copy CSS, Tailwind, Framer Motion, SwiftUI, Compose or Flutter."], ["04", "/palette", "Build an accessible colour scale", "OKLCH 50–950 ramps per colour and a WCAG contrast matrix with AA/AAA ratings."], ["02", "/holo", "Ship a holographic element", "Copy a standalone three.js page for a tilting foil card or badge, ready for your site."]],
-      fmt: ["CSS", "Tailwind", "Figma", "SwiftUI", "Compose", "Flutter", "DTCG JSON"] },
-    { id: "graphic", name: "Graphic design", h: "Print, packaging, posters.", p: "Physically accurate foil previews before you pay for a die, halftone and engraved line effects for print, and swatch files that open in Illustrator and InDesign.",
-      steps: [["02", "/holo", "Preview foil and emboss", "Rainbow, concentric, sparkle, silver and gold foil with real relief and paper stocks."], ["01", "/lab", "Print textures from photos", "Halftone, engraved lines, ASCII, contour maps and ink bleed at print resolution."], ["04", "/palette", "Swatches for Adobe apps", "Export .ase for Illustrator, Photoshop and InDesign, or a printable swatch sheet."]],
-      fmt: ["PNG 8K", ".ase", "GPL", "SVG sheet"] },
-    { id: "video", name: "Video editor", h: "Inserts, overlays, social cuts.", p: "Stylised inserts and end cards that cut straight into the timeline. Every ratio from 9:16 to 21:9, music-reactive motion, and frame-accurate image sequences.",
-      steps: [["01", "/lab", "Stylise footage to the beat", "Load a clip, its audio drives the motion. Export MP4 or MOV in 9:16, 16:9, 1:1 and more."], ["02", "/holo", "Foil end cards and logo stings", "Seamless loops as video or a 30 fps PNG sequence for Premiere and Resolve."], ["04", "/palette", "Match colour to a frame", "Screenshot a frame, paste it in, and get the grade’s palette for titles and graphics."]],
-      fmt: ["MP4", "MOV", "WebM", "PNG sequence", "9:16 · 16:9 · 1:1"] },
-    { id: "motion", name: "Motion designer", h: "Curves, loops, CG looks.", p: "The numbers behind good motion. Exact Speed and Influence for After Effects keyframes, a spring expression, Lottie easing, and physically rendered holographic CG loops.",
-      steps: [["03", "/motion", "Curves for After Effects and Lottie", "Keyframe Velocity values, a spring expression and Lottie o/i tangents from one curve."], ["02", "/holo", "Holographic CG loops", "Turntables of your own GLB in seven foils, rendered as frame-exact PNG sequences."], ["01", "/lab", "Generative line-art loops", "Node networks, 3D terrain and glitch looks that loop seamlessly with music."]],
-      fmt: ["AE keyframes", "AE expression", "Lottie", "PNG sequence", "GLB"] },
+    { id: "design", name: "Designer", h: "Visual identity, campaigns, art direction.", p: "Drop a logo and get a system: a brand book, a palette that opens in every app, a premium foil treatment for the mark, and logo animations that match the brand.",
+      steps: [["/brand", "Generate the brand book", "Logo, colours and fonts become a guidelines PDF with clear space, colour specs, type and mock-ups."], ["/holo", "Mock up foil-stamped stationery", "Your logo on cotton, felt or kraft paper in rainbow, gold or silver foil. 4K stills for the deck."], ["/lab", "Generate key visuals", "Turn portraits into geometric line art for posters and covers, up to A3 at 300 DPI."]],
+      fmt: ["Brand book PDF", ".ase · .aco", "Procreate", "PNG 8K", "Design tokens"] },
+    { id: "uiux", name: "UI/UX", h: "Interfaces that feel considered.", p: "Ship motion as transparent video instead of describing it, hand developers exact curves, and export your colours as tokens.",
+      steps: [["/motion", "Loaders, toasts and hero loops", "Templates that export transparent WebM with an MP4 fallback and the embed code."], ["/curves", "Specify easing", "Bezier or spring, previewed on UI. Copy CSS, Tailwind, Framer Motion, SwiftUI, Compose or Flutter."], ["/brand", "Tokens and an accessible scale", "OKLCH 50–950 ramps, readable pairs and DTCG / Figma tokens from your palette."]],
+      fmt: ["WebM alpha", "CSS", "Tailwind", "DTCG JSON", "Figma tokens"] },
+    { id: "graphic", name: "Graphic design", h: "Print, packaging, posters.", p: "Physically accurate foil previews before you pay for a die, halftone and engraved line effects for print, and swatch files that open in Illustrator, InDesign and Procreate.",
+      steps: [["/holo", "Preview foil and emboss", "Rainbow, concentric, sparkle, silver and gold foil with real relief and paper stocks."], ["/lab", "Print textures from photos", "Halftone, engraved lines, ASCII, contour maps and ink bleed at print resolution."], ["/brand", "Swatches for every app", "ASE, ACO, GPL and Procreate swatches, plus a brand book PDF for the client."]],
+      fmt: ["PNG 8K", "PDF", ".ase", ".swatches", "SVG sheet"] },
+    { id: "video", name: "Video editor", h: "Inserts, overlays, social cuts.", p: "Lower thirds, captions, logo stings and end cards that drop straight into the timeline — with real transparency.",
+      steps: [["/motion", "Lower thirds and captions", "Type your words, pick your font, export a transparent WebM or PNG sequence for Premiere and Resolve."], ["/brand", "Logo stings from a logo file", "Drop the client’s logo: reveals, 3D spins and story intros, ready as video."], ["/lab", "Stylise footage to the beat", "Load a clip, its audio drives the motion. Export MP4 or MOV in 9:16, 16:9, 1:1 and more."]],
+      fmt: ["WebM alpha", "MP4", "PNG sequence", "GIF", "9:16 · 16:9 · 1:1"] },
+    { id: "motion", name: "Motion designer", h: "Curves, loops, CG looks.", p: "Bring your After Effects work to the web: Lottie, PNG sequences or green-screen renders in, transparent WebM out. Plus exact keyframe curves and holographic CG loops.",
+      steps: [["/motion", "After Effects to the web", "Lottie JSON, PNG sequence ZIP or video in — keyed, trimmed and looped — transparent WebM out."], ["/holo", "Holographic CG loops", "Your logo or GLB in seven foils as WebM, MP4, GIF, PNG sequence or GLB."], ["/curves", "Curves for After Effects and Lottie", "Keyframe Velocity values, a spring expression and Lottie o/i tangents from one curve."]],
+      fmt: ["Lottie in", "WebM alpha", "AE keyframes", "PNG sequence", "GLB"] },
   ];
-  const ICON = { "/lab": "⬡", "/holo": "✦", "/motion": "〰", "/palette": "◐" };
+  const ICON = { "/lab": "⬡", "/holo": "✦", "/motion": "▶", "/curves": "〰", "/brand": "◐" };
   const tabs = $("#rtabs"), panel = $("#rpanel");
   tabs.innerHTML = R.map((r, i) => `<button role="tab" id="rt-${r.id}" aria-controls="rpanel" aria-selected="${i === 0}" data-r="${i}" tabindex="${i === 0 ? 0 : -1}">${r.name}</button>`).join("");
   function show(i, focus) {
@@ -28,7 +28,7 @@
     if (focus) tabs.children[i].focus();
     panel.setAttribute("aria-labelledby", "rt-" + r.id);
     panel.innerHTML = `<div class="rcopy"><span class="eyebrow-t">For ${r.name.toLowerCase()}</span><h3 style="margin-top:8px">${r.h}</h3><p>${r.p}</p><div class="fmt">${r.fmt.map((f) => `<span>${f}</span>`).join("")}</div></div>
-      <div class="recipes">${r.steps.map(([, href, b, t]) => `<a class="recipe" href="${href}"><em aria-hidden="true">${ICON[href]}</em><div><b>${b}</b><span>${t}</span></div></a>`).join("")}</div>`;
+      <div class="recipes">${r.steps.map(([href, b, t]) => `<a class="recipe" href="${href}"><em aria-hidden="true">${ICON[href]}</em><div><b>${b}</b><span>${t}</span></div></a>`).join("")}</div>`;
     panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = "";
     try { localStorage.setItem("ed-role", i); } catch {}
   }

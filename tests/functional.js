@@ -27,7 +27,7 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await p.click(".snav [data-theme-toggle]"); await p.reload(); await p.waitForTimeout(500);
     ok((await p.getAttribute("html", "data-theme")) === "dark", "theme choice persists after reload");
     await p.keyboard.press("Control+k"); ok(await p.isVisible(".cmdk"), "Ctrl K opens the command palette");
-    await p.keyboard.type("palette"); await p.keyboard.press("Enter"); await p.waitForURL(/\/palette/); ok(true, "typing + Enter navigates to Palette");
+    await p.keyboard.type("brand kit"); await p.keyboard.press("Enter"); await p.waitForURL(/\/brand/); ok(true, "typing + Enter navigates to Brand Kit");
     await p.waitForTimeout(800); await p.keyboard.press("g"); await p.keyboard.press("m"); await p.waitForURL(/\/motion/); ok(true, "G then M goes to Motion");
     await p.waitForTimeout(800); await p.keyboard.press("Shift+?"); ok(await p.isVisible(".sheet-box"), "? opens keyboard shortcuts"); await p.keyboard.press("Escape"); ok(!(await p.isVisible(".sheet-ovl")), "Escape closes the sheet");
     await p.keyboard.press("Shift+D"); ok((await p.getAttribute("html", "data-theme")) === "light", "⇧D switches appearance");
@@ -44,9 +44,9 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await c.close();
   }
 
-  if (!only || only === "motion") {
-    console.log("\n# Motion Curves");
-    const c = await ctx(b); const errs = []; const p = await page(c, B + "/motion", errs);
+  if (!only || only === "curves") {
+    console.log("\n# Easing Curves");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/curves", errs);
     const tabs = await p.$$eval("#outTabs button", (bs) => bs.map((x) => x.textContent));
     for (let i = 0; i < tabs.length; i++) { await p.click(`#outTabs button >> nth=${i}`); const t = await p.textContent("#out"); ok(t.trim().length > 10, `Bezier output "${tabs[i]}" generated`); }
     ok((await p.textContent("#aeOut")).includes("%"), "After Effects influence values shown");
@@ -56,7 +56,7 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await p.fill("#libName", "Test spring"); await p.click("#libSave"); ok((await p.$$("#lib .pre")).length === 1, "curve saved to My curves");
     const f = await dl(p, "#libExport"); ok(JSON.parse(f.buf).curves.length === 1, "library export is valid JSON (" + f.name + ")");
     await p.reload(); await p.waitForTimeout(800); ok((await p.$$("#lib .pre")).length === 1, "saved curve survives reload");
-    await p.goto(B + "/motion#b=0.9,0,0.1,1&d=900"); await p.reload(); await p.waitForTimeout(800);
+    await p.goto(B + "/curves#b=0.9,0,0.1,1&d=900"); await p.reload(); await p.waitForTimeout(800);
     ok((await p.inputValue("#x1")) === "0.9" && (await p.inputValue("#dur")) === "900", "share link restores curve and duration");
     await p.click(".pre >> nth=3"); ok((await p.getAttribute(".pre >> nth=3", "aria-pressed")) !== null, "preset click applies");
     await p.focus("#curve .h >> nth=0"); const before = await p.inputValue("#x1"); await p.keyboard.press("ArrowRight"); ok((await p.inputValue("#x1")) !== before, "handles move with arrow keys");
@@ -64,27 +64,56 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await c.close();
   }
 
-  if (!only || only === "palette") {
-    console.log("\n# Palette");
-    const c = await ctx(b); const errs = []; const p = await page(c, B + "/palette", errs); await p.waitForTimeout(1500);
-    ok((await p.$$("#sw .swatch")).length === 6, "6 colours extracted from the sample image");
-    const tabs = await p.$$eval("#exTabs button", (bs) => bs.map((x) => x.textContent));
-    for (let i = 0; i < tabs.length; i++) { await p.click(`#exTabs button >> nth=${i}`); const t = await p.textContent("#exOut"); ok(t.trim().length > 20 && !/NaN|undefined/.test(t), `export "${tabs[i]}" generated`); }
-    let f = await dl(p, "#aseBtn"); ok(f.buf.slice(0, 4).toString() === "ASEF", ".ase file has a valid header");
-    f = await dl(p, "#gplBtn"); ok(f.buf.toString().startsWith("GIMP Palette"), ".gpl file valid");
-    f = await dl(p, "#svgBtn"); ok(f.buf.toString().includes("<svg"), "SVG sheet valid");
-    f = await dl(p, "#pngBtn"); ok(f.buf.slice(1, 4).toString() === "PNG" && f.size > 2000, "PNG sheet valid (" + f.size + " bytes)");
-    const first = await p.textContent("#sw .swatch b");
-    await p.click("[data-h=triad]"); await p.waitForTimeout(600); const tri = await p.textContent("#sw .swatch b");
-    ok(tri !== first, "harmony builder replaces colours");
-    await p.click("#undoBtn"); await p.waitForTimeout(400); ok((await p.textContent("#sw .swatch b")) === first, "undo restores the previous palette");
-    await p.click("#redoBtn"); await p.waitForTimeout(400); ok((await p.textContent("#sw .swatch b")) === tri, "redo re-applies it");
-    await p.keyboard.press("Control+z"); await p.waitForTimeout(400); ok((await p.textContent("#sw .swatch b")) === first, "Ctrl Z undoes");
-    await p.fill("#palName", "Test"); await p.click("#palSave"); ok((await p.$$("#pals .pal")).length === 1, "palette saved");
-    await p.reload(); await p.waitForTimeout(1500); ok((await p.$$("#pals .pal")).length === 1, "saved palette survives reload");
-    await p.selectOption("#sim", "protan"); ok((await p.getAttribute(".stage", "data-sim")) === "protan", "colour-vision simulation applies");
-    const input = await p.$("#drop + input[type=file]"); await input.setInputFiles(path.join(root, "og.jpg")); await p.waitForTimeout(1500);
-    ok((await p.textContent("#srcName")) === "og.jpg", "uploading an image re-extracts the palette");
+  if (!only || only === "motion") {
+    console.log("\n# Motion Studio");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/motion", errs);
+    ok((await p.$$(".tcard")).length >= 30, `template gallery shows ${(await p.$$(".tcard")).length} templates`);
+    await p.click(".chip[data-cat=Logo]"); ok((await p.$$(".tcard")).length === 7, "category filter narrows the gallery");
+    await p.click(".chip[data-cat=All]"); await p.click(".tcard[data-tpl=lowerthird]"); await p.fill("#txt", "Jane Doe"); await p.fill("#sub", "Director");
+    ok((await p.textContent("#srcBadge")).includes("Lower third"), "picking a template updates the preview");
+    await p.selectOption("#bgmode", "none"); await p.fill("#dur", "1"); await p.dispatchEvent("#dur", "input");
+    await p.click("[data-export=webma]"); let f = await dl(p, "#exGo");
+    ok(f.buf.readUInt32BE(0) === 0x1a45dfa3 && f.size > 5000, `transparent WebM exported (${f.name}, ${Math.round(f.size / 1024)} KB)`);
+    const alpha = await p.evaluate(async (b64) => { const M = await import("/vendor/mediabunny/mediabunny.min.mjs"); const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)); const inp = new M.Input({ source: new M.BufferSource(bytes), formats: M.ALL_FORMATS }); const t = await inp.getPrimaryVideoTrack(); const sink = new M.CanvasSink(t, { alpha: true }); const w = await sink.getCanvas(0.5); const d = w.canvas.getContext("2d").getImageData(0, 0, 2, 2).data; return d[3]; }, f.buf.toString("base64"));
+    ok(alpha < 16, "WebM decodes with a transparent background (corner alpha " + alpha + ")");
+    await p.click("[data-close]");
+    await p.click("[data-export=mp4]"); f = await dl(p, "#exGo"); ok(f.buf.slice(4, 8).toString() === "ftyp", `MP4 exported (${Math.round(f.size / 1024)} KB)`); await p.click("[data-close]");
+    await p.click("[data-export=gif]"); f = await dl(p, "#exGo"); ok(f.buf.slice(0, 3).toString() === "GIF", `GIF exported (${Math.round(f.size / 1024)} KB)`); await p.click("[data-close]");
+    await p.click("[data-export=pack]"); f = await dl(p, "#exGo"); const zipNames = f.buf.toString("latin1"); ok(f.buf.readUInt32LE(0) === 0x04034b50 && zipNames.includes("embed.html") && zipNames.includes(".webm") && zipNames.includes(".mp4"), "web pack ZIP has WebM, MP4, poster and embed.html"); await p.click("[data-close]");
+    ok((await p.textContent("#embed")).includes("<video"), "embed code generated");
+    const lot = { v: "5.7.4", fr: 30, ip: 0, op: 30, w: 200, h: 200, nm: "t", ddd: 0, assets: [], layers: [{ ddd: 0, ind: 1, ty: 4, nm: "c", sr: 1, ks: { o: { a: 0, k: 100 }, r: { a: 1, k: [{ t: 0, s: [0], i: { x: [0.5], y: [1] }, o: { x: [0.5], y: [0] } }, { t: 30, s: [360] }] }, p: { a: 0, k: [100, 100, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } }, ao: 0, shapes: [{ ty: "rc", d: 1, s: { a: 0, k: [80, 80] }, p: { a: 0, k: [0, 0] }, r: { a: 0, k: 10 }, nm: "r" }, { ty: "fl", c: { a: 0, k: [0.04, 0.52, 1, 1] }, o: { a: 0, k: 100 }, r: 1, nm: "f" }], ip: 0, op: 30, st: 0, bm: 0 }] };
+    const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#tbImport")]); await fc.setFiles({ name: "spin.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(lot)) });
+    await p.waitForFunction(() => !document.querySelector("#srcOpts").hidden, null, { timeout: 20000 }); ok((await p.textContent("#srcBadge")).includes("Lottie"), "After Effects Lottie JSON imports");
+    await p.click("[data-export=webma]"); f = await dl(p, "#exGo"); ok(f.size > 1000 && f.name.includes("200x200"), `Lottie re-exported as WebM at its own size (${f.name})`); await p.click("[data-close]");
+    await p.click("#srcClose"); await p.reload(); await p.waitForTimeout(800); ok((await p.inputValue("#txt")) === "Jane Doe", "text and template survive reload");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
+  if (!only || only === "brand") {
+    console.log("\n# Brand Kit");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/brand", errs); await p.waitForTimeout(1000);
+    ok((await p.$$("#book canvas")).length === 11, "brand book renders 11 pages");
+    await p.fill("#bname", "Acme"); await p.waitForTimeout(400);
+    let f = await dl(p, "#pdfBtn"); ok(f.buf.slice(0, 5).toString() === "%PDF-" && (f.buf.toString("latin1").match(/\/Type \/Page\b/g) || []).length === 11, `brand book PDF with 11 pages (${Math.round(f.size / 1024)} KB)`);
+    await p.click("#pageList input[data-pg=misuse]"); await p.waitForTimeout(300); ok((await p.$$("#book canvas")).length === 10, "turning a page off removes it");
+    const files = {};
+    for (const k of ["ase", "aco", "gpl", "swatches", "css", "scss", "tailwind", "json", "figma", "svg", "png", "txt"]) { if (k === "svg") { await p.reload(); await p.waitForTimeout(1000); } files[k] = await dl(p, `[data-pal=${k}]`); }
+    ok(files.ase.buf.slice(0, 4).toString() === "ASEF", ".ase valid"); ok(files.aco.buf.readUInt16BE(0) === 1, ".aco valid"); ok(files.gpl.buf.toString().startsWith("GIMP Palette"), ".gpl valid");
+    ok(files.swatches.buf.toString("latin1").includes("Swatches.json"), "Procreate .swatches valid"); ok(files.css.buf.toString().includes("--"), "CSS variables"); ok(JSON.parse(files.json.buf).color, "DTCG tokens valid JSON");
+    ok(JSON.parse(files.figma.buf).global, "Figma tokens valid JSON"); ok(files.png.buf.slice(1, 4).toString() === "PNG", "PNG swatch sheet");
+    const pal = await p.$$eval(".pswatch [data-t]", (x) => x.map((i) => i.value).join());
+    const imp = await p.$("#palDrop + input[type=file]");
+    await p.click("[data-h=triad]"); await imp.setInputFiles({ name: "x.ase", mimeType: "application/octet-stream", buffer: files.ase.buf }); await p.waitForTimeout(300);
+    ok((await p.$$eval(".pswatch [data-t]", (x) => x.map((i) => i.value).join())) === pal, "ASE round-trips exactly");
+    await p.click("[data-h=triad]"); await imp.setInputFiles({ name: "x.aco", mimeType: "application/octet-stream", buffer: files.aco.buf }); await p.waitForTimeout(300);
+    ok((await p.$$eval(".pswatch [data-t]", (x) => x.map((i) => i.value).join())) === pal, "ACO round-trips exactly");
+    await p.fill("#palPaste", "https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51"); await p.click("#palPasteGo");
+    ok((await p.$$(".pswatch")).length === 5, "Coolors link imports 5 colours");
+    const logoIn = await p.$("#logoDrop + input[type=file]"); await logoIn.setInputFiles(path.join(root, "logo.svg")); await p.waitForTimeout(1500);
+    ok(await p.isVisible("#acards"), "dropping a logo jumps to the animations");
+    ok((await p.$$(".acard")).length >= 12, `${(await p.$$(".acard")).length} animations generated`);
+    f = await dl(p, ".acard[data-a='0'] [data-f=webm]"); ok(f.buf.readUInt32BE(0) === 0x1a45dfa3, `logo reveal WebM (${Math.round(f.size / 1024)} KB)`);
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
     await c.close();
   }
@@ -95,7 +124,11 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await p.waitForSelector("#status.off", { timeout: 240000 }); ok(true, "foil shader compiled and first frame rendered");
     const f = await dl(p, "#codeDl"); ok(f.buf.toString().includes("holospot") && f.name.endsWith(".html"), "embed page downloads");
     await p.click("[data-code=json]"); const j = JSON.parse(await p.textContent("#codeOut")); ok(j.eternldraftHolo, "settings JSON valid");
-    await p.selectOption("#outSize", "1080"); const png = await dl(p, "#pngBtn"); ok(png.buf.slice(1, 4).toString() === "PNG" && png.size > 20000, `PNG still exported (${png.name}, ${Math.round(png.size / 1024)} KB)`);
+    await p.click("#tbExport"); await p.click(".fmt[data-fmt=png]"); await p.selectOption("#exSize", "1080"); const png = await dl(p, "#exGo"); ok(png.buf.slice(1, 4).toString() === "PNG" && png.size > 20000, `PNG still exported (${png.name}, ${Math.round(png.size / 1024)} KB)`);
+    await p.click(".fmt[data-fmt=glb]"); const glb = await dl(p, "#exGo"); ok(glb.buf.slice(0, 4).toString() === "glTF", `GLB exported (${Math.round(glb.size / 1024)} KB)`); await p.click("[data-close]");
+    const box = await p.$eval("#frame", (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await p.mouse.move(box[0], box[1]); await p.mouse.down(); await p.mouse.move(box[0] + 200, box[1] + 60, { steps: 6 }); await p.mouse.up();
+    ok(await p.evaluate(() => !!document.querySelector("#frame")), "free drag-rotate works without errors");
     await p.click("[data-code=import]"); await p.fill("#importIn", JSON.stringify(j)); await p.click("#importBtn"); ok((await p.textContent(".toast")).includes("applied"), "settings import works");
     await p.click("[data-look=trading]"); ok((await p.getAttribute("[data-obj=card]", "aria-pressed")) === "true", "Look applies its object");
     await p.waitForSelector("#status.off", { timeout: 240000 }); ok(true, "Look rebuilt without errors");

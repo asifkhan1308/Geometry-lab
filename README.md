@@ -1,15 +1,19 @@
 # eternldraft Studio
 
-Static site, no build step. Four browser tools for designers, UI/UX, graphic designers, video editors and motion designers.
+Static site, no build step. Five browser tools for designers, UI/UX, graphic designers, video editors and motion designers.
 
 | Path | Tool |
 |---|---|
 | `/` (`index.html`) | Studio home: tools, workflows by discipline, FAQ |
 | `/lab` (`lab.html` + `app.js`) | Geometry Lab (your v3 build; restyled through `assets/lab-theme.css`, plus a link back to the studio) |
 | `/holo` (`holo.html` + `assets/holo-studio.js`) | Holo Foil Studio, built on the holospot engine |
-| `/motion` (`motion.html` + `assets/motion.js`) | Motion Curves: bezier and spring easing |
-| `/palette` (`palette.html` + `assets/palette.js`) | Palette: image to palette, scales, contrast, swatch files |
+| `/motion` (`motion.html` + `assets/motion-studio.js`) | Motion Studio: 35 animation templates and After Effects imports (Lottie, PNG sequence, video) → transparent WebM, MP4, GIF, PNG sequence, web pack with embed code |
+| `/brand` (`brand.html` + `assets/brand.js`) | Brand Kit: logo, fonts and palette → brand book PDF, palette files (ASE, ACO, GPL, Procreate, CSS, SCSS, Tailwind, DTCG and Figma tokens, SVG/PNG), and logo / 3D logo / text animations |
+| `/curves` (`curves.html` + `assets/motion.js`) | Easing Curves: bezier and spring easing for After Effects, Lottie, CSS and native code |
 | `/privacy` (`privacy.html`) | What stays on the device |
+
+Shared kit (`assets/kit/`): `export.js` (WebCodecs video via Mediabunny, GIF, PNG sequence, ZIP, PDF, video decode), `templates.js` (animation templates as pure functions of time, so loops are seamless), `logo3d.js` (SVG/PNG logo → extruded 3D), `store.js` (IndexedDB for logos, fonts and the brand), `kit.css`.
+`/palette` redirects to `/brand`.
 
 Shared: `assets/site.css` (Apple-style design system, light + dark), `assets/common.js` (nav, theme, ⌘K command palette, shortcuts, PWA install), `assets/sigil.svg`.
 PWA: `manifest.webmanifest`, `sw.js` (offline cache), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
@@ -22,10 +26,12 @@ PWA: `manifest.webmanifest`, `sw.js` (offline cache), `icon-192.png`, `icon-512.
 ## Features added in the Apple-style pass
 - ⌘K / Ctrl K command palette on every page. It covers pages, theme, install, copy link, and each tool's own actions. `?` shows the shortcuts for the current page.
 - Holo Foil: nine curated **Looks** (foil business card, gold on cream, silver on navy, trading card, cracked ice, galaxy orb, sparkle knot, hologram, vortex badge).
-- Motion Curves: **My curves** library (saved locally, JSON export), a copy-share-link button, Space to play, S to save.
-- Palette: **undo / redo** (⌘Z / ⇧⌘Z), **saved palettes**, and **colour-vision simulation** (protanopia, deuteranopia, tritanopia, achromatopsia).
+- Holo Foil: drag to rotate with inertia, shift/right-drag to pan, wheel or pinch to zoom; upload your logo as a 3D foil object; coins, tags, stars, hearts, gems, rings, capsules, cans, phones and discs; export PNG, JPG, WebM, MP4, GIF, PNG sequence, GLB and HTML.
+- Motion Studio: templates for text, social/video, loaders and UI, backgrounds, logo reveals (including 3D) and brand pieces; your own fonts and logo; chroma/luma keying, trim and ping-pong for imported video; saved Easing Curves appear in the easing menu.
+- Brand Kit: dropping a logo or font re-renders the book and every animation; palettes import from ASE, ACO, GPL, Procreate, JSON, CSS, images and Coolors links; Motion Studio can pull the brand in with one click.
+- Easing Curves: **My curves** library (saved locally, JSON export), a copy-share-link button, Space to play, S to save.
 - Installable as an app, with offline use.
-Vendored (self-hosted, no CDN at runtime): `vendor/three` (three.js r187, MIT), `holospot/` (holospot dist + assets, MIT, © Dmitry Kurash), `draco/` (Draco decoder for compressed GLB files).
+Vendored (self-hosted, no CDN at runtime): `vendor/three` (three.js r187, MIT), `vendor/mediabunny` (MPL-2.0), `vendor/gifenc` (MIT), `vendor/lottie` (lottie-web canvas build, MIT), `holospot/` (holospot dist + assets, MIT, © Dmitry Kurash), `draco/` (Draco decoder for compressed GLB files).
 
 ## Deploy
 Vercel: import the folder (framework preset "Other"); `vercel.json` gives clean URLs (`/holo` → `holo.html`) and cache headers.
@@ -41,9 +47,9 @@ The `tests/` folder has browser checks. They serve the site straight from disk, 
 cd tests
 npm install
 npx playwright install chromium
-npm test            # end-to-end: shell, Motion Curves, Palette, Geometry Lab
+npm test            # end-to-end: shell, Easing Curves, Motion Studio, Brand Kit, Geometry Lab
 npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
 npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
 ```
 
-The last full run passed 84 of 84 end-to-end checks and found zero JavaScript errors, broken links or layout overflow. axe reports no accessibility violations except in the Palette contrast matrix. That matrix shows failing colour pairs on purpose, so you can see which combinations to avoid.
+Video export needs WebCodecs (Chrome, Edge, Safari 16.4+, Firefox 130+); without it the tools fall back to real-time recording.

@@ -465,6 +465,15 @@ def({ id: "logoStamp", name: "Stamp & shake", cat: "Logo", dur: 2.5, desc: "Logo
     if (fall >= 1 && land < 1) { const r = rng(3); for (let i = 0; i < 16; i++) { const ang = Math.PI + r() * Math.PI, dist = box * (0.4 + land * 0.6); ctx.fillStyle = P.c1; ctx.globalAlpha = (1 - land) * 0.7; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(ang) * dist, H / 2 + box * 0.45 + Math.sin(ang) * dist * 0.25, S * 0.012 * (1 - land), 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; }
   } });
 
+def({ id: "logo3d", name: "3D logo reveal", cat: "Logo", dur: 4.5, desc: "Your logo extruded in 3D, spinning in under a moving light.", logo: true, needs3d: true,
+  draw(ctx, t, W, H, P) {
+    bg(ctx, W, H, P); const S = Math.min(W, H), d = P.dur, hasText = !!P.text;
+    if (!P.three) { ctx.fillStyle = P.ink; ctx.globalAlpha = 0.6; ctx.font = font(P, S * 0.04, 600); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Preparing 3D…", W / 2, H / 2); ctx.globalAlpha = 1; ctx.textAlign = "start"; return; }
+    const c = P.three.render(t, d, W, H, P.style3d || "spin");
+    ctx.drawImage(c, 0, hasText ? -H * 0.06 : 0);
+    if (hasText) { const k = P.ease(seg(t, d * 0.42, d * 0.62)) * (1 - seg(t, d * 0.86, d)); fit(ctx, P.text, W * 0.8, S * 0.07, P, 700); ctx.globalAlpha = k; ctx.fillStyle = P.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(P.text, W / 2, H * 0.8 + (1 - k) * S * 0.03); if (P.sub) { fit(ctx, P.sub, W * 0.7, S * 0.032, P, 500, true); ctx.fillStyle = P.c1; ctx.fillText(P.sub, W / 2, H * 0.87); } ctx.globalAlpha = 1; ctx.textAlign = "start"; }
+  } });
+
 // ============ BRAND (used by Brand Kit; also available in Motion Studio)
 def({ id: "paletteReveal", name: "Palette reveal", cat: "Brand", dur: 4, opaque: true, desc: "Brand colours sweep in as bars with their HEX codes.",
   draw(ctx, t, W, H, P) {
