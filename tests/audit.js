@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".txt": "text/plain", ".wasm": "application/wasm" };
 const root = path.resolve(process.argv[2] || path.join(__dirname, ".."));
-const pages = process.argv.slice(3).length ? process.argv.slice(3) : ["/", "/lab", "/holo", "/motion", "/palette", "/privacy", "/404"];
+const pages = process.argv.slice(3).length ? process.argv.slice(3) : ["/", "/lab", "/holo", "/motion", "/brand", "/curves", "/privacy", "/404"];
 const resolve = (u) => { if (u.endsWith("/")) u += "index.html"; let f = path.join(root, decodeURIComponent(u)); if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html"; return fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
 (async () => {
   const b = await chromium.launch({ args: ["--ignore-gpu-blocklist"] });
