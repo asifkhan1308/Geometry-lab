@@ -2,3 +2,4 @@
 node_modules/
 .vercel/
 tests/node_modules/
+*.zip
