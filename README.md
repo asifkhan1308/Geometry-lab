@@ -53,3 +53,7 @@ npm run audit       # axe accessibility, console errors, broken links, layout ov
 ```
 
 Video export needs WebCodecs (Chrome, Edge, Safari 16.4+, Firefox 130+); without it the tools fall back to real-time recording.
+
+## Payments (optional Pro unlock, Dodo Payments)
+
+Serverless functions in `api/` (checkout, verify, webhook) sell a one-time **Pro** unlock. No database: after payment, `/api/verify` asks Dodo for the checkout session's status and returns an HMAC-signed key that the browser stores. See `.env.example` for the five environment variables. Feature gating is off by default (`GATING` in `assets/pro.js`); every tool stays free until you flip it.

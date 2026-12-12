@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Pro · eternldraft Studio</title>
+<meta name="description" content="eternldraft Studio runs entirely in your browser. Support the studio with a one-time Pro unlock.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/pro">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.doc{width:min(760px,calc(100% - 40px));margin:0 auto;padding:80px 0 110px}
+.doc .eyebrow-t{font-size:17px}
+.doc h1{margin:8px 0 0;font-family:var(--display);font-size:clamp(40px,6vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.doc .lead{font-size:21px;line-height:1.45;color:var(--ink3);margin:18px 0 44px}
+.doc h2{margin:44px 0 10px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.doc p,.doc li{font-size:17px;line-height:1.6;color:var(--ink2)}
+.doc ul{padding-left:20px}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
+.points div{padding:22px;border-radius:20px;background:var(--bg2)}
+.points b{display:block;font-size:17px;margin-bottom:4px}
+.points span{font-size:14px;color:var(--ink3);line-height:1.45}
+@media (max-width:700px){.points{grid-template-columns:1fr}}
+.plan{margin:10px 0 24px;padding:30px;border-radius:28px;background:var(--bg2)}.plan .price{font-family:var(--display);font-size:56px;font-weight:700;letter-spacing:-.04em}.plan .price small{font-size:17px;font-weight:500;color:var(--ink3);letter-spacing:0}.plan ul{margin:14px 0 22px}.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:17px;padding:13px 26px;border-radius:980px;background:var(--accent,#0a84ff);color:#fff}.btn[disabled]{opacity:.6}.msg{min-height:24px;margin-top:12px;font-size:15px}.alt{margin-top:26px}.alt input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--bg);color:var(--ink)}</style>
+</head><body>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Pro</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+<main class="doc">
+  <span class="eyebrow-t">Pro</span>
+  <h1>Pay once. Keep it forever.</h1>
+  <p class="lead">Every tool stays free to use. Pro is a one-time unlock that supports the studio and switches on the heavy exports.</p>
+  <section class="plan" aria-labelledby="ph">
+    <h2 id="ph" style="margin:0">Pro · lifetime</h2>
+    <div class="price" id="price">One-time<small> purchase</small></div>
+    <ul><li>4K and 8K video and still exports</li><li>Brand book PDF and full brand kit ZIP</li><li>GLB and USDZ export from Holo Foil</li><li>Every future template and update</li></ul>
+    <button class="btn" id="buy">Unlock Pro</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </section>
+  <p>Payments are handled by Dodo Payments, the merchant of record, so tax is calculated at checkout and your card details never touch this site. We don't create an account: your unlock is a signed key stored in this browser.</p>
+  <div class="alt"><h2>Already bought it?</h2><p>Paste your key here to unlock another browser. <a href="#" id="showkey">Show my key</a></p><input id="key" placeholder="Paste your Pro key" aria-label="Pro key"><div class="msg" id="kmsg" role="status"></div></div>
+</main>
+<script type="module">
+import { checkout, claim, isPro, token, restore } from "/assets/pro.js";
+const $ = (s) => document.querySelector(s), msg = $("#msg");
+function paint() { if (isPro()) { $("#buy").textContent = "Pro is unlocked ✓"; $("#buy").disabled = true; } }
+paint();
+$("#buy").onclick = async () => { $("#buy").disabled = true; msg.textContent = "Opening checkout…"; try { await checkout(); } catch (e) { msg.textContent = e.message; $("#buy").disabled = false; } };
+if (new URLSearchParams(location.search).get("return")) { msg.textContent = "Confirming your payment…"; claim().then((r) => { msg.textContent = r.state === "pro" ? "Thank you! Pro is unlocked on this browser. Use “Show my key” to back it up." : r.state === "pending" ? "Payment is still processing. Reload this page in a minute." : r.state === "none" ? "" : "We couldn't confirm the payment. If you were charged, contact support with your receipt."; paint(); }); }
+$("#showkey").onclick = (e) => { e.preventDefault(); $("#kmsg").textContent = token() || "No key on this browser yet."; };
+$("#key").onchange = async (e) => { $("#kmsg").textContent = (await restore(e.target.value)) ? "Unlocked ✓" : "That key isn't valid."; paint(); };
+</script>
+
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+</body></html>

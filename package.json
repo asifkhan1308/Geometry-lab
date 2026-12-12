@@ -1,0 +1,6 @@
+{
+  "name": "eternldraft-studio",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "dodopayments": "^2.65.0" }
+}
