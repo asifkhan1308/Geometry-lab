@@ -7,7 +7,7 @@ Static site, no build step. Five browser tools for designers, UI/UX, graphic des
 | `/` (`index.html`) | Studio home: tools, workflows by discipline, FAQ |
 | `/lab` (`lab.html` + `app.js`) | Geometry Lab (your v3 build; restyled through `assets/lab-theme.css`, plus a link back to the studio) |
 | `/holo` (`holo.html` + `assets/holo-studio.js`) | Holo Foil Studio, built on the holospot engine |
-| `/motion` (`motion.html` + `assets/motion-studio.js`) | Motion Studio: 66 animation templates and After Effects imports (Lottie, PNG sequence, video) → transparent WebM, MP4, GIF, PNG sequence, web pack with embed code |
+| `/motion` (`motion.html` + `assets/motion-studio.js`) | Motion Studio: 111 animation templates and After Effects imports (Lottie, PNG sequence, video) → transparent WebM, MP4, GIF, PNG sequence, web pack with embed code |
 | `/brand` (`brand.html` + `assets/brand.js`) | Brand Kit: logo, fonts and palette → brand book PDF, palette files (ASE, ACO, GPL, Procreate, CSS, SCSS, Tailwind, DTCG and Figma tokens, SVG/PNG), and logo / 3D logo / text animations |
 | `/curves` (`curves.html` + `assets/motion.js`) | Easing Curves: bezier and spring easing for After Effects, Lottie, CSS and native code |
 | `/privacy` (`privacy.html`) | What stays on the device |
