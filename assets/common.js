@@ -99,6 +99,7 @@
     { t: "Holo Foil Studio", d: "Holographic foil cards and objects", i: "✦", go: "/holo", k: "foil holographic 3d card emboss render video" },
     { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
     { t: "Brand Kit", d: "Palette, brand book PDF and logo animations", i: "◐", go: "/brand", k: "brand book palette colour color fonts logo reveal swatch ase tokens" },
+    { t: "Support the artist", d: "Tip with any UPI app", i: "♥", go: "/support", k: "support donate tip upi pay coffee artist" },
       { t: "Easing Curves", d: "Bezier and spring curves for any tool", i: "〰", go: "/curves", k: "easing bezier spring curve after effects css" },
     { t: "Privacy", d: "What stays on your device", i: "🔒", go: "/privacy", k: "privacy data" },
   ];

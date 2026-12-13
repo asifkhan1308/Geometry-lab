@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Support the artist · eternldraft Studio</title>
+<meta name="description" content="eternldraft Studio runs entirely in your browser. Support the artist behind eternldraft Studio with a UPI tip.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/support">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.doc{width:min(760px,calc(100% - 40px));margin:0 auto;padding:80px 0 110px}
+.doc .eyebrow-t{font-size:17px}
+.doc h1{margin:8px 0 0;font-family:var(--display);font-size:clamp(40px,6vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.doc .lead{font-size:21px;line-height:1.45;color:var(--ink3);margin:18px 0 44px}
+.doc h2{margin:44px 0 10px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.doc p,.doc li{font-size:17px;line-height:1.6;color:var(--ink2)}
+.doc ul{padding-left:20px}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
+.points div{padding:22px;border-radius:20px;background:var(--bg2)}
+.points b{display:block;font-size:17px;margin-bottom:4px}
+.points span{font-size:14px;color:var(--ink3);line-height:1.45}
+@media (max-width:700px){.points{grid-template-columns:1fr}}
+.plan{margin:10px 0 24px;padding:30px;border-radius:28px;background:var(--bg2)}.plan .price{font-family:var(--display);font-size:56px;font-weight:700;letter-spacing:-.04em}.plan .price small{font-size:17px;font-weight:500;color:var(--ink3);letter-spacing:0}.plan ul{margin:14px 0 22px}.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:17px;padding:13px 26px;border-radius:980px;background:var(--accent,#0a84ff);color:#fff}.btn[disabled]{opacity:.6}.msg{min-height:24px;margin-top:12px;font-size:15px}.alt{margin-top:26px}.alt input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--bg);color:var(--ink)}.qr{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:32px;align-items:center;margin:10px 0 30px}.qr img{width:100%;height:auto;border-radius:24px;background:var(--bg2)}.qr h2{margin-top:0}.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.btn2{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:16px;padding:12px 22px;border-radius:980px;background:var(--bg2);color:var(--ink);text-decoration:none}.upi{font-family:ui-monospace,monospace;font-size:15px;padding:10px 14px;border-radius:12px;background:var(--bg2);display:inline-block;word-break:break-all}@media (max-width:700px){.qr{grid-template-columns:1fr}.qr img{max-width:300px}}</style>
+</head><body>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Support</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+<main class="doc">
+  <span class="eyebrow-t">Support</span>
+  <h1>Support the artist.</h1>
+  <p class="lead">Every tool here is free and runs on your own device. If it saved you time, a tip helps keep it that way and funds new templates.</p>
+  <div class="qr">
+    <img src="/assets/support-upi.png" width="1152" height="1600" alt="UPI QR code for Asif Khan. Scan with any UPI app." loading="lazy">
+    <div>
+      <h2>Tip with any UPI app</h2>
+      <p>Scan the code with Google Pay, PhonePe, Paytm or your bank app, or use the UPI ID below. Any amount is welcome.</p>
+      <div class="upi" id="upi">aafatkhan666-1@okicici</div>
+      <div class="row">
+        <button class="btn2" id="copy">Copy UPI ID</button>
+        <a class="btn2" id="pay" href="upi://pay?pa=aafatkhan666-1@okicici&amp;pn=Asif%20Khan&amp;cu=INR">Open UPI app</a>
+      </div>
+      <p style="font-size:15px;color:var(--ink3)" id="note">“Open UPI app” works on phones with a UPI app installed. On a computer, scan the code with your phone.</p>
+    </div>
+  </div>
+  <p>Paying from outside India, or want the heavy exports? See <a href="/pro">Pro</a>. Tips are voluntary and non-refundable. Thank you for the support.</p>
+</main>
+<script>
+document.getElementById("copy").onclick=async function(){try{await navigator.clipboard.writeText("aafatkhan666-1@okicici");this.textContent="Copied ✓"}catch(e){this.textContent="Select the ID above"}setTimeout(()=>this.textContent="Copy UPI ID",2000)};
+if(!/Android|iPhone|iPad/i.test(navigator.userAgent))document.getElementById("pay").style.display="none";
+</script>
+
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+</body></html>
