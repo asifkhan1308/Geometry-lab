@@ -7,6 +7,7 @@ Static site, no build step. Five browser tools for designers, UI/UX, graphic des
 | `/` (`index.html`) | Studio home: tools, workflows by discipline, FAQ |
 | `/lab` (`lab.html` + `app.js`) | Geometry Lab (your v3 build; restyled through `assets/lab-theme.css`, plus a link back to the studio) |
 | `/holo` (`holo.html` + `assets/holo-studio.js`) | Holo Foil Studio, built on the holospot engine |
+| `/mockup` (`mockup.html` + `assets/mockup-studio.js`) | Mockup Studio: your design on 13 original 3D mockups (phone, tablet, laptop, desktop, watch, laptop + phone, framed poster, business cards, mug, book, product box, tote, billboard) → transparent PNG up to 4K, turntable / sway / float / reveal / scroll videos as WebM (alpha), MP4, GIF, and a ZIP of every mockup |
 | `/motion` (`motion.html` + `assets/motion-studio.js`) | Motion Studio: 111 animation templates and After Effects imports (Lottie, PNG sequence, video) → transparent WebM, MP4, GIF, PNG sequence, web pack with embed code |
 | `/brand` (`brand.html` + `assets/brand.js`) | Brand Kit: logo, fonts and palette → brand book PDF, palette files (ASE, ACO, GPL, Procreate, CSS, SCSS, Tailwind, DTCG and Figma tokens, SVG/PNG), and logo / 3D logo / text animations |
 | `/curves` (`curves.html` + `assets/motion.js`) | Easing Curves: bezier and spring easing for After Effects, Lottie, CSS and native code |
@@ -28,6 +29,7 @@ PWA: `manifest.webmanifest`, `sw.js` (offline cache), `icon-192.png`, `icon-512.
 - Holo Foil: nine curated **Looks** (foil business card, gold on cream, silver on navy, trading card, cracked ice, galaxy orb, sparkle knot, hologram, vortex badge).
 - Holo Foil: drag to rotate with inertia, shift/right-drag to pan, wheel or pinch to zoom; upload your logo as a 3D foil object; coins, tags, stars, hearts, gems, rings, capsules, cans, phones and discs; export PNG, JPG, WebM, MP4, GIF, PNG sequence, GLB and HTML.
 - Motion Studio: templates for text, social/video, loaders and UI, backgrounds, logo reveals (including 3D) and brand pieces; your own fonts and logo; chroma/luma keying, trim and ping-pong for imported video; saved Easing Curves appear in the easing menu.
+- Mockup Studio: drag to orbit, wheel / pinch to zoom, camera presets and lenses, device finishes, four lighting rigs, soft contact shadows; long screenshots scroll inside the screen; paste a design with ⌘V; Brand Kit logo and colours in one click.
 - Brand Kit: dropping a logo or font re-renders the book and every animation; palettes import from ASE, ACO, GPL, Procreate, JSON, CSS, images and Coolors links; Motion Studio can pull the brand in with one click.
 - Easing Curves: **My curves** library (saved locally, JSON export), a copy-share-link button, Space to play, S to save.
 - Installable as an app, with offline use.
@@ -47,7 +49,7 @@ The `tests/` folder has browser checks. They serve the site straight from disk, 
 cd tests
 npm install
 npx playwright install chromium
-npm test            # end-to-end: shell, Easing Curves, Motion Studio, Brand Kit, Geometry Lab
+npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Brand Kit, Geometry Lab
 npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
 npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
 ```

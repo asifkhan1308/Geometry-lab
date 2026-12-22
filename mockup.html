@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Mockup Studio — 3D device &amp; print mockups, PNG and video · eternldraft</title>
+<meta name="description" content="Put your design on a phone, laptop, tablet, watch, poster, business cards, mug, book, box, tote or billboard in real 3D. Export transparent PNG up to 4K and turntable videos (WebM with alpha, MP4, GIF) — rendered on your own GPU, free, no upload.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/mockup">
+<meta property="og:title" content="Mockup Studio · eternldraft">
+<meta property="og:description" content="Your design on 13 photoreal 3D mockups → transparent PNG, turntable WebM, MP4 and GIF. Free, private, on your GPU.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/mockup">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Mockup Studio</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup" aria-current="page">Mockups</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>05 / Present your work</small>Mockup Studio</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions">
+        <button class="btn" id="tbVideo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Video</button>
+        <button class="btn pri" id="tbPng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Save PNG</button>
+      </div>
+    </div>
+    <div class="mstage" id="mstage">
+      <div class="mframe" id="mframe"><canvas id="cv" width="1600" height="1200" aria-label="Mockup preview — drag to orbit, scroll to zoom, double-click to reset" style="touch-action:none;cursor:grab"></canvas><div class="dropmsg">Drop your design</div><p class="note" id="glErr" hidden style="position:absolute;padding:20px">WebGL isn’t available in this browser, so 3D mockups can’t be drawn. Try Chrome, Edge, Safari or Firefox with hardware acceleration on.</p></div>
+    </div>
+    <div class="timeline" role="group" aria-label="Playback">
+      <button class="icon-btn" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIco" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+      <output class="mono" id="tcode">0.00 / 6.00s</output>
+      <span class="badge" id="badge">Phone</span>
+    </div>
+    <p class="note">Drop, paste (<span class="kbd">⌘V</span>) or pick your design. Drag the preview to orbit, scroll to zoom, double-click to reset. <span class="kbd">←</span><span class="kbd">→</span> mockup · <span class="kbd">P</span> PNG · <span class="kbd">Space</span> play</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Your design</h2>
+      <p class="help">A screenshot, poster, logo or artwork. Long screenshots scroll inside the screen.</p>
+      <div class="logo-row"><img id="designPrev" alt="Design" src="/logo.svg"><div class="drop" id="designDrop"><b>Drop your design</b><span>PNG · JPG · WebP · SVG · AVIF</span></div><button class="btn sm ghost" id="designClear" hidden>Remove</button></div>
+      <div class="stack" style="margin-top:12px">
+        <div class="row two"><label for="fit">Fit</label><select id="fit"><option value="cover">Fill the screen</option><option value="contain">Fit inside</option><option value="stretch">Stretch</option></select></div>
+        <p class="help" id="tallNote" hidden style="margin:0">Long design detected — pick the <b>Scroll</b> animation to show all of it.</p>
+        <button class="btn sm" id="useBrand" hidden>Use my Brand Kit logo and colours</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">2</span>Mockup</h2>
+      <div class="tgrid" id="dgrid" role="listbox" aria-label="Mockups"></div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">3</span>Look</h2>
+      <div class="stack">
+        <div class="row two"><span>Finish</span><div class="swatches" id="finish" role="group" aria-label="Finish"></div></div>
+        <div class="row two"><label for="custom">Custom colour</label><input type="color" id="custom"></div>
+        <div class="row two"><label for="bg">Background</label><select id="bg"><option value="studio">Studio light</option><option value="dark">Studio dark</option><option value="gradient">Gradient</option><option value="solid">Solid colour</option><option value="none">Transparent</option></select></div>
+        <div class="swrow" id="bgCols"><label>Colour<input type="color" id="bg1"></label><label>Second<input type="color" id="bg2"></label></div>
+        <div class="row two"><label for="light">Lighting</label><select id="light"><option value="studio">Studio</option><option value="soft">Soft box</option><option value="dramatic">Dramatic</option><option value="sunset">Golden hour</option></select></div>
+        <div class="row"><label for="shadow">Shadow</label><input type="range" id="shadow" min="0" max="0.8" step="0.01"><output class="v" id="shadowV"></output></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">4</span>Camera &amp; motion</h2>
+      <div class="stack">
+        <div class="chips" id="cams" role="group" aria-label="Camera angle"><button class="chip" data-cam="hero">Hero</button><button class="chip" data-cam="front">Front</button><button class="chip" data-cam="left">Left</button><button class="chip" data-cam="right">Right</button><button class="chip" data-cam="high">High</button><button class="chip" data-cam="top">Top-down</button></div>
+        <div class="row"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0.4" max="3.5" step="0.01"></div>
+        <div class="row two"><label for="lens">Lens</label><select id="lens"><option value="wide">Wide · 35mm</option><option value="normal">Normal · 50mm</option><option value="tele">Telephoto · 85mm</option><option value="flat">Flat · isometric look</option></select></div>
+        <div class="row two"><label for="anim">Animation</label><select id="anim"><option value="turntable">Turntable (360°)</option><option value="sway">Sway</option><option value="float">Float</option><option value="reveal">Camera reveal</option><option value="scroll">Scroll the screen</option><option value="none">Still</option></select></div>
+        <div class="row" id="durRow"><label for="dur">Length</label><input type="range" id="dur" min="2" max="15" step="0.5"><output class="v" id="durV"></output></div>
+        <div class="row two"><label for="size">Size</label><select id="size"><option value="1600x1200">1600 × 1200 · 4:3 / Dribbble</option><option value="1920x1080">1920 × 1080 · 16:9</option><option value="1080x1080">1080 × 1080 · square</option><option value="1080x1350">1080 × 1350 · 4:5 post</option><option value="1080x1920">1080 × 1920 · story / reel</option><option value="1270x760">1270 × 760 · Behance</option><option value="1200x630">1200 × 630 · OG / link preview</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">5</span>Export</h2>
+      <p class="help">PNG keeps transparency when the background is <b>Transparent</b>. Videos loop seamlessly. Current size <b id="exSize"></b>.</p>
+      <div class="stack">
+        <div class="quick"><button class="btn" data-ex="png">PNG 1×</button><button class="btn" data-ex="png2">PNG 2×</button><button class="btn" data-ex="png4k">PNG 4K</button><button class="btn" data-ex="webm">WebM</button><button class="btn" data-ex="mp4">MP4</button><button class="btn" data-ex="gif">GIF</button></div>
+        <button class="btn wide" data-ex="all">Every mockup · PNG ZIP</button>
+        <div class="exbar" id="exbar" hidden><i></i></div>
+        <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="exCancel" hidden>Cancel</button><span class="msg" id="exMsg" aria-live="polite"></span></div>
+      </div>
+    </div>
+
+    <p class="legal">3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). Video: <a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny</a> (MPL-2.0) with WebCodecs. GIF: <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> (MIT). Mockup models are original. Your design never leaves this device.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module" src="/assets/mockup-studio.js"></script>
+</body></html>

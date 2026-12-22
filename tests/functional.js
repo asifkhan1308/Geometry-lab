@@ -90,6 +90,40 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await c.close();
   }
 
+  if (!only || only === "mockup") {
+    console.log("\n# Mockup Studio");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/mockup", errs); await p.waitForTimeout(2500);
+    ok((await p.$$("#dgrid .tcard")).length === 13, "13 mockups listed");
+    const thumbsPainted = await p.$$eval("#dgrid canvas", (cs) => cs.filter((c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 40) if (d[i] > 0) n++; return n > 50; }).length);
+    ok(thumbsPainted === 13, `every mockup thumbnail rendered in 3D (${thumbsPainted}/13)`);
+    const design = await p.evaluate(async () => { const c = document.createElement("canvas"); c.width = 800; c.height = 2400; const x = c.getContext("2d"); x.fillStyle = "#ff0000"; x.fillRect(0, 0, 800, 1200); x.fillStyle = "#00ff00"; x.fillRect(0, 1200, 800, 1200); const b = await new Promise((r) => c.toBlob(r)); const a = new Uint8Array(await b.arrayBuffer()); let s = ""; for (const v of a) s += String.fromCharCode(v); return btoa(s); });
+    const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#designDrop")]); await fc.setFiles({ name: "Landing Page.png", mimeType: "image/png", buffer: Buffer.from(design, "base64") });
+    await p.waitForFunction(() => !document.querySelector("#designClear").hidden, null, { timeout: 10000 });
+    ok(!(await p.isHidden("#tallNote")), "a long screenshot is detected");
+    await p.selectOption("#anim", "none"); await p.click("[data-cam=front]"); await p.waitForTimeout(400);
+    const red = await p.evaluate(() => { const cv = document.querySelector("#cv"), c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; const x = c.getContext("2d"); x.drawImage(cv, 0, 0); const d = x.getImageData(cv.width / 2 - 5, cv.height / 2 - 5, 10, 10).data; return [d[0], d[1], d[2]]; });
+    ok(red[0] > 150 && red[1] < 90, "the design appears on the phone screen (centre pixel " + red.join(",") + ")");
+    let f = await dl(p, "[data-ex=png]"); ok(f.buf.readUInt32BE(0) === 0x89504e47 && f.buf.readUInt32BE(16) === 1600 && f.name.startsWith("landing-page-phone"), `PNG exported at 1600 px (${f.name}, ${Math.round(f.size / 1024)} KB)`);
+    await p.selectOption("#bg", "none"); await p.waitForTimeout(200);
+    f = await dl(p, "[data-ex=png2]"); ok(f.buf.readUInt32BE(16) === 3200 && f.buf[25] === 6, "2× PNG is 3200 px with an alpha channel");
+    const corner = await p.evaluate(async () => { const c = document.querySelector("#cv"); const x = document.createElement("canvas"); x.width = c.width; x.height = c.height; const g = x.getContext("2d"); g.drawImage(c, 0, 0); return g.getImageData(2, 2, 1, 1).data[3]; });
+    ok(corner === 0, "transparent background leaves the corners empty");
+    await p.selectOption("#anim", "turntable"); await p.fill("#dur", "2"); await p.dispatchEvent("#dur", "input");
+    f = await dl(p, "[data-ex=webm]"); ok(f.buf.readUInt32BE(0) === 0x1a45dfa3 && f.size > 5000, `turntable WebM exported (${f.name}, ${Math.round(f.size / 1024)} KB)`);
+    await p.selectOption("#bg", "studio");
+    f = await dl(p, "[data-ex=mp4]"); ok(f.buf.slice(4, 8).toString() === "ftyp", `turntable MP4 exported (${Math.round(f.size / 1024)} KB)`);
+    f = await dl(p, "[data-ex=gif]"); ok(f.buf.slice(0, 3).toString() === "GIF", `GIF exported (${Math.round(f.size / 1024)} KB)`);
+    f = await dl(p, "[data-ex=all]"); const names = f.buf.toString("latin1"); ok(f.buf.readUInt32LE(0) === 0x04034b50 && ["phone", "laptop", "mug", "billboard", "cards"].every((n) => names.includes(`landing-page-${n}.png`)), `ZIP of every mockup (${Math.round(f.size / 1024)} KB)`);
+    await p.click('#dgrid [data-dev="mug"]'); await p.click("#finish [data-fin=gold]"); await p.selectOption("#light", "dramatic"); await p.waitForTimeout(300);
+    ok((await p.textContent("#badge")) === "Mug", "picking a mockup switches the scene");
+    await p.keyboard.press("ArrowRight"); ok((await p.textContent("#badge")) === "Book", "→ goes to the next mockup");
+    await p.reload(); await p.waitForFunction(() => !document.querySelector("#designClear").hidden, null, { timeout: 10000 }).catch(() => {});
+    const rl = [await p.textContent("#badge"), await p.inputValue("#light"), await p.isHidden("#designClear")];
+    ok(rl[0] === "Book" && rl[1] === "dramatic" && !rl[2], "mockup, settings and design survive reload (" + rl.join(", ") + ")");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "brand") {
     console.log("\n# Brand Kit");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/brand", errs); await p.waitForTimeout(1000);

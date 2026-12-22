@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / B", "Go to Overview, Lab, Foil, Motion, Brand Kit"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / B", "Go to Overview, Lab, Foil, Motion, Mockups, Brand Kit"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -98,6 +98,7 @@
     { t: "Geometry Lab", d: "Sacred geometry, logos and patterns", i: "⬡", go: "/lab", k: "geometry logo pattern grid vector svg" },
     { t: "Holo Foil Studio", d: "Holographic foil cards and objects", i: "✦", go: "/holo", k: "foil holographic 3d card emboss render video" },
     { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
+    { t: "Mockup Studio", d: "Your design on phones, laptops, posters, mugs — PNG and video", i: "▣", go: "/mockup", k: "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance" },
     { t: "Brand Kit", d: "Palette, brand book PDF and logo animations", i: "◐", go: "/brand", k: "brand book palette colour color fonts logo reveal swatch ase tokens" },
     { t: "Support the artist", d: "Tip with any UPI app", i: "♥", go: "/support", k: "support donate tip upi pay coffee artist" },
       { t: "Easing Curves", d: "Bezier and spring curves for any tool", i: "〰", go: "/curves", k: "easing bezier spring curve after effects css" },
@@ -161,7 +162,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
+      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });

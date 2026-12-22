@@ -1,8 +1,8 @@
 // eternldraft Studio service worker: pages network-first (fresh when online, cached when offline), static files cache-first.
-const VERSION = "ed-studio-2026-12-13b";
+const VERSION = "ed-studio-2026-12-22a";
 const SHELL = [
-  "/", "/lab", "/holo", "/motion", "/curves", "/brand", "/pro", "/support", "/assets/pro.js", "/privacy",
-  "/assets/site.css", "/assets/common.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/motion-studio.js", "/assets/brand.js", "/assets/lab-theme.css", "/assets/sigil.svg",
+  "/", "/lab", "/holo", "/motion", "/mockup", "/curves", "/brand", "/pro", "/support", "/assets/pro.js", "/privacy",
+  "/assets/site.css", "/assets/common.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/motion-studio.js", "/assets/mockup-studio.js", "/assets/brand.js", "/assets/lab-theme.css", "/assets/sigil.svg",
   "/assets/kit/kit.css", "/assets/kit/templates.js", "/assets/kit/export.js", "/assets/kit/store.js", "/assets/kit/logo3d.js",
   "/vendor/mediabunny/mediabunny.min.mjs", "/vendor/gifenc/gifenc.esm.js",
   "/app.js", "/logo.svg", "/portrait.webp", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest",
