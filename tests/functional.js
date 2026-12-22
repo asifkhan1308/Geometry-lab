@@ -124,6 +124,62 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await c.close();
   }
 
+  if (!only || only === "media") {
+    console.log("\n# Media Toolkit");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/media", errs); await p.waitForTimeout(800);
+    const mk = (w, h, col, type, q) => p.evaluate(async ([w, h, col, type, q]) => { const c = new OffscreenCanvas(w, h), x = c.getContext("2d"); const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, col); g.addColorStop(1, "#ffffff"); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { x.fillStyle = `hsl(${i * 37 % 360} 70% 50%)`; x.fillRect((i * 97) % w, (i * 53) % h, 40, 40); } const b = await c.convertToBlob({ type, quality: q }); const a = new Uint8Array(await b.arrayBuffer()); let s = ""; for (const v of a) s += String.fromCharCode(v); return btoa(s); }, [w, h, col, type, q]);
+    const imgs = [{ name: "Holiday Photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from(await mk(4000, 3000, "#0a84ff", "image/jpeg", 0.95), "base64") },
+      { name: "screenshot.png", mimeType: "image/png", buffer: Buffer.from(await mk(1600, 1000, "#ff375f", "image/png"), "base64") },
+      { name: "banner.webp", mimeType: "image/webp", buffer: Buffer.from(await mk(3000, 1000, "#30d158", "image/webp", 0.9), "base64") }];
+    const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#imgAdd")]); await fc.setFiles(imgs);
+    await p.waitForFunction(() => !document.querySelector("#zipAll").disabled, null, { timeout: 30000 });
+    ok((await p.$$("#ilist .mcard")).length === 3, "three images added in one go");
+    const info = await p.textContent("#ilist");
+    ok(info.includes("→ 2048×1536") && info.includes("WEBP"), "default: WebP, longest side 2048 px");
+    ok((await p.textContent("#imgStatus")).includes("smaller"), "status reports the saving: " + (await p.textContent("#imgStatus")));
+    let f = await dl(p, "#zipAll"); const zn = f.buf.toString("latin1"); ok(f.buf.readUInt32LE(0) === 0x04034b50 && zn.includes("holiday-photo-2048x1536.webp") && zn.includes("banner-2048x683.webp"), `ZIP of all results (${Math.round(f.size / 1024)} KB)`);
+    await p.selectOption("#imgFmt", "jpg"); await p.fill("#imgTarget", "150"); await p.waitForTimeout(400);
+    await p.waitForFunction(() => !document.querySelector("#imgStatus").textContent.startsWith("Processing"), null, { timeout: 60000 });
+    f = await dl(p, '#ilist [data-dl]'); ok(f.buf[0] === 0xff && f.buf[1] === 0xd8 && f.size <= 150 * 1000, `target size: JPG under 150 KB (${Math.round(f.size / 1000)} KB)`);
+    await p.fill("#imgTarget", ""); await p.selectOption("#imgResize", "social"); await p.selectOption("#imgPreset", "story"); await p.waitForTimeout(400);
+    await p.waitForFunction(() => !document.querySelector("#imgStatus").textContent.startsWith("Processing"), null, { timeout: 60000 });
+    ok((await p.textContent("#ilist")).split("1080×1920").length === 4, "social crop: every image becomes 1080×1920");
+    f = await dl(p, "#socialPack"); ok((f.buf.toString("latin1").match(/\.jpg/g) || []).length >= 28, `every social size in one ZIP (${f.name})`);
+    await p.selectOption("#imgResize", "exact"); await p.fill("#imgW", "500"); await p.fill("#imgH", "500"); await p.selectOption("#imgFmt", "png"); await p.waitForTimeout(400);
+    await p.waitForFunction(() => !document.querySelector("#imgStatus").textContent.startsWith("Processing"), null, { timeout: 60000 });
+    f = await dl(p, '#ilist [data-dl]'); ok(f.buf.readUInt32BE(16) === 500 && f.buf.readUInt32BE(20) === 500, "exact size PNG is 500×500");
+    ok(!(await p.isHidden("#cmp")) && (await p.getAttribute("#cmpB", "src")).startsWith("blob:"), "before / after compare shows the result");
+
+    // ---- video
+    const tmp = path.join(require("os").tmpdir(), "ed-media-test.mp4");
+    let haveVideo = false;
+    try { require("child_process").execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=3", "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", tmp]); haveVideo = true; } catch { console.log("  (ffmpeg not found — video checks skipped)"); }
+    if (haveVideo) {
+      await p.click('#modeSeg [data-mode="video"]');
+      const [vc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#vidAdd")]); await vc.setFiles(tmp);
+      await p.waitForFunction(() => /fps/.test(document.querySelector("#vmeta").textContent), null, { timeout: 15000 });
+      ok((await p.textContent("#vmeta")).includes("1280×720") && (await p.textContent("#vmeta")).includes("AAC"), "video opened: " + (await p.textContent("#vmeta")).split("·").slice(0, 4).join("·"));
+      await p.fill("#tA", "0.5"); await p.dispatchEvent("#tA", "input"); await p.fill("#tB", "2.5"); await p.dispatchEvent("#tB", "input");
+      ok((await p.textContent("#tLen")).startsWith("2.00"), "trim selects 2 seconds");
+      await p.click('#vAct [data-act="compress"]'); await p.selectOption("#vRes", "480"); await p.selectOption("#vAspect", "9:16");
+      f = await dl(p, "#vGo"); ok(f.buf.slice(4, 8).toString() === "ftyp", `MP4 compressed + cropped to 9:16 (${f.name}, ${Math.round(f.size / 1024)} KB)`);
+      ok(f.name.includes("406x720"), "9:16 crop of 720p footage is 406×720 (never upscaled past the source)");
+      await p.selectOption("#vFmt", "webm"); await p.selectOption("#vAspect", "orig"); await p.fill("#vTarget", "1"); await p.dispatchEvent("#vTarget", "input");
+      f = await dl(p, "#vGo"); ok(f.buf.readUInt32BE(0) === 0x1a45dfa3 && f.size < 1.3e6, `WebM to a 1 MB target (${Math.round(f.size / 1024)} KB)`);
+      await p.click('#vAct [data-act="gif"]'); f = await dl(p, "#vGo"); ok(f.buf.slice(0, 3).toString() === "GIF", `GIF made (${f.name}, ${Math.round(f.size / 1024)} KB)`);
+      await p.click('#vAct [data-act="frames"]'); await p.fill("#fEvery", "1"); await p.dispatchEvent("#fEvery", "input");
+      f = await dl(p, "#vGo"); ok((f.buf.toString("latin1").match(/\.png/g) || []).length === 6, `frames every second → ZIP of 3 PNGs (${f.name})`);
+      await p.click('#vAct [data-act="audio"]'); await p.selectOption("#aFmt", "wav");
+      f = await dl(p, "#vGo"); ok(f.buf.slice(0, 4).toString() === "RIFF" && f.buf.slice(8, 12).toString() === "WAVE", `audio extracted as WAV (${Math.round(f.size / 1024)} KB)`);
+      await p.click('#vAct [data-act="frames"]'); f = await dl(p, "#grabFrame"); ok(f.buf.readUInt32BE(0) === 0x89504e47 && f.buf.readUInt32BE(16) === 1280, "current frame saved as 1280 px PNG");
+      fs.unlinkSync(tmp);
+    }
+    await p.reload(); await p.waitForTimeout(600);
+    ok((await p.inputValue("#imgFmt")) === "png" && (await p.inputValue("#vFmt")) === "webm", "settings survive reload");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "brand") {
     console.log("\n# Brand Kit");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/brand", errs); await p.waitForTimeout(1000);

@@ -13,13 +13,13 @@
       steps: [["/holo", "Preview foil and emboss", "Rainbow, concentric, sparkle, silver and gold foil with real relief and paper stocks."], ["/lab", "Print textures from photos", "Halftone, engraved lines, ASCII, contour maps and ink bleed at print resolution."], ["/brand", "Swatches for every app", "ASE, ACO, GPL and Procreate swatches, plus a brand book PDF for the client."]],
       fmt: ["PNG 8K", "PDF", ".ase", ".swatches", "SVG sheet"] },
     { id: "video", name: "Video editor", h: "Inserts, overlays, social cuts.", p: "Lower thirds, captions, logo stings and end cards that drop straight into the timeline — with real transparency.",
-      steps: [["/motion", "Lower thirds and captions", "Type your words, pick your font, export a transparent WebM or PNG sequence for Premiere and Resolve."], ["/brand", "Logo stings from a logo file", "Drop the client’s logo: reveals, 3D spins and story intros, ready as video."], ["/lab", "Stylise footage to the beat", "Load a clip, its audio drives the motion. Export MP4 or MOV in 9:16, 16:9, 1:1 and more."]],
+      steps: [["/motion", "Lower thirds and captions", "Type your words, pick your font, export a transparent WebM or PNG sequence for Premiere and Resolve."], ["/media", "Social cuts and deliverables", "Trim, crop to 9:16 or 1:1, compress to a target size, make GIFs and pull stills or audio — no upload."], ["/lab", "Stylise footage to the beat", "Load a clip, its audio drives the motion. Export MP4 or MOV in 9:16, 16:9, 1:1 and more."]],
       fmt: ["WebM alpha", "MP4", "PNG sequence", "GIF", "9:16 · 16:9 · 1:1"] },
     { id: "motion", name: "Motion designer", h: "Curves, loops, CG looks.", p: "Bring your After Effects work to the web: Lottie, PNG sequences or green-screen renders in, transparent WebM out. Plus exact keyframe curves and holographic CG loops.",
       steps: [["/motion", "After Effects to the web", "Lottie JSON, PNG sequence ZIP or video in — keyed, trimmed and looped — transparent WebM out."], ["/holo", "Holographic CG loops", "Your logo or GLB in seven foils as WebM, MP4, GIF, PNG sequence or GLB."], ["/curves", "Curves for After Effects and Lottie", "Keyframe Velocity values, a spring expression and Lottie o/i tangents from one curve."]],
       fmt: ["Lottie in", "WebM alpha", "AE keyframes", "PNG sequence", "GLB"] },
   ];
-  const ICON = { "/lab": "⬡", "/holo": "✦", "/motion": "▶", "/curves": "〰", "/brand": "◐" };
+  const ICON = { "/lab": "⬡", "/holo": "✦", "/motion": "▶", "/curves": "〰", "/brand": "◐", "/mockup": "▣", "/media": "▤" };
   const tabs = $("#rtabs"), panel = $("#rpanel");
   tabs.innerHTML = R.map((r, i) => `<button role="tab" id="rt-${r.id}" aria-controls="rpanel" aria-selected="${i === 0}" data-r="${i}" tabindex="${i === 0 ? 0 : -1}">${r.name}</button>`).join("");
   function show(i, focus) {

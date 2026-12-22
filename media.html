@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Media Toolkit — compress, convert &amp; resize images and videos · eternldraft</title>
+<meta name="description" content="Batch compress, convert and resize images to WebP, AVIF, JPG or PNG, hit a target file size, crop to every social size. Trim, compress and crop videos, make GIFs, pull frames and audio. Runs in your browser — nothing is uploaded.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/media">
+<meta property="og:title" content="Media Toolkit · eternldraft">
+<meta property="og:description" content="Image and video compressor, converter, resizer, social cropper, GIF maker — free, private, in your browser.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/media">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Media Toolkit</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media" aria-current="page">Media</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Files">
+    <div class="stagebar">
+      <h1><small>06 / Everyday media jobs</small>Media Toolkit</h1>
+      <div class="tb"><div class="seg" id="modeSeg" role="group" aria-label="Media type"><button data-mode="image" aria-pressed="true">Images</button><button data-mode="video" aria-pressed="false">Video</button></div></div>
+    </div>
+    <div class="mstage media" id="mstage">
+      <h2 class="vh" id="stageTitle">Images</h2>
+      <div data-mode-show="image">
+        <div class="mempty" id="imgEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><h3>Drop images here</h3><p>As many as you like — JPG, PNG, WebP, AVIF, GIF, SVG. Or paste with <span class="kbd">⌘V</span>.</p><button class="btn pri" id="imgAdd">Choose images</button></div>
+        <div id="imgWork" hidden>
+          <div class="cmp checker" id="cmp" style="--cut:50%"><img id="cmpA" alt="Original"><img id="cmpB" alt="Result"><i class="cut" aria-hidden="true"></i><span class="tag l">Original</span><span class="tag r">Result</span><input type="range" id="cmpRange" min="0" max="100" value="50" aria-label="Compare original and result"></div>
+          <p class="note mono" id="cmpInfo"></p>
+          <ul class="ilist" id="ilist" aria-label="Images"></ul>
+        </div>
+      </div>
+      <div data-mode-show="video" hidden>
+        <div class="mempty" id="vidEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><h3>Drop a video here</h3><p>MP4, MOV, WebM or MKV. It’s decoded and encoded on your device with WebCodecs.</p><button class="btn pri" id="vidAdd">Choose a video</button></div>
+        <div id="vidWork" hidden>
+          <video id="vplayer" controls playsinline preload="metadata"></video>
+          <p class="note"><b id="vname"></b><br><span class="mono" id="vmeta"></span></p>
+        </div>
+      </div>
+      <div class="dropmsg">Drop images or a video</div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <!-- ======================= IMAGES ======================= -->
+    <div data-mode-show="image">
+      <div class="sec">
+        <h2><span class="n">1</span>Images <span class="badge" id="imgCount"></span></h2>
+        <div class="drop" id="imgDrop"><b>Add images</b><span>Drop several at once · JPG · PNG · WebP · AVIF · GIF · SVG</span></div>
+        <button class="btn sm ghost" id="clearAll" hidden style="margin-top:8px">Remove all</button>
+      </div>
+      <div class="sec">
+        <h2><span class="n">2</span>Format</h2>
+        <div class="stack">
+          <div class="row two"><label for="imgFmt">Save as</label><select id="imgFmt"><option value="webp">WebP · best for the web</option><option value="avif">AVIF · smallest</option><option value="jpg">JPG · works everywhere</option><option value="png">PNG · lossless</option><option value="keep">Keep the original format</option></select></div>
+          <div class="row" id="rQ"><label for="imgQ">Quality</label><input type="range" id="imgQ" min="0.3" max="1" step="0.01"><output class="v" id="imgQV"></output></div>
+          <div class="row two" id="rTarget"><label for="imgTarget">Max file size</label><div class="unit"><input type="number" id="imgTarget" min="0" step="10" placeholder="No limit"><span>KB</span></div></div>
+          <div class="row two" id="rBg"><label for="imgBg">Fill transparency</label><input type="color" id="imgBg"></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h2><span class="n">3</span>Size</h2>
+        <div class="stack">
+          <div class="row two"><label for="imgResize">Resize</label><select id="imgResize"><option value="none">Keep the size</option><option value="long">Longest side</option><option value="width">Width</option><option value="height">Height</option><option value="exact">Exact size (crop to fill)</option><option value="pct">Percentage</option><option value="social">Social media size</option></select></div>
+          <div class="row two" id="rLong"><label for="imgLong">Longest side</label><div class="unit"><input type="number" id="imgLong" min="16" max="16384"><span>px</span></div></div>
+          <div class="split2" id="rWH"><div class="unit"><input type="number" id="imgW" min="1" max="16384" aria-label="Width"><span>W</span></div><div class="unit"><input type="number" id="imgH" min="1" max="16384" aria-label="Height"><span>H</span></div></div>
+          <div class="row" id="rPct"><label for="imgPct">Scale</label><input type="range" id="imgPct" min="5" max="200" step="1"><output class="v" id="imgPctV"></output></div>
+          <div class="row two" id="rPreset"><label for="imgPreset">Platform</label><select id="imgPreset"></select></div>
+          <div class="row two" id="rAnchor"><label for="imgAnchor">Keep</label><select id="imgAnchor"><option value="center">The centre</option><option value="top">The top</option><option value="bottom">The bottom</option><option value="left">The left</option><option value="right">The right</option></select></div>
+          <label class="row two" id="rNoUp"><span>Don’t enlarge</span><input type="checkbox" id="imgNoUp"></label>
+          <button class="btn sm" id="socialPack">Selected image → every social size (ZIP)</button>
+        </div>
+      </div>
+      <div class="sec">
+        <h2><span class="n">4</span>Save</h2>
+        <p class="help">Re-encoded results are stripped of EXIF and location data; a file that’s already smaller than any re-encode is kept as it is. Name tokens: <code>{name}</code> <code>{w}</code> <code>{h}</code> <code>{format}</code>.</p>
+        <div class="stack">
+          <div class="row two"><label for="imgName">File name</label><input type="text" id="imgName" maxlength="80" spellcheck="false"></div>
+          <p class="note" id="imgStatus" aria-live="polite"></p>
+          <button class="btn pri wide" id="zipAll" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Download all (ZIP)</button>
+          <button class="btn wide" id="saveAll" disabled>Download as separate files</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= VIDEO ======================= -->
+    <div data-mode-show="video" hidden>
+      <div class="sec">
+        <h2><span class="n">1</span>Video</h2>
+        <div class="drop" id="vidDrop"><b>Open a video</b><span>MP4 · MOV · WebM · MKV</span></div>
+      </div>
+      <div class="sec">
+        <h2><span class="n">2</span>Trim</h2>
+        <div class="stack">
+          <div class="trimbar" aria-hidden="true"><i id="tsel"></i></div>
+          <div class="row"><label for="tA">Start</label><input type="range" id="tA" min="0" max="1" step="0.01" value="0"><output class="v mono" id="tAV">0:00.00</output></div>
+          <div class="row"><label for="tB">End</label><input type="range" id="tB" min="0" max="1" step="0.01" value="1"><output class="v mono" id="tBV">0:00.00</output></div>
+          <div class="quick"><button class="btn" id="setA">Start here <span class="kbd">I</span></button><button class="btn" id="setB">End here <span class="kbd">O</span></button><button class="btn" id="tReset">Whole clip</button></div>
+          <label class="row two"><span id="tLen">—</span><span style="justify-self:end;display:flex;gap:8px;align-items:center;font-size:13px">Loop the selection <input type="checkbox" id="loopSel" checked></span></label>
+        </div>
+      </div>
+      <div class="sec">
+        <h2><span class="n">3</span>What to make</h2>
+        <div class="seg wide4" id="vAct" role="group" aria-label="Action"><button data-act="compress">Video</button><button data-act="gif">GIF</button><button data-act="frames">Frames</button><button data-act="audio">Audio</button></div>
+        <div class="stack" style="margin-top:14px">
+          <div class="row two" data-act-show="compress"><label for="vFmt">Format</label><select id="vFmt"><option value="mp4">MP4 · H.264 · plays everywhere</option><option value="webm">WebM · VP9 · smaller for the web</option></select></div>
+          <div class="row two" data-act-show="compress"><label for="vRes">Resolution</label><select id="vRes"><option value="orig">Original</option><option value="2160">4K · 2160p</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div>
+          <div class="row two" data-act-show="compress gif frames"><label for="vAspect">Crop to</label><select id="vAspect"><option value="orig">Original shape</option><option value="9:16">9:16 · Reels, TikTok, Shorts</option><option value="1:1">1:1 · square</option><option value="4:5">4:5 · feed portrait</option><option value="16:9">16:9 · YouTube</option><option value="4:3">4:3</option><option value="21:9">21:9 · cinematic</option></select></div>
+          <div class="row two" id="vQualityRow" data-act-show="compress"><label for="vQuality">Quality</label><select id="vQuality"><option value="VERY_HIGH">Very high</option><option value="HIGH">High</option><option value="MEDIUM">Balanced</option><option value="LOW">Small file</option><option value="VERY_LOW">Smallest file</option></select></div>
+          <div class="row two" data-act-show="compress"><label for="vTarget">Target size</label><div class="unit"><input type="number" id="vTarget" min="0" step="1" placeholder="Use quality"><span>MB</span></div></div>
+          <div class="row two" data-act-show="compress"><label for="vFps">Frame rate</label><select id="vFps"><option value="orig">Original</option><option value="60">60 fps</option><option value="30">30 fps</option><option value="25">25 fps</option><option value="24">24 fps</option></select></div>
+          <div class="row two" data-act-show="compress"><label for="vAudio">Sound</label><select id="vAudio"><option value="keep">Keep</option><option value="mute">Remove</option></select></div>
+          <div class="row two" data-act-show="gif"><label for="gW">Width</label><select id="gW"><option value="320">320 px</option><option value="480">480 px</option><option value="640">640 px</option><option value="800">800 px</option><option value="1080">1080 px</option></select></div>
+          <div class="row two" data-act-show="gif"><label for="gFps">Frame rate</label><select id="gFps"><option value="10">10 fps</option><option value="12">12 fps</option><option value="15">15 fps</option><option value="20">20 fps</option><option value="25">25 fps</option></select></div>
+          <div class="row two" data-act-show="frames"><label for="fEvery">Every</label><div class="unit"><input type="number" id="fEvery" min="0.04" step="0.5"><span>sec</span></div></div>
+          <div class="row two" data-act-show="frames"><label for="fFmt">Format</label><select id="fFmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></div>
+          <button class="btn sm" id="grabFrame" data-act-show="frames">Save the frame on screen (PNG)</button>
+          <div class="row two" data-act-show="audio"><label for="aFmt">Format</label><select id="aFmt"><option value="wav">WAV · lossless</option><option value="m4a">M4A · AAC</option><option value="ogg">OGG · Opus</option></select></div>
+          <p class="note" id="vEst"></p>
+          <div class="exbar" id="vbar" hidden><i></i></div>
+          <div style="display:flex;gap:8px;align-items:center"><button class="btn pri" id="vGo">Compress &amp; save</button><button class="btn" id="vCancel" hidden>Cancel</button></div>
+          <p class="msg" id="vMsg" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="legal">Video: <a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny</a> (MPL-2.0) with your browser’s WebCodecs. GIF: <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> (MIT). Your files never leave this device.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/media-toolkit.js"></script>
+</body></html>
