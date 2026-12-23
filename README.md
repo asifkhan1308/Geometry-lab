@@ -8,6 +8,7 @@ Static site, no build step. Five browser tools for designers, UI/UX, graphic des
 | `/lab` (`lab.html` + `app.js`) | Geometry Lab (your v3 build; restyled through `assets/lab-theme.css`, plus a link back to the studio) |
 | `/holo` (`holo.html` + `assets/holo-studio.js`) | Holo Foil Studio, built on the holospot engine |
 | `/mockup` (`mockup.html` + `assets/mockup-studio.js`) | Mockup Studio: your design on 13 original 3D mockups (phone, tablet, laptop, desktop, watch, laptop + phone, framed poster, business cards, mug, book, product box, tote, billboard) → transparent PNG up to 4K, turntable / sway / float / reveal / scroll videos as WebM (alpha), MP4, GIF, and a ZIP of every mockup |
+| `/icons` (`icons.html` + `assets/icon-studio.js`) | Icon Generator: logo, letters or emoji → favicon.ico (16/32/48), favicon.svg, PNG favicons, Apple touch icon, Android / maskable PWA icons, site.webmanifest and head tags; optional Xcode AppIcon.appiconset, Android mipmap + adaptive icon sets and every PNG size |
 | `/media` (`media.html` + `assets/media-toolkit.js`) | Media Toolkit: batch image compress / convert / resize (WebP, AVIF, JPG, PNG), target file size, crop to 14 social sizes in one ZIP, before/after slider; video trim, crop to 9:16 · 1:1 · 4:5 · 16:9, compress to MP4 / WebM by quality or target MB, GIF, frame and audio (WAV, M4A, Opus) extraction |
 | `/motion` (`motion.html` + `assets/motion-studio.js`) | Motion Studio: 111 animation templates and After Effects imports (Lottie, PNG sequence, video) → transparent WebM, MP4, GIF, PNG sequence, web pack with embed code |
 | `/brand` (`brand.html` + `assets/brand.js`) | Brand Kit: logo, fonts and palette → brand book PDF, palette files (ASE, ACO, GPL, Procreate, CSS, SCSS, Tailwind, DTCG and Figma tokens, SVG/PNG), and logo / 3D logo / text animations |
@@ -50,7 +51,7 @@ The `tests/` folder has browser checks. They serve the site straight from disk, 
 cd tests
 npm install
 npx playwright install chromium
-npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Brand Kit, Geometry Lab
+npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Brand Kit, Geometry Lab
 npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
 npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
 ```

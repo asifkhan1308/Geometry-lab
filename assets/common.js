@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Brand Kit"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / I / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Icons, Brand Kit"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -100,6 +100,7 @@
     { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
     { t: "Mockup Studio", d: "Your design on phones, laptops, posters, mugs — PNG and video", i: "▣", go: "/mockup", k: "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance" },
     { t: "Media Toolkit", d: "Compress, convert, resize and crop images and video; GIFs, frames, audio", i: "▤", go: "/media", k: "compress image converter resize webp avif jpg png heic optimize social crop video trim mp4 gif frames audio extract tinypng handbrake" },
+    { t: "Icon Generator", d: "Favicon.ico, app icons, maskable PWA icons and the web manifest", i: "◆", go: "/icons", k: "favicon ico apple touch icon app icon android ios pwa manifest maskable generator" },
     { t: "Brand Kit", d: "Palette, brand book PDF and logo animations", i: "◐", go: "/brand", k: "brand book palette colour color fonts logo reveal swatch ase tokens" },
     { t: "Support the artist", d: "Tip with any UPI app", i: "♥", go: "/support", k: "support donate tip upi pay coffee artist" },
       { t: "Easing Curves", d: "Bezier and spring curves for any tool", i: "〰", go: "/curves", k: "easing bezier spring curve after effects css" },
@@ -163,7 +164,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
+      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", i: "/icons", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });

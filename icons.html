@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Icon Generator — favicon.ico, app icons &amp; web manifest · eternldraft</title>
+<meta name="description" content="Turn a logo, letters or an emoji into a complete icon set: favicon.ico, favicon.svg, Apple touch icon, Android and maskable PWA icons, site.webmanifest and the head tags — plus iOS AppIcon and Android mipmap sets. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/icons">
+<meta property="og:title" content="Icon Generator · eternldraft">
+<meta property="og:description" content="Favicons, app icons and the web manifest from one logo. Free, private, in your browser.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/icons">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Icon Generator</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons" aria-current="page">Icons</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>07 / Favicons &amp; app icons</small>Icon Generator</h1>
+      <div class="tb"><button class="btn" id="icoBtn">favicon.ico only</button><button class="btn pri" id="tbGen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Download icon pack</button></div>
+    </div>
+    <div class="mstage icons" id="stage">
+      <div class="ipv">
+        <div class="pcard big checker"><canvas id="pv-big" aria-label="Icon preview"></canvas></div>
+        <div class="pgrid">
+          <figure class="pcard"><div class="tabs light"><span class="tab"><canvas id="pv-tabL" class="fav"></canvas><span class="tabname"></span><i>×</i></span><span class="tab ghost"></span></div><figcaption>Browser tab · light</figcaption></figure>
+          <figure class="pcard"><div class="tabs dark"><span class="tab"><canvas id="pv-tabD" class="fav"></canvas><span class="tabname"></span><i>×</i></span><span class="tab ghost"></span></div><figcaption>Browser tab · dark</figcaption></figure>
+          <figure class="pcard"><div class="home ios"><canvas id="pv-ios"></canvas><span class="appname"></span></div><figcaption>iPhone home screen</figcaption></figure>
+          <figure class="pcard"><div class="home droid"><canvas id="pv-android"></canvas><span class="appname"></span></div><figcaption>Android launcher</figcaption></figure>
+          <figure class="pcard"><div class="maskv"><canvas id="pv-mask"></canvas><i class="safe" aria-hidden="true"></i></div><figcaption>Maskable · safe zone</figcaption></figure>
+        </div>
+      </div>
+      <div class="dropmsg">Drop your logo</div>
+    </div>
+    <p class="note">Drop or paste (<span class="kbd">⌘V</span>) a logo. SVG gives the sharpest results and a vector <code>favicon.svg</code>. <span class="kbd">E</span> downloads the pack.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Source</h2>
+      <div class="seg wide2" id="srcSeg" role="group" aria-label="Source"><button data-src="logo">Logo</button><button data-src="text">Letters or emoji</button></div>
+      <div class="stack" style="margin-top:14px">
+        <div data-src-show="logo" class="stack">
+          <div class="logo-row"><img id="logoPrev" alt="Logo" src="/logo.svg"><div class="drop" id="logoDrop"><b>Drop your logo</b><span>SVG · PNG · WebP · JPG</span></div><button class="btn sm ghost" id="logoClear" hidden>Remove</button></div>
+          <label class="row sw"><span>One colour</span><span style="display:flex;gap:10px;justify-content:flex-end;align-items:center"><input type="color" id="tintCol"><input type="checkbox" id="tint"></span></label>
+        </div>
+        <div data-src-show="text" class="stack" hidden>
+          <div class="row two"><label for="text">Text</label><input type="text" id="text" maxlength="4" spellcheck="false"></div>
+          <div class="row two"><label for="font">Font</label><select id="font"></select></div>
+          <div class="row two"><label for="weight">Weight</label><select id="weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="900">Black</option></select></div>
+          <div class="row"><label for="textScale">Size</label><input type="range" id="textScale" min="0.3" max="1" step="0.01"><output class="v" id="textScaleV"></output></div>
+          <div class="row two"><label for="ink">Text colour</label><input type="color" id="ink"></div>
+        </div>
+        <button class="btn sm" id="useBrand" hidden>Use my Brand Kit logo and colours</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Style</h2>
+      <div class="stack">
+        <div class="chips" id="presets" role="group" aria-label="Colour presets"></div>
+        <div class="row two"><label for="bg">Background</label><select id="bg"><option value="solid">Solid colour</option><option value="gradient">Gradient</option><option value="none">Transparent</option></select></div>
+        <div class="swrow"><label>Colour<input type="color" id="c1"></label><label>Second<input type="color" id="c2"></label></div>
+        <div class="seg wide4" id="shapes" role="group" aria-label="Shape"><button data-shape="square">Square</button><button data-shape="rounded">Rounded</button><button data-shape="squircle">Squircle</button><button data-shape="circle">Circle</button></div>
+        <div class="row"><label for="pad">Padding</label><input type="range" id="pad" min="0" max="0.35" step="0.01"><output class="v" id="padV"></output></div>
+        <p class="help" style="margin:0">Apple and Android apply their own mask, so those files are full-bleed squares; favicons use your shape.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>App details</h2>
+      <div class="stack">
+        <div class="row two"><label for="name">Name</label><input type="text" id="name" maxlength="45"></div>
+        <div class="row two"><label for="short">Short name</label><input type="text" id="short" maxlength="12"></div>
+        <div class="row two"><label for="theme">Theme colour</label><input type="color" id="theme"></div>
+        <div class="row two"><label for="bgColor">Splash / fill</label><input type="color" id="bgColor"></div>
+        <div class="row two"><label for="path">Folder on site</label><input type="text" id="path" spellcheck="false" placeholder="/"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Download</h2>
+      <div class="stack">
+        <label class="row sw"><span>Website &amp; PWA <small class="help-i">ico · svg · png · apple · android · maskable · manifest</small></span><input type="checkbox" data-pack="web"></label>
+        <label class="row sw"><span>iOS app <small class="help-i">AppIcon.appiconset for Xcode</small></span><input type="checkbox" data-pack="ios"></label>
+        <label class="row sw"><span>Android app <small class="help-i">mipmap sets + adaptive icon</small></span><input type="checkbox" data-pack="android"></label>
+        <label class="row sw"><span>Every PNG size <small class="help-i">16 → 1024 px</small></span><input type="checkbox" data-pack="all"></label>
+        <button class="btn pri wide" id="genBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Download icon pack (ZIP)</button>
+        <div class="exbar" id="gbar" hidden><i></i></div>
+        <p class="msg" id="gMsg" aria-live="polite"></p>
+        <p class="help" id="svgNote" hidden style="margin:0">Add an SVG logo (or use letters) to also get a vector <code>favicon.svg</code>.</p>
+        <details class="adv"><summary>Tags for your &lt;head&gt;</summary><div><div class="codebox"><pre id="headOut" tabindex="0"></pre><button class="btn sm" id="headCopy">Copy</button></div></div></details>
+        <details class="adv"><summary>site.webmanifest</summary><div><div class="codebox"><pre id="manOut" tabindex="0"></pre><button class="btn sm" id="manCopy">Copy</button></div></div></details>
+      </div>
+    </div>
+    <p class="legal">Every icon is drawn on your device. favicon.ico contains 16, 32 and 48 px PNG images, which every current browser and Windows reads.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/icon-studio.js"></script>
+</body></html>

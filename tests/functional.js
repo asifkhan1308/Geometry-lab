@@ -180,6 +180,35 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     await c.close();
   }
 
+  if (!only || only === "icons") {
+    console.log("\n# Icon Generator");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/icons", errs); await p.evaluate(() => localStorage.removeItem("ed-icons-v1")); await p.reload(); await p.waitForTimeout(800);
+    const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#logoDrop")]); await fc.setFiles(path.join(root, "logo.svg"));
+    await p.waitForFunction(() => !document.querySelector("#logoClear").hidden, null, { timeout: 10000 }); await p.waitForTimeout(300);
+    const painted = await p.$eval("#pv-big", (cv) => { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n / (d.length / 4); });
+    ok(painted > 0.5, `preview painted (${Math.round(painted * 100)}% coverage)`);
+    await p.fill("#name", "Acme Studio"); await p.fill("#short", "Acme");
+    await p.check('[data-pack="ios"]'); await p.check('[data-pack="android"]');
+    let f = await dl(p, "#genBtn"); const zipText = f.buf.toString("latin1");
+    const need = ["favicon.ico", "favicon.svg", "favicon-32x32.png", "apple-touch-icon.png", "android-chrome-192x192.png", "android-chrome-512x512.png", "maskable-512x512.png", "site.webmanifest", "head.html", "AppIcon.appiconset/Contents.json", "AppIcon.appiconset/AppIcon-1024.png", "android/mipmap-xxxhdpi/ic_launcher.png", "android/mipmap-anydpi-v26/ic_launcher.xml"];
+    const missing = need.filter((n) => !zipText.includes(n)); ok(!missing.length, `icon pack ZIP has every file (${f.name}, ${Math.round(f.size / 1024)} KB)` + (missing.length ? " — missing " + missing.join(", ") : ""));
+    // unpack the stored ZIP and check the important files
+    const entries = {}; for (let o = 0; f.buf.readUInt32LE(o) === 0x04034b50;) { const n = f.buf.readUInt16LE(o + 26), sz = f.buf.readUInt32LE(o + 18), nm = f.buf.slice(o + 30, o + 30 + n).toString(); entries[nm] = f.buf.slice(o + 30 + n, o + 30 + n + sz); o += 30 + n + sz; }
+    const ico = entries["favicon.ico"]; ok(ico && ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 3 && [ico[6], ico[22], ico[38]].join() === "16,32,48", "favicon.ico holds 16, 32 and 48 px");
+    const pngSize = (b) => [b.readUInt32BE(16), b.readUInt32BE(20)].join("×");
+    ok(pngSize(entries["apple-touch-icon.png"]) === "180×180" && pngSize(entries["maskable-512x512.png"]) === "512×512" && pngSize(entries["AppIcon.appiconset/AppIcon-1024.png"]) === "1024×1024", "PNG sizes are right (180, 512, 1024)");
+    const man = JSON.parse(entries["site.webmanifest"].toString()); ok(man.name === "Acme Studio" && man.short_name === "Acme" && man.icons.some((i) => i.purpose === "maskable"), "manifest uses the app name and lists a maskable icon");
+    ok(entries["favicon.svg"].toString().startsWith("<svg") && entries["head.html"].toString().includes('rel="apple-touch-icon"'), "favicon.svg and head tags generated");
+    const svgOk = await p.evaluate(async (s) => { const im = new Image(); im.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(s))); try { await im.decode(); return im.naturalWidth > 0; } catch { return false; } }, entries["favicon.svg"].toString());
+    ok(svgOk, "favicon.svg renders in the browser");
+    await p.click('#srcSeg [data-src="text"]'); await p.fill("#text", "Az"); await p.click('#shapes [data-shape="circle"]'); await p.waitForTimeout(300);
+    f = await dl(p, "#icoBtn"); ok(f.name === "favicon.ico" && f.buf.readUInt16LE(4) === 3, "letters → favicon.ico on its own");
+    await p.reload(); await p.waitForTimeout(800);
+    ok((await p.inputValue("#text")) === "Az" && (await p.getAttribute('#shapes [data-shape="circle"]', "aria-pressed")) === "true" && (await p.inputValue("#name")) === "Acme Studio", "settings survive reload");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "brand") {
     console.log("\n# Brand Kit");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/brand", errs); await p.waitForTimeout(1000);
