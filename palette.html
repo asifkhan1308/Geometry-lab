@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Palette Lab — colour palettes, 50–950 scales &amp; WCAG / APCA contrast · eternldraft</title>
+<meta name="description" content="Generate colour palettes from harmonies or an image, get 50–950 tint and shade scales in OKLCH, check every pair for WCAG and APCA contrast, simulate colour blindness, and export CSS, Tailwind, design tokens, SwiftUI, ASE and GPL. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/palette">
+<meta property="og:title" content="Palette Lab · eternldraft">
+<meta property="og:description" content="Palettes, 50–950 scales, WCAG + APCA contrast and colour-blind checks. Export CSS, Tailwind, tokens, Swift, ASE.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/palette">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Palette Lab</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette" aria-current="page">Palette</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Palette">
+    <div class="stagebar">
+      <h1><small>10 / Colour systems</small>Palette Lab</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="tbShare">Copy link</button><button class="btn pri" id="tbGen">New palette</button></div>
+    </div>
+    <div class="pswatch" id="sw"></div>
+    <p class="note">Press <span class="kbd">Space</span> for a new palette; locked colours stay. <span class="kbd">1</span>–<span class="kbd">8</span> lock a colour. Click a hex to edit it, or paste hex codes or an image with <span class="kbd">⌘V</span>.</p>
+    <p class="note warn" id="simNote" hidden>Showing a colour-vision simulation. Exports always use the real colours.</p>
+
+    <section class="pblock" aria-labelledby="hScales"><div class="phead"><h2 id="hScales">Scales</h2><span class="help">50 – 950 in OKLCH · your colour sits at its nearest step (outlined) · click to copy</span></div><div id="scales" class="scales"></div></section>
+
+    <section class="pblock" aria-labelledby="hCon"><div class="phead"><h2 id="hCon">Contrast</h2><span class="help" id="passCount"></span><div class="seg " id="metrics" role="group" aria-label="Contrast method"><button data-v="wcag">WCAG 2</button><button data-v="apca">APCA</button></div></div><div class="mwrap"><table class="matrix" id="matrix"></table></div>
+      <p class="help">WCAG 2: AA needs 4.5:1 for body text and 3:1 for large text; AAA needs 7:1. APCA (proposed for WCAG 3) Lc: 75 body text, 60 content text, 45 headlines, 30 UI parts.</p></section>
+
+    <section class="pblock" aria-labelledby="hUi"><div class="phead"><h2 id="hUi">On a real interface</h2><span class="help" id="uiRatio"></span><div class="seg " id="themes" role="group" aria-label="Preview theme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+      <div class="ui" id="ui">
+        <div class="ui-nav"><b>Acme</b><span>Product</span><span>Pricing</span><span>Docs</span><a class="ui-btn">Sign up</a></div>
+        <div class="ui-body">
+          <div><span class="ui-tag">New · v2.0</span><h3>Ship colour systems with confidence.</h3><p>Every pair is checked for contrast, so your text stays readable for everyone — in light mode and dark.</p><div class="ui-row"><a class="ui-btn">Get started</a><a class="ui-btn ghost">Learn more</a></div></div>
+          <div class="ui-card"><small>Monthly revenue</small><strong>$48,200</strong><div class="ui-bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i class="a" style="height:100%"></i></div><p class="ui-alert">↑ 12% vs last month</p></div>
+        </div>
+      </div></section>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Generate</h2>
+      <div class="stack">
+        <div class="seg g3" id="harm" role="group" aria-label="Harmony"><button data-v="analogous">Analogous</button><button data-v="complementary">Complem.</button><button data-v="triadic">Triadic</button><button data-v="split">Split</button><button data-v="tetradic">Tetradic</button><button data-v="mono">Mono</button></div>
+        <div class="row two"><label for="baseIn">Base colour</label><input type="color" id="baseIn"></div>
+        <button class="btn pri wide" id="genBtn">New palette <span class="kbd">Space</span></button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>From an image</h2>
+      <div class="drop" id="imgDrop" role="button" tabindex="0"><b>Drop a photo or artwork</b><span>The 5 key colours are pulled out for you</span></div>
+      <input type="file" id="imgIn" accept="image/*" hidden><img id="imgPrev" class="imgprev" alt="Source image" hidden>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Colour vision</h2>
+      <div class="seg wide5" id="sims" role="group" aria-label="Simulate colour vision"><button data-v="none">Normal</button><button data-v="protan">Protan</button><button data-v="deutan">Deutan</button><button data-v="tritan">Tritan</button><button data-v="mono">Mono</button></div>
+      <p class="help" style="margin:10px 0 0">About 1 in 12 men and 1 in 200 women see colour differently. Protan and deutan are red–green types; tritan is blue–yellow.</p>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="fmt">Code</label><select id="fmt"><option value="css">CSS variables</option><option value="tw4">Tailwind v4 (@theme)</option><option value="tw3">Tailwind v3 config</option><option value="scss">SCSS</option><option value="json">Design tokens (JSON)</option><option value="swift">SwiftUI</option></select></div>
+        <label class="row sw"><span>Include 50 – 950 scales</span><input type="checkbox" id="incScales"></label>
+        <div class="codebox"><pre id="codeOut" tabindex="0"></pre><button class="btn sm" id="codeCopy">Copy</button></div>
+        <div class="exgrid"><button class="btn" id="codeDl">Download code</button><button class="btn" id="aseDl">Adobe .ase</button><button class="btn" id="gplDl">Procreate / GIMP .gpl</button><button class="btn" id="pngDl">Swatch sheet PNG</button></div>
+        <button class="btn pri wide" id="zipDl">Everything (ZIP)</button>
+        <button class="btn sm" id="toGradient">Open in Gradient Studio →</button>
+      </div>
+    </div>
+    <p class="legal">Palettes are built in OKLCH, so steps look evenly spaced and every colour stays inside sRGB. Nothing leaves your device.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/palette-lab.js"></script>
+</body></html>

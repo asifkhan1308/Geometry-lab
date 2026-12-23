@@ -8,6 +8,7 @@ Static site, no build step. Five browser tools for designers, UI/UX, graphic des
 | `/lab` (`lab.html` + `app.js`) | Geometry Lab (your v3 build; restyled through `assets/lab-theme.css`, plus a link back to the studio) |
 | `/holo` (`holo.html` + `assets/holo-studio.js`) | Holo Foil Studio, built on the holospot engine |
 | `/mockup` (`mockup.html` + `assets/mockup-studio.js`) | Mockup Studio: your design on 13 original 3D mockups (phone, tablet, laptop, desktop, watch, laptop + phone, framed poster, business cards, mug, book, product box, tote, billboard) → transparent PNG up to 4K, turntable / sway / float / reveal / scroll videos as WebM (alpha), MP4, GIF, and a ZIP of every mockup |
+| `/palette` (`palette.html` + `assets/palette-lab.js`) | Palette Lab: OKLCH harmonies, palette from image (k-means), locks, 50–950 scales, WCAG 2 + APCA contrast matrix, colour-vision simulation, live UI preview; exports CSS, Tailwind v3/v4, SCSS, design tokens, SwiftUI, ASE, GPL, PNG sheet |
 | `/shots` (`shots.html` + `assets/shot-studio.js`) | Screenshot Beautifier: gradient / ambient-blur / solid / transparent backgrounds, macOS and browser frames, corners, shadows, padding, peek layout, social sizes; PNG/WebP/JPG 1× and 2×, clipboard copy, batch ZIP |
 | `/gradients` (`gradients.html` + `assets/gradient-studio.js`) | Gradient & Grain Studio: WebGL 2 mesh, aurora, linear, radial and conic gradients blended in OKLab, noise warp, film grain, vignette, seamless loops; PNG/JPG/WebP up to 8K, looping MP4/WebM/GIF, CSS and share links |
 | `/icons` (`icons.html` + `assets/icon-studio.js`) | Icon Generator: logo, letters or emoji → favicon.ico (16/32/48), favicon.svg, PNG favicons, Apple touch icon, Android / maskable PWA icons, site.webmanifest and head tags; optional Xcode AppIcon.appiconset, Android mipmap + adaptive icon sets and every PNG size |
@@ -53,7 +54,7 @@ The `tests/` folder has browser checks. They serve the site straight from disk, 
 cd tests
 npm install
 npx playwright install chromium
-npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Brand Kit, Geometry Lab
+npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Brand Kit, Geometry Lab
 npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
 npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
 ```

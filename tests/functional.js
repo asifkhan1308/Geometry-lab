@@ -180,6 +180,37 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "palette") {
+    console.log("\n# Palette Lab");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/palette", errs); await p.evaluate(() => localStorage.removeItem("ed-palette-v1")); await p.reload(); await p.waitForTimeout(700);
+    ok((await p.$$eval(".swc", (x) => x.length)) === 5 && (await p.$$eval(".scell", (x) => x.length)) === 55, "5 colours with 11-step scales each");
+    ok((await p.$$eval(".scell.base", (x) => x.map((e) => e.dataset.hex))).includes("#0a84ff"), "each base colour sits exactly in its own scale");
+    const bw = await p.$eval("#matrix", (t) => { const rows = [...t.querySelectorAll("tbody tr")], h = [...t.querySelectorAll("thead th")].map((x) => x.textContent); const r = rows.find((x) => x.querySelector("th").textContent === "black"), ci = h.indexOf("white"); return r.children[ci].querySelector("span").textContent; });
+    ok(bw === "21.00", `black on white reads 21:1 (got ${bw})`);
+    await p.click('#metrics [data-v="apca"]'); const lc = await p.$eval("#matrix", (t) => { const rows = [...t.querySelectorAll("tbody tr")], h = [...t.querySelectorAll("thead th")].map((x) => x.textContent); return rows.find((x) => x.querySelector("th").textContent === "black").children[h.indexOf("white")].querySelector("span").textContent; });
+    ok(/Lc 10[5-7]/.test(lc), `APCA black on white ≈ Lc 106 (got ${lc})`);
+    await p.click('.swc [data-lock="0"]'); const before = await p.$$eval(".swhex span", (x) => x.map((e) => e.textContent));
+    await p.keyboard.press("Space"); await p.waitForTimeout(150); const after = await p.$$eval(".swhex span", (x) => x.map((e) => e.textContent));
+    ok(after[0] === before[0] && after.slice(1).join() !== before.slice(1).join(), "Space makes a new palette and keeps the locked colour");
+    for (const h of ["complementary", "triadic", "split", "tetradic", "mono"]) await p.click(`#harm [data-v="${h}"]`);
+    const hexes = await p.$$eval(".swhex span", (x) => x.map((e) => e.textContent)); ok(hexes.every((h) => /^#[0-9A-F]{6}$/.test(h)), "every harmony produces valid colours");
+    const sw0 = await p.$eval(".swc", (e) => e.style.background); await p.click('#sims [data-v="deutan"]'); const sw1 = await p.$eval(".swc", (e) => e.style.background);
+    ok(sw0 !== sw1 && !(await p.isHidden("#simNote")), "colour-blind simulation changes what you see"); await p.click('#sims [data-v="none"]');
+    const img = await p.evaluate(async () => { const c = document.createElement("canvas"); c.width = 200; c.height = 100; const g = c.getContext("2d"); [["#ff0000", 0], ["#00b050", 50], ["#0050ff", 100], ["#ffd000", 150]].forEach(([col, x]) => { g.fillStyle = col; g.fillRect(x, 0, 50, 100); }); const b = await new Promise((r) => c.toBlob(r)); return Array.from(new Uint8Array(await b.arrayBuffer())); });
+    await p.setInputFiles("#imgIn", { name: "art.png", mimeType: "image/png", buffer: Buffer.from(img) }); await p.waitForTimeout(500);
+    const ex = await p.$$eval(".swhex span", (x) => x.map((e) => e.textContent)); const near = (h, t) => { const a = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)), b2 = [1, 3, 5].map((i) => parseInt(t.substr(i, 2), 16)); return a.every((v, i) => Math.abs(v - b2[i]) < 40); };
+    ok(["#FF0000", "#00B050", "#0050FF", "#FFD000"].every((t) => ex.some((h) => near(h, t))), "palette from an image finds its four colours (" + ex.join(" ") + ")"); ok(ex.length === 4, "no duplicate colours from a 4-colour image");
+    await p.selectOption("#fmt", "tw4"); ok(/@theme \{[\s\S]*--color-primary-500:/.test(await p.textContent("#codeOut")), "Tailwind v4 @theme export");
+    await p.selectOption("#fmt", "json"); const tok = JSON.parse(await p.textContent("#codeOut")); ok(tok.color.primary["500"].$type === "color", "design tokens JSON is valid");
+    let f = await dl(p, "#aseDl"); ok(f.buf.slice(0, 4).toString() === "ASEF" && f.buf.readUInt32BE(8) === 48, `Adobe .ase with 48 swatches (${f.size} bytes)`);
+    f = await dl(p, "#zipDl"); const zt = f.buf.toString("latin1"); ok(["palette.css", "tailwind.config.js", "Color+Palette.swift", "palette.gpl", "palette.png"].every((n) => zt.includes(n)), `everything ZIP (${Math.round(f.size / 1024)} KB)`);
+    await p.click("#tbShare"); const url = await p.evaluate(() => location.href); const c2 = await ctx(b); const p2 = await page(c2, url, errs); await p2.waitForTimeout(600);
+    ok((await p2.$$eval(".swhex span", (x) => x.map((e) => e.textContent))).join() === ex.join(), "share link opens the same palette"); await c2.close();
+    await p.click("#toGradient"); await p.waitForURL(/\/gradients/); await p.waitForTimeout(800); ok((await p.$$eval(".pt", (x) => x.length)) === 4, "Open in Gradient Studio carries the colours over");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "shots") {
     console.log("\n# Screenshot Beautifier");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/shots", errs); await p.evaluate(() => localStorage.removeItem("ed-shots-v1")); await p.reload(); await p.waitForTimeout(900);
