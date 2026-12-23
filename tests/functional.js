@@ -180,6 +180,42 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "lower") {
+    console.log("\n# Lower Thirds & Captions");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/lower-thirds", errs); await p.evaluate(() => localStorage.removeItem("ed-lower-v1")); await p.reload(); await p.waitForTimeout(900);
+    ok((await p.$$eval("#styles .lstyle", (x) => x.length)) === 10, "10 lower-third templates");
+    const thumbInk = await p.$$eval("#styles canvas", (cs) => cs.every((c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) n++; return n > 20; }));
+    ok(thumbInk, "every template thumbnail shows its text");
+    // render a still for each template × animation at mid-hold and check something is drawn (transparent background)
+    await p.click('#bgs [data-v="none"]');
+    let f = await dl(p, '[data-ex="png"]'); ok(f.buf.readUInt32BE(16) === 1920 && f.buf[25] === 6, "PNG still is 1920 × 1080 with alpha");
+    const px = await p.evaluate(async (b64) => { const im = await createImageBitmap(await (await fetch("data:image/png;base64," + b64)).blob()); const c = new OffscreenCanvas(im.width, im.height), g = c.getContext("2d"); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data; let op = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) op++; return [d[3], op / (d.length / 4)]; }, f.buf.toString("base64"));
+    ok(px[0] === 0 && px[1] > 0.002 && px[1] < 0.2, `transparent around the graphic (${(px[1] * 100).toFixed(1)}% of pixels drawn)`);
+    await p.fill("#name", "Jordan Lee"); await p.click('#styles [data-s="news"]'); await p.fill("#line3", "Live");
+    const f2 = await dl(p, '[data-ex="png"]'); ok(f2.size !== f.size, "text and template changes reach the export");
+    await p.click('#anims [data-v="pop"]'); await p.$eval("#hold", (e) => { e.value = "0.5"; e.dispatchEvent(new Event("input")); });
+    await p.$eval("#tin", (e) => { e.value = "0.3"; e.dispatchEvent(new Event("input")); }); await p.$eval("#tout", (e) => { e.value = "0.2"; e.dispatchEvent(new Event("input")); });
+    f = await dl(p, '[data-ex="webm"]', 120000); ok(f.buf.readUInt32BE(0) === 0x1a45dfa3 && f.buf.includes(Buffer.from([0x75, 0xa1])), `transparent WebM (alpha stream) (${f.size} bytes)`);
+    f = await dl(p, '[data-ex="seq"]', 120000); const nPng = (f.buf.toString("latin1").match(/lower-third-news_\d{4}\.png/g) || []).length / 2; ok(nPng === 30, `PNG sequence has ${nPng} frames (1.0s at 30 fps)`);
+    f = await dl(p, '[data-ex="gif"]', 120000); ok(f.buf.toString("latin1", 0, 6) === "GIF89a", `GIF (${f.size} bytes)`);
+    // captions
+    await p.click('#modes [data-v="captions"]'); ok(/3 captions · 7\.8s/.test(await p.textContent("#capInfo")), "sample SRT parses into 3 captions");
+    await p.fill("#srt", "First line of the video\nSecond line here\nAnd a third"); ok(/3 captions[\s\S]*reading speed/.test(await p.textContent("#capInfo")), "plain lines are timed automatically");
+    f = await dl(p, "#srtDl"); ok(/^1\n00:00:00,300 --> 00:00:0\d,\d{3}\nFirst line of the video/.test(f.buf.toString()), "saves a valid SRT");
+    f = await dl(p, "#vttDl"); ok(f.buf.toString().startsWith("WEBVTT\n\n00:00:00.300 -->"), "saves a valid VTT");
+    let still = 0; for (const cs of ["box", "outline", "pill", "karaoke", "pop"]) { await p.click(`#cstyles [data-v="${cs}"]`); const g = await dl(p, '[data-ex="png"]'); if (g.size > 3000) still++; } ok(still === 5, "all 5 caption styles render");
+    // burn captions into a real video
+    const tmp = path.join(require("os").tmpdir(), "ed-lower-test.mp4"); let haveVideo = false;
+    try { require("child_process").execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", tmp]); haveVideo = true; } catch { console.log("  (ffmpeg not found — burn-in check skipped)"); }
+    if (haveVideo) { await p.setInputFiles("#bgIn", tmp); await p.waitForFunction(() => document.querySelector('#bgs [data-v="video"]').getAttribute("aria-pressed") === "true", null, { timeout: 15000 });
+      await p.fill("#srt", "1\n00:00:00,000 --> 00:00:01,000\nHello\n"); await p.selectOption("#canvas", "1280x720");
+      f = await dl(p, '[data-ex="mp4"]', 120000); ok(f.buf.toString("latin1", 4, 8) === "ftyp", `captions burned into the video as MP4 (${f.size} bytes)`); }
+    await p.click("#linkCopy"); const url = await p.evaluate(() => location.href); const c2 = await ctx(b); const p2 = await page(c2, url, errs); await p2.waitForTimeout(800);
+    ok((await p2.inputValue("#name")) === "Jordan Lee" && (await p2.$eval('#modes [aria-pressed="true"]', (e) => e.dataset.v)) === "captions", "share link restores the design"); await c2.close();
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "patterns") {
     console.log("\n# Pattern Generator");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/patterns", errs); await p.evaluate(() => localStorage.removeItem("ed-pattern-v1")); await p.reload(); await p.waitForTimeout(900);

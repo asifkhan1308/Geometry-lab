@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Lower Thirds &amp; Captions — animated name titles and subtitles · eternldraft</title>
+<meta name="description" content="Animated lower thirds and styled captions for video editors: 10 templates, 5 animations, SRT / VTT import, karaoke and word-by-word captions. Export transparent WebM, PNG sequences, GIF or MP4, or burn captions into your video. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/lower-thirds">
+<meta property="og:title" content="Lower Thirds &amp; Captions · eternldraft">
+<meta property="og:description" content="Animated lower thirds and captions. Transparent WebM, PNG sequence, GIF, MP4.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/lower-thirds">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Lower Thirds</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds" aria-current="page">Titles</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>13 / Video · lower thirds</small>Lower Thirds &amp; Captions</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="linkCopy">Copy link</button><button class="btn pri" id="tbExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Export WebM</button></div>
+    </div>
+    <div class="mstage" id="mstage"><div class="mframe" id="mframe"><canvas id="cv" width="1600" height="900" aria-label="Preview"></canvas></div></div>
+    <div class="timeline" role="group" aria-label="Playback">
+      <button class="icon-btn" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIco" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time"><output class="mono" id="tcode"></output>
+    </div>
+    <p class="note"><span class="kbd">Space</span> play / pause · <span class="kbd">←</span><span class="kbd">→</span> template · <span class="kbd">P</span> PNG still. Transparent exports drop straight onto a track in Premiere, Final Cut, Resolve, CapCut or After Effects.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <div class="seg wide2" id="modes" role="group" aria-label="What to make"><button data-v="lower">Lower third</button><button data-v="captions">Captions</button></div>
+      <div id="ltPanel" class="stack" style="margin-top:14px">
+        <div class="lstyles" id="styles" role="group" aria-label="Templates"></div>
+        <div class="row two"><label for="name">Name</label><input type="text" id="name" maxlength="60"></div>
+        <div class="row two"><label for="title">Title</label><input type="text" id="title" maxlength="80"></div>
+        <div class="row two"><label for="line3">Extra line</label><input type="text" id="line3" maxlength="60" placeholder="Optional — e.g. LIVE, @handle"></div>
+        <div class="row two"><label>Position</label><div class="seg poss" id="poss" role="group" aria-label="Position"><button data-v="tl" aria-label="Top left">↖</button><button data-v="tc" aria-label="Top centre">↑</button><button data-v="tr" aria-label="Top right">↗</button><button data-v="bl" aria-label="Bottom left">↙</button><button data-v="bc" aria-label="Bottom centre">↓</button><button data-v="br" aria-label="Bottom right">↘</button></div></div>
+        <div class="row"><label for="margin">Safe margin</label><input type="range" id="margin" min="2" max="15" step="0.5"><output class="v" id="marginV"></output></div>
+        <div class="row"><label for="scale">Size</label><input type="range" id="scale" min="0.5" max="2" step="0.05"><output class="v" id="scaleV"></output></div>
+      </div>
+      <div id="capPanel" class="stack" style="margin-top:14px" hidden>
+        <label class="lbl" for="srt">Captions — SRT, VTT or plain lines</label>
+        <textarea id="srt" rows="8" spellcheck="false"></textarea>
+        <p class="help" id="capInfo"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="srtFile">Open .srt / .vtt</button><button class="btn sm ghost" id="srtDl">Save .srt</button><button class="btn sm ghost" id="vttDl">Save .vtt</button></div>
+        <input type="file" id="srtIn" accept=".srt,.vtt,.txt,text/plain,text/vtt" hidden>
+        <div class="seg wide5" id="cstyles" role="group" aria-label="Caption style"></div>
+        <div class="seg wide3" id="cposs" role="group" aria-label="Caption position"><button data-v="top">Top</button><button data-v="middle">Middle</button><button data-v="bottom">Bottom</button></div>
+        <div class="row"><label for="csize">Size</label><input type="range" id="csize" min="0.5" max="2" step="0.05"><output class="v" id="csizeV"></output></div>
+        <label class="row sw"><span>All caps</span><input type="checkbox" id="upper"></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Type &amp; colour</h2>
+      <div class="stack">
+        <div class="row two"><label for="font">Font</label><select id="font"></select></div>
+        <div class="row two"><label for="weight">Weight</label><select id="weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Heavy</option><option value="900">Black</option></select></div>
+        <div class="row two"><label for="accent">Accent</label><input type="color" id="accent"></div><div class="row two"><label for="ink">Text</label><input type="color" id="ink"></div><div class="row two"><label for="panel">Panel</label><input type="color" id="panel"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="fontBtn">Add your font</button><button class="btn sm ghost" id="useBrand" hidden>Use Brand Kit</button></div>
+        <input type="file" id="fontIn" accept=".ttf,.otf,.woff,.woff2,font/*" multiple hidden>
+      </div>
+    </div>
+    <div class="sec" id="animSec">
+      <h2><span class="n">3</span>Animation</h2>
+      <div class="stack">
+        <div class="seg wide5" id="anims" role="group" aria-label="Animation"></div>
+        <div class="row"><label for="tin">In</label><input type="range" id="tin" min="0.2" max="2" step="0.05"><output class="v" id="tinV"></output></div><div class="row"><label for="hold">Hold</label><input type="range" id="hold" min="0.5" max="12" step="0.5"><output class="v" id="holdV"></output></div><div class="row"><label for="tout">Out</label><input type="range" id="tout" min="0.2" max="2" step="0.05"><output class="v" id="toutV"></output></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Background</h2>
+      <div class="stack">
+        <div class="seg wide4" id="bgs" role="group" aria-label="Background"><button data-v="none">Transparent</button><button data-v="sample">Sample</button><button data-v="green">Green</button><button data-v="video">Footage</button></div>
+        <div class="drop" id="bgDrop" role="button" tabindex="0"><b>Drop your footage or a still</b><span>Video or image — preview your graphics on it, or burn captions in</span></div>
+        <input type="file" id="bgIn" accept="image/*,video/*" hidden>
+        <p class="help" id="bgNote"></p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">5</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="canvas">Size</label><select id="canvas"></select></div>
+        <div class="row two"><label for="fps">Frame rate</label><select id="fps"><option value="24">24 fps</option><option value="25">25 fps</option><option value="30">30 fps</option><option value="50">50 fps</option><option value="60">60 fps</option></select></div>
+        <div class="exgrid">
+          <button class="btn pri" data-ex="webm" id="exWebm">WebM</button><button class="btn" data-ex="seq">PNG sequence</button>
+          <button class="btn" data-ex="mp4" id="exMp4">MP4</button><button class="btn" data-ex="gif" id="exGif">GIF</button>
+          <button class="btn" data-ex="png">PNG still · <span id="exSize"></span></button><button class="btn ghost" id="exCancel" hidden>Cancel</button>
+        </div>
+        <div class="exbar" id="exbar" hidden><i></i></div>
+        <p class="msg" id="exMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="legal">Everything renders on your device — footage and captions are never uploaded. Transparent WebM uses VP9 alpha; for Final Cut or older Premiere, use the PNG sequence.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/lower-thirds.js"></script>
+</body></html>
