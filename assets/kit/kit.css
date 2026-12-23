@@ -119,3 +119,14 @@ input[type=text]:focus,input[type=number]:focus,textarea:focus{outline:2px solid
 .pt{display:flex;align-items:center;gap:8px}.pt input[type=color]{width:34px;height:30px;flex:none}.pt code{flex:1;font-size:12.5px;color:var(--ink2)}
 .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exgrid .btn{justify-content:center}
 .csspv{height:90px;border-radius:10px;margin-bottom:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+/* Screenshot Beautifier */
+.mframe.checker,.pre.checker{background:repeating-conic-gradient(#d8d8dc 0 25%,#fff 0 50%) 0 0/18px 18px}
+.mstage.over{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:var(--r-lg)}.mstage.over .dropmsg{opacity:1}
+.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pre[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.sthumb{position:relative;flex:none;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);background:var(--card)}
+.sthumb canvas{display:block;width:96px;height:60px}.sthumb[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.sthumb span{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:18px;text-align:center;opacity:0;transition:opacity .15s}
+.sthumb:hover span,.sthumb:focus-visible span{opacity:1}
+.seg.wide3{display:grid;grid-template-columns:repeat(3,1fr);width:100%}

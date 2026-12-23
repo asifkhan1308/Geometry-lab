@@ -9,7 +9,7 @@
 <meta name="author" content="Asif Khan">
 <link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/">
 <meta property="og:title" content="eternldraft Studio">
-<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio and Brand Kit — creator tools that run in your browser.">
+<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier and Brand Kit — creator tools that run in your browser.">
 <meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
@@ -23,7 +23,7 @@
 {"@type":"ItemList","name":"eternldraft tools","itemListElement":[
 {"@type":"ListItem","position":1,"url":"https://eternldraft-geometry-lab.vercel.app/lab","name":"Geometry Lab"},
 {"@type":"ListItem","position":2,"url":"https://eternldraft-geometry-lab.vercel.app/holo","name":"Holo Foil Studio"},
-{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Studio"},{"@type":"ListItem","position":6,"url":"https://eternldraft-geometry-lab.vercel.app/mockup","name":"Mockup Studio"},{"@type":"ListItem","position":7,"url":"https://eternldraft-geometry-lab.vercel.app/media","name":"Media Toolkit"},{"@type":"ListItem","position":8,"url":"https://eternldraft-geometry-lab.vercel.app/icons","name":"Icon Generator"},{"@type":"ListItem","position":9,"url":"https://eternldraft-geometry-lab.vercel.app/gradients","name":"Gradient Studio"},
+{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Studio"},{"@type":"ListItem","position":6,"url":"https://eternldraft-geometry-lab.vercel.app/mockup","name":"Mockup Studio"},{"@type":"ListItem","position":7,"url":"https://eternldraft-geometry-lab.vercel.app/media","name":"Media Toolkit"},{"@type":"ListItem","position":8,"url":"https://eternldraft-geometry-lab.vercel.app/icons","name":"Icon Generator"},{"@type":"ListItem","position":9,"url":"https://eternldraft-geometry-lab.vercel.app/gradients","name":"Gradient Studio"},{"@type":"ListItem","position":10,"url":"https://eternldraft-geometry-lab.vercel.app/shots","name":"Screenshot Beautifier"},
 {"@type":"ListItem","position":4,"url":"https://eternldraft-geometry-lab.vercel.app/brand","name":"Brand Kit"},
 {"@type":"ListItem","position":5,"url":"https://eternldraft-geometry-lab.vercel.app/curves","name":"Easing Curves"}]},
 {"@type":"FAQPage","mainEntity":[
@@ -65,6 +65,10 @@ main{overflow:hidden}
 .v-grad{position:absolute;inset:auto 0 0 0;height:46%;background:radial-gradient(at 15% 30%,#0a84ff 0,transparent 55%),radial-gradient(at 85% 20%,#5ac8fa 0,transparent 55%),radial-gradient(at 75% 90%,#30d158 0,transparent 55%),radial-gradient(at 25% 85%,#5e5ce6 0,transparent 55%),#5e5ce6;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%);animation:vgrad 12s ease-in-out infinite alternate;background-size:140% 140%}
 @keyframes vgrad{to{background-position:100% 60%}}
 @media (prefers-reduced-motion:reduce){.v-grad{animation:none}}
+.v-shot{display:grid!important;place-items:end center;padding:0 40px;background:radial-gradient(at 15% 30%,#ff9f0a,transparent 60%),radial-gradient(at 85% 20%,#ff375f,transparent 60%),radial-gradient(at 70% 95%,#bf5af2,transparent 60%),#ffb3c6;border-radius:0 0 var(--r-lg) var(--r-lg)}
+.v-shot .win{position:relative;width:78%;height:150px;margin-top:30px;background:#fff;border-radius:12px 12px 0 0;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:12px 14px}
+.v-shot .win i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#ff5f57}.v-shot .win i+i{background:#febc2e}.v-shot .win i+i+i{background:#28c840}
+.v-shot .win b{position:absolute;left:14px;right:14px;top:36px;bottom:0;border-radius:8px 8px 0 0;background:linear-gradient(#f2f2f7,#e5e5ea)}
 .v-icons{display:flex!important;align-items:center;justify-content:center;gap:22px;padding-bottom:70px}
 .v-icons i{display:block;width:var(--s);height:var(--s);background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 10px 24px rgba(10,132,255,.25)}
 
@@ -176,7 +180,7 @@ main{overflow:hidden}
 <a class="skip" href="#main">Skip to content</a>
 <header class="snav">
   <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Studio</small></span></a>
-  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/brand">Brand Kit</a></nav>
+  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/brand">Brand Kit</a></nav>
   <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
 </header>
 
@@ -185,7 +189,7 @@ main{overflow:hidden}
     <div class="wrap">
       <div class="eyebrow">eternldraft Studio</div>
       <h1>Make things that <em>move.</em></h1>
-      <p class="lead">Eight pro tools for design, UI/UX, graphics, video and motion. They run in your browser, and nothing is ever uploaded.</p>
+      <p class="lead">Nine pro tools for design, UI/UX, graphics, video and motion. They run in your browser, and nothing is ever uploaded.</p>
       <div class="cta"><a class="btn pri lg" href="#tools">Explore the tools</a><a class="more" href="/holo">Try Holo Foil</a></div>
     </div>
     <div class="showcase reveal" id="heroCard" aria-label="Live holographic foil: the eternldraft mark stamped on black paper. Move the pointer to tilt it.">
@@ -196,7 +200,7 @@ main{overflow:hidden}
   </section>
 
   <section class="blk wrap" id="tools">
-    <div class="shd reveal"><small>The toolkit</small><h2>Eight studios. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
+    <div class="shd reveal"><small>The toolkit</small><h2>Nine studios. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
     <div class="bento">
       <a class="tile dark reveal" href="/lab">
         <span class="k">Geometry Lab</span><h3>Footage, redrawn<br>as geometry.</h3>
@@ -246,6 +250,13 @@ main{overflow:hidden}
         <div class="links"><span class="more">Open Gradient Studio</span></div>
         <div class="fmt"><span>PNG · 8K</span><span>MP4 · WebM · GIF loops</span><span>CSS</span></div>
         <div class="vis v-grad" aria-hidden="true"></div>
+      </a>
+      <a class="tile reveal" href="/shots">
+        <span class="k">Screenshot Beautifier</span><h3>Screenshots,<br>ready to post.</h3>
+        <p>Gradient or ambient-blur backgrounds, macOS and browser frames, shadows and social sizes. Batch export or copy straight to the clipboard.</p>
+        <div class="links"><span class="more">Open Screenshot Beautifier</span></div>
+        <div class="fmt"><span>PNG @2x</span><span>Batch ZIP</span><span>Clipboard</span></div>
+        <div class="vis v-shot" aria-hidden="true"><div class="win"><i></i><i></i><i></i><b></b></div></div>
       </a>
       <a class="tile reveal" href="/icons">
         <span class="k">Icon Generator</span><h3>One logo.<br>Every icon.</h3>
@@ -315,14 +326,14 @@ main{overflow:hidden}
 
   <section class="endcta wrap reveal">
     <h2>Ready when you are.</h2>
-    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Studio</a><a class="btn lg" href="/mockup">Mockup Studio</a><a class="btn lg" href="/media">Media Toolkit</a><a class="btn lg" href="/icons">Icon Generator</a><a class="btn lg" href="/gradients">Gradient Studio</a><a class="btn lg" href="/brand">Brand Kit</a></div>
+    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Studio</a><a class="btn lg" href="/mockup">Mockup Studio</a><a class="btn lg" href="/media">Media Toolkit</a><a class="btn lg" href="/icons">Icon Generator</a><a class="btn lg" href="/gradients">Gradient Studio</a><a class="btn lg" href="/shots">Screenshot Beautifier</a><a class="btn lg" href="/brand">Brand Kit</a></div>
   </section>
 </main>
 
 <footer class="sfoot">
   <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
   <div class="fcols">
-    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
     <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
     <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
     <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>

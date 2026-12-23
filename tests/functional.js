@@ -180,6 +180,31 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "shots") {
+    console.log("\n# Screenshot Beautifier");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/shots", errs); await p.evaluate(() => localStorage.removeItem("ed-shots-v1")); await p.reload(); await p.waitForTimeout(900);
+    const sig = () => p.evaluate(() => { const cv = document.querySelector("#cv"), t = document.createElement("canvas"); t.width = 48; t.height = 30; const g = t.getContext("2d"); g.drawImage(cv, 0, 0, 48, 30); const d = g.getImageData(0, 0, 48, 30).data; let h = 0, s = 0; for (let i = 0; i < d.length; i += 4) { h = (h * 31 + d[i] + 3 * d[i + 1] + 7 * d[i + 2]) >>> 0; s += d[i + 3]; } return { h, a: s / (d.length / 4) }; });
+    const s0 = await sig(); ok(s0.a > 250, "sample screenshot framed in the preview");
+    const shotA = await p.screenshot(), shotB = await p.screenshot({ clip: { x: 0, y: 0, width: 800, height: 500 } });
+    await p.setInputFiles("#fileIn", [{ name: "app.png", mimeType: "image/png", buffer: shotA }, { name: "detail.png", mimeType: "image/png", buffer: shotB }]); await p.waitForTimeout(800);
+    ok((await p.$$eval(".sthumb", (x) => x.length)) === 2 && /2 screenshots/.test(await p.textContent("#shotCount")), "two screenshots added in one go");
+    const sA = await sig(); await p.click('#frames [data-v="browser"]'); await p.waitForTimeout(200); const sB = await sig(); await p.click('#presets [data-bg="ambient"]'); await p.waitForTimeout(200); const sC = await sig();
+    ok(new Set([s0.h, sA.h, sB.h, sC.h]).size === 4, "screenshot, browser frame and ambient background all change the image");
+    let f = await dl(p, "#ex1x"); const w1 = f.buf.readUInt32BE(16); ok(f.name === "app-beautified.png" && w1 > 1280, `fit-to-screenshot PNG keeps full size (${w1} × ${f.buf.readUInt32BE(20)})`);
+    await p.selectOption("#size", "1080x1080");
+    f = await dl(p, "#ex1x"); ok(f.buf.readUInt32BE(16) === 1080 && f.buf.readUInt32BE(20) === 1080, "square size is exactly 1080 × 1080");
+    f = await dl(p, "#ex2x"); ok(f.name.endsWith("@2x.png") && f.buf.readUInt32BE(16) === 2160, "2× export is 2160 px");
+    await p.click('#presets [data-bg="none"]'); await p.waitForTimeout(150);
+    f = await dl(p, "#ex1x"); const alpha = await p.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0); return [g.getImageData(3, 3, 1, 1).data[3], g.getImageData(540, 540, 1, 1).data[3]]; }, f.buf.toString("base64"));
+    ok(alpha[0] === 0 && alpha[1] === 255, "transparent background really is transparent around the window");
+    await p.selectOption("#fmt", "webp"); f = await dl(p, "#zipAll"); const zt = f.buf.toString("latin1");
+    ok(f.name === "screenshots-beautified.zip" && zt.includes("app-beautified@2x.webp") && zt.includes("detail-beautified@2x.webp"), `batch ZIP holds both screenshots (${Math.round(f.size / 1024)} KB)`);
+    await p.click('#presets [data-pre="Peach"]'); await p.click('#shadows [data-v="float"]'); await p.reload(); await p.waitForTimeout(700);
+    ok((await p.getAttribute('#presets [data-pre="Peach"]', "aria-pressed")) === "true" && (await p.getAttribute('#shadows [data-v="float"]', "aria-pressed")) === "true" && (await p.inputValue("#size")) === "1080x1080", "style survives reload");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "gradients") {
     console.log("\n# Gradient Studio");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/gradients", errs); await p.evaluate(() => localStorage.removeItem("ed-gradient-v1")); await p.reload(); await p.waitForTimeout(1200);
