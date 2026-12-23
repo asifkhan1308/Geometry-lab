@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Gradient &amp; Grain Studio — mesh gradients, film grain, looping backgrounds · eternldraft</title>
+<meta name="description" content="Make mesh, aurora, linear, radial and conic gradients blended in OKLab, with film grain and seamless motion. Export PNG up to 8K, looping MP4, WebM or GIF, and CSS. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/gradients">
+<meta property="og:title" content="Gradient &amp; Grain Studio · eternldraft">
+<meta property="og:description" content="Mesh gradients with film grain and seamless loops. PNG up to 8K, MP4, WebM, GIF and CSS.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/gradients">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Gradient Studio</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients" aria-current="page">Gradients</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>08 / Backgrounds &amp; textures</small>Gradient Studio</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="tbRandom">✺ Random</button><button class="btn pri" id="tbPng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Save PNG</button></div>
+    </div>
+    <div class="mstage" id="mstage">
+      <div class="mframe" id="mframe"><canvas id="cv" width="1600" height="900" aria-label="Gradient preview"></canvas><div class="handles" id="handles"></div><p class="note" id="glErr" hidden style="position:absolute;padding:20px">WebGL 2 isn’t available in this browser, so gradients can’t be drawn. Try Chrome, Edge, Safari or Firefox with hardware acceleration on.</p></div>
+    </div>
+    <div class="timeline" role="group" aria-label="Playback">
+      <button class="icon-btn" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIco" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+      <output class="mono" id="tcode">0.00 / 8.0s</output>
+      <label class="badge" style="cursor:pointer"><input type="checkbox" id="showHandles" checked style="margin-right:6px">Dots</label>
+    </div>
+    <p class="note"><span class="kbd">R</span> random · <span class="kbd">Space</span> play / pause · <span class="kbd">P</span> PNG. Videos loop seamlessly: the last frame leads straight back into the first.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Start from</h2>
+      <div class="pres" id="presets" role="group" aria-label="Presets"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" id="randomize">✺ Random</button><button class="btn sm" id="useBrand" hidden>Use Brand Kit colours</button></div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Type &amp; colours</h2>
+      <div class="stack">
+        <div class="seg wide5" id="modes" role="group" aria-label="Gradient type"><button data-mode="mesh">Mesh</button><button data-mode="aurora">Aurora</button><button data-mode="linear">Linear</button><button data-mode="radial">Radial</button><button data-mode="conic">Conic</button></div>
+        <p class="help" id="modeHelp" style="margin:0"></p>
+        <div id="ptList" class="ptlist"></div>
+        <button class="btn sm ghost" id="addPt">+ Add colour</button>
+        <div id="angleRow"><div class="row"><label for="angle">Angle</label><input type="range" id="angle" min="0" max="360" step="1"><output class="v" id="angleV"></output></div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Texture &amp; finish</h2>
+      <div class="stack">
+        <div class="row"><label for="warp">Warp</label><input type="range" id="warp" min="0" max="1" step="0.01"><output class="v" id="warpV"></output></div>
+        <div class="row"><label for="scale">Warp scale</label><input type="range" id="scale" min="0.3" max="5" step="0.1"><output class="v" id="scaleV"></output></div>
+        <div class="row"><label for="soft">Softness</label><input type="range" id="soft" min="0" max="1" step="0.01"><output class="v" id="softV"></output></div>
+        <div class="row"><label for="grain">Grain</label><input type="range" id="grain" min="0" max="0.6" step="0.01"><output class="v" id="grainV"></output></div>
+        <div class="row"><label for="grainSize">Grain size</label><input type="range" id="grainSize" min="1" max="4" step="0.1"><output class="v" id="grainSizeV"></output></div>
+        <div class="row"><label for="vig">Vignette</label><input type="range" id="vig" min="0" max="1" step="0.01"><output class="v" id="vigV"></output></div>
+        <div class="row"><label for="sat">Saturation</label><input type="range" id="sat" min="0" max="2" step="0.01"><output class="v" id="satV"></output></div>
+        <div class="row"><label for="bright">Brightness</label><input type="range" id="bright" min="-1" max="1" step="0.01"><output class="v" id="brightV"></output></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Motion</h2>
+      <div class="stack">
+        <div class="row"><label for="motion">Movement</label><input type="range" id="motion" min="0" max="1" step="0.01"><output class="v" id="motionV"></output></div>
+        <div id="durRow"><div class="row"><label for="dur">Loop length</label><input type="range" id="dur" min="2" max="20" step="0.5"><output class="v" id="durV"></output></div></div>
+        <label class="row sw"><span>Animated grain</span><input type="checkbox" id="grainAnim"></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">5</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="size">Size</label><select id="size"><option value="1920x1080">Desktop · 1920 × 1080</option><option value="3840x2160">4K · 3840 × 2160</option><option value="2560x1440">QHD · 2560 × 1440</option><option value="1080x1920">Story / Reel · 1080 × 1920</option><option value="1080x1080">Square · 1080 × 1080</option><option value="1080x1350">Portrait post · 1080 × 1350</option><option value="1290x2796">iPhone wallpaper · 1290 × 2796</option><option value="2880x1800">MacBook · 2880 × 1800</option><option value="1500x500">X header · 1500 × 500</option><option value="1584x396">LinkedIn banner · 1584 × 396</option><option value="1200x630">Link preview · 1200 × 630</option></select></div>
+        <div class="exgrid">
+          <button class="btn" data-ex="png">PNG · <span id="exSize"></span></button>
+          <button class="btn" data-ex="png2" id="ex2x"></button>
+          <button class="btn" data-ex="jpg">JPG</button><button class="btn" data-ex="webp">WebP</button>
+          <button class="btn" data-ex="mp4">MP4 loop</button><button class="btn" data-ex="webm">WebM loop</button>
+          <button class="btn" data-ex="gif">GIF loop</button><button class="btn ghost" id="exCancel" hidden>Cancel</button>
+        </div>
+        <div class="exbar" id="exbar" hidden><i></i></div>
+        <p class="msg" id="exMsg" aria-live="polite"></p>
+        <details class="adv"><summary>CSS</summary><div><div class="csspv" id="cssPrev" aria-hidden="true"></div><p class="help">An approximation with layered CSS gradients and SVG grain. For an exact match, use the PNG as a background image.</p><div class="codebox"><pre id="cssOut" tabindex="0"></pre><button class="btn sm" id="cssCopy">Copy</button></div></div></details>
+        <button class="btn sm" id="linkCopy">Copy share link</button>
+      </div>
+    </div>
+    <p class="legal">Rendered on your device with WebGL 2. Colours are blended in OKLab, so gradients stay vivid instead of turning grey in the middle.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/gradient-studio.js"></script>
+</body></html>

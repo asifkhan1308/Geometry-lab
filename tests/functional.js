@@ -13,7 +13,7 @@ async function ctx(b, opts = {}) {
   return c;
 }
 async function page(c, url, errs) { const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); }); await p.goto(url, { waitUntil: "load" }); await p.waitForTimeout(1200); return p; }
-async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), p.click(sel)]); const f = await d.path(); return { name: d.suggestedFilename(), size: fs.statSync(f).size, buf: fs.readFileSync(f) }; }
+async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.waitForEvent("download", { timeout }), p.click(sel)]); const f = await d.path(); return { name: d.suggestedFilename(), size: fs.statSync(f).size, buf: fs.readFileSync(f) }; }
 
 (async () => {
   const b = await chromium.launch({ args: ["--ignore-gpu-blocklist"] });
@@ -176,6 +176,33 @@ async function dl(p, sel) { const [d] = await Promise.all([p.waitForEvent("downl
     }
     await p.reload(); await p.waitForTimeout(600);
     ok((await p.inputValue("#imgFmt")) === "png" && (await p.inputValue("#vFmt")) === "webm", "settings survive reload");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
+  if (!only || only === "gradients") {
+    console.log("\n# Gradient Studio");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/gradients", errs); await p.evaluate(() => localStorage.removeItem("ed-gradient-v1")); await p.reload(); await p.waitForTimeout(1200);
+    const stats = () => p.evaluate(() => { const cv = document.querySelector("#cv"), t = document.createElement("canvas"); t.width = 64; t.height = 36; const g = t.getContext("2d"); g.drawImage(cv, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let s = 0, s2 = 0, n = 0, h = 0; for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; s += l; s2 += l * l; n++; h = (h * 31 + d[i] + d[i + 2]) >>> 0; } const m = s / n; return { mean: m, sd: Math.sqrt(s2 / n - m * m), h }; });
+    let a = await stats(); ok(a.sd > 8 && a.mean > 20, `preview draws a gradient (mean ${a.mean.toFixed(0)}, spread ${a.sd.toFixed(0)})`);
+    ok((await p.$$eval(".hdl", (h) => h.length)) === 4, "mesh shows a draggable dot per colour");
+    await p.click("#play"); await p.waitForTimeout(200);
+    const box = await p.$eval(".hdl", (h) => { const r = h.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await p.mouse.move(...box); await p.mouse.down(); await p.mouse.move(box[0] + 160, box[1] + 90, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200);
+    const moved = await p.evaluate(() => JSON.parse(localStorage.getItem("ed-gradient-v1") || "{}").pts?.[0]); ok(moved && moved[1] > 0.2, `dragging a dot moves that colour (x ${moved && moved[1].toFixed(2)})`);
+    for (const m of ["aurora", "linear", "radial", "conic"]) { await p.click(`#modes [data-mode="${m}"]`); await p.waitForTimeout(150); }
+    const b2 = await stats(); ok(b2.sd > 5, "all five gradient types render");
+    await p.click('#presets [data-pre="Peach"]'); await p.waitForTimeout(200); const pe = await stats(); ok(pe.h !== a.h, "presets change the image");
+    await p.click("#addPt"); ok((await p.$$eval(".pt", (x) => x.length)) === 5, "a colour can be added");
+    await p.selectOption("#size", "1080x1080");
+    let f = await dl(p, '[data-ex="png"]'); ok(f.name.endsWith("1080x1080.png") && f.buf.readUInt32BE(16) === 1080 && f.buf.readUInt32BE(20) === 1080, `PNG is 1080 × 1080 (${Math.round(f.size / 1024)} KB)`);
+    f = await dl(p, '[data-ex="png2"]'); ok(f.buf.readUInt32BE(16) === 2160, "2× PNG is 2160 px");
+    await p.fill("#dur", "2"); await p.$eval("#dur", (e) => e.dispatchEvent(new Event("input"))); await p.$eval("#motion", (e) => { e.value = "0.6"; e.dispatchEvent(new Event("input")); });
+    f = await dl(p, '[data-ex="webm"]', 120000); ok(f.name.endsWith(".webm") && f.size > 20000, `looping WebM exported (${Math.round(f.size / 1024)} KB)`);
+    f = await dl(p, '[data-ex="gif"]', 120000); ok(f.buf.slice(0, 6).toString() === "GIF89a", `looping GIF exported (${Math.round(f.size / 1024)} KB)`);
+    const css = await p.textContent("#cssOut"); ok(/background-image:/.test(css) && /feTurbulence/.test(css), "CSS with SVG grain generated");
+    await p.click("#linkCopy"); const url = await p.evaluate(() => location.href); ok(url.includes("#g="), "share link written");
+    const c2 = await ctx(b); const p2 = await page(c2, url, errs); await p2.waitForTimeout(1000); ok((await p2.$$eval(".pt", (x) => x.length)) === 5 && (await p2.inputValue("#size")) === "1080x1080", "share link restores the gradient in a fresh browser"); await c2.close();
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
     await c.close();
   }
