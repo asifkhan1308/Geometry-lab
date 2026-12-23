@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Pattern Generator — seamless SVG patterns &amp; textures · eternldraft</title>
+<meta name="description" content="Make seamless patterns: dots, grids, stripes, waves, honeycomb, isometric cubes, Truchet, topographic contours and confetti. Recolour, rotate and animate, then export a vector SVG tile, PNG up to 8K, CSS background or a looping MP4, WebM or GIF. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/patterns">
+<meta property="og:title" content="Pattern Generator · eternldraft">
+<meta property="og:description" content="Seamless SVG patterns and textures. Export SVG, PNG, CSS and looping video.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/patterns">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Patterns</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns" aria-current="page">Patterns</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small>12 / Backgrounds &amp; textures</small>Pattern Generator</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="tbShuffle">New variation</button><button class="btn pri" id="tbPng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Save PNG</button></div>
+    </div>
+    <div class="mstage" id="mstage"><div class="mframe" id="mframe"><canvas id="cv" width="1600" height="900" aria-label="Pattern preview"></canvas></div></div>
+    <div class="timeline" role="group" aria-label="Info"><button class="icon-btn" id="play" aria-label="Play or pause" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIco" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button><span class="mono" id="tileInfo"></span></div>
+    <p class="note"><span class="kbd">←</span><span class="kbd">→</span> pattern · <span class="kbd">R</span> new variation · <span class="kbd">P</span> PNG. Every pattern is a seamless tile, so it repeats forever without a visible edge.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Pattern</h2>
+      <div class="ptypes" id="types" role="group" aria-label="Pattern type"></div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Shape</h2>
+      <div class="stack">
+        <div class="row"><label for="size">Tile size</label><input type="range" id="size" min="12" max="400" step="1"><output class="v" id="sizeV"></output></div>
+        <div class="row"><label for="w">Weight</label><input type="range" id="w" min="0.02" max="1" step="0.01"><output class="v" id="wV"></output></div>
+        <div id="dRow"><div class="row"><label for="d">Density</label><input type="range" id="d" min="0" max="1" step="0.01"><output class="v" id="dV"></output></div></div>
+        <div class="row"><label for="rot">Rotation</label><input type="range" id="rot" min="-90" max="90" step="1"><output class="v" id="rotV"></output></div>
+        <button class="btn sm" id="seed">New variation</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Colours</h2>
+      <div class="chips" id="presets" role="group" aria-label="Colour presets"></div>
+      <div class="stack" style="margin-top:12px">
+        <div class="row two"><label for="a">Ink</label><input type="color" id="a"></div>
+        <div id="bRow"><div class="row two"><label for="b">Second colour</label><input type="color" id="b"></div></div>
+        <div class="row two"><label for="bg">Background</label><input type="color" id="bg"></div>
+        <label class="row sw"><span>Transparent background</span><input type="checkbox" id="clear"></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="swap">Swap ink &amp; background</button><button class="btn sm ghost" id="fromPalette" hidden>Use Palette Lab colours</button></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Motion</h2>
+      <div class="stack">
+        <div class="row"><label for="motion">Movement</label><input type="range" id="motion" min="0" max="1" step="1"><output class="v" id="motionV"></output></div>
+        <div id="motionRows"><div class="row"><label for="dir">Direction</label><input type="range" id="dir" min="0" max="315" step="45"><output class="v" id="dirV"></output></div><div class="row"><label for="dur">Loop length</label><input type="range" id="dur" min="1" max="20" step="0.5"><output class="v" id="durV"></output></div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">5</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="canvas">Size</label><select id="canvas"></select></div>
+        <div class="exgrid">
+          <button class="btn" data-ex="png">PNG · <span id="exSize"></span></button><button class="btn" data-ex="png2">PNG @2x</button>
+          <button class="btn" data-ex="svg">SVG artboard</button><button class="btn" data-ex="svgtile">SVG tile</button>
+          <button class="btn" data-ex="mp4">MP4 loop</button><button class="btn" data-ex="webm">WebM loop</button>
+          <button class="btn" data-ex="gif">GIF loop</button><button class="btn ghost" id="exCancel" hidden>Cancel</button>
+        </div>
+        <p class="help" id="vidNote">Turn on Movement to export a seamless video loop.</p>
+        <div class="exbar" id="exbar" hidden><i></i></div>
+        <p class="msg" id="exMsg" aria-live="polite"></p>
+        <details class="adv"><summary>CSS background</summary><div><div class="codebox"><pre id="cssOut" tabindex="0"></pre><button class="btn sm" id="cssCopy">Copy</button></div></div></details>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="svgCopy">Copy SVG tile</button><button class="btn sm" id="linkCopy">Copy share link</button></div>
+      </div>
+    </div>
+    <p class="legal">Patterns are vector SVG, so the SVG exports stay sharp at any size in Figma, Illustrator or on the web.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/pattern-studio.js"></script>
+</body></html>

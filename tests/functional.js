@@ -180,6 +180,40 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "patterns") {
+    console.log("\n# Pattern Generator");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/patterns", errs); await p.evaluate(() => localStorage.removeItem("ed-pattern-v1")); await p.reload(); await p.waitForTimeout(900);
+    ok((await p.$$eval("#types .ptype", (x) => x.length)) === 14, "14 pattern types");
+    // every type renders: canvas is not a single flat colour
+    let blank = [];
+    for (const t of await p.$$eval("#types .ptype", (x) => x.map((e) => e.dataset.t))) {
+      await p.click(`#types [data-t="${t}"]`); await p.waitForTimeout(250);
+      const n = await p.evaluate(() => { const c = document.querySelector("#cv"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add(d[i] + "," + d[i + 1] + "," + d[i + 2]); return s.size; });
+      if (n < 2) blank.push(t);
+    }
+    ok(!blank.length, "every pattern draws" + (blank.length ? " — blank: " + blank.join(",") : ""));
+    // seamless: tile SVG edges match — render a 2x2 of the tile and compare the seam column with its neighbour
+    await p.click('#types [data-t="topo"]'); await p.waitForTimeout(300);
+    const seam = await p.evaluate(async () => { const svg = document.querySelector("#cssOut").textContent; const m = svg.match(/background-size: ([\d.]+)px ([\d.]+)px/); const w = Math.round(+m[1]);
+      const c = document.createElement("canvas"); c.width = w * 2; c.height = w; const g = c.getContext("2d"); const im = new Image(); const url = svg.match(/url\("(.*)"\)/)[1].replace(/'/g, '"'); im.src = url; await im.decode(); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, w, w); g.drawImage(im, w, 0, w, w);
+      const col = (x) => Array.from(g.getImageData(x, 0, 1, w).data).filter((_, i) => i % 4 === 0); const a = col(w - 1), b = col(w), z = col(w + 1); let diff = 0; for (let i = 0; i < w; i++) diff += Math.abs(a[i] - b[i]) > 120 && Math.abs(b[i] - z[i]) > 120 ? 1 : 0; return diff / w; });
+    ok(seam < 0.03, `topographic tile is seamless (${(seam * 100).toFixed(1)}% seam pixels)`);
+    const s1 = await p.textContent("#cssOut"); await p.keyboard.press("r"); await p.waitForTimeout(300); ok((await p.textContent("#cssOut")) !== s1, "R makes a new variation");
+    await p.$eval("#a", (e) => { e.value = "#ff0000"; e.dispatchEvent(new Event("input")); }); ok((await p.textContent("#cssOut")).includes("%23ff0000"), "colour reaches the CSS");
+    let f = await dl(p, '[data-ex="svgtile"]'); ok(f.buf.toString().startsWith("<svg") && f.buf.toString().includes("#ff0000"), `SVG tile (${f.size} bytes)`);
+    f = await dl(p, '[data-ex="svg"]'); ok(/<pattern id="p"/.test(f.buf.toString()) && /width="1920"/.test(f.buf.toString()), "SVG artboard at 1920 × 1080");
+    f = await dl(p, '[data-ex="png"]'); ok(f.buf.readUInt32BE(16) === 1920 && f.buf.readUInt32BE(20) === 1080, `PNG 1920 × 1080 (${f.size} bytes)`);
+    await p.check("#clear"); f = await dl(p, '[data-ex="png"]'); ok(f.buf[25] === 6, "transparent PNG has alpha");
+    ok(await p.$eval('[data-ex="mp4"]', (e) => e.disabled), "video export needs movement");
+    await p.$eval("#motion", (e) => { e.value = "1"; e.dispatchEvent(new Event("input")); }); await p.$eval("#dur", (e) => { e.value = "1"; e.dispatchEvent(new Event("input")); });
+    await p.selectOption("#canvas", "1080x1080"); await p.uncheck("#clear");
+    f = await dl(p, '[data-ex="webm"]', 120000); ok(f.size > 1000 && f.buf.readUInt32BE(0) === 0x1a45dfa3, `WebM loop (${f.size} bytes)`);
+    await p.click("#linkCopy"); const url = await p.evaluate(() => location.href); const c2 = await ctx(b); const p2 = await page(c2, url, errs); await p2.waitForTimeout(800);
+    ok((await p2.$eval('#types [aria-pressed="true"]', (e) => e.dataset.t)) === "topo" && (await p2.inputValue("#a")) === "#ff0000", "share link restores the pattern"); await c2.close();
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "type") {
     console.log("\n# Type Scale");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/type", errs); await p.evaluate(() => localStorage.removeItem("ed-type-v1")); await p.reload(); await p.waitForTimeout(700);
