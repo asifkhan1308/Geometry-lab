@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / I / G / S / K / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Icons, Gradients, Shots, Palette, Brand Kit"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / I / G / S / K / Y / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Icons, Gradients, Shots, Palette, Type, Brand Kit"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -100,6 +100,7 @@
     { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
     { t: "Mockup Studio", d: "Your design on phones, laptops, posters, mugs — PNG and video", i: "▣", go: "/mockup", k: "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance" },
     { t: "Media Toolkit", d: "Compress, convert, resize and crop images and video; GIFs, frames, audio", i: "▤", go: "/media", k: "compress image converter resize webp avif jpg png heic optimize social crop video trim mp4 gif frames audio extract tinypng handbrake" },
+    { t: "Type Scale", d: "Fluid clamp() type scales, font pairing and line-length checks", i: "Aa", go: "/type", k: "type typography font scale clamp fluid tailwind pairing heading size" },
     { t: "Palette Lab", d: "Colour palettes, 50–950 scales, WCAG and APCA contrast, colour-blind checks", i: "◐", go: "/palette", k: "palette colour color contrast wcag apca accessibility tailwind tokens scale harmony swatch" },
     { t: "Screenshot Beautifier", d: "Frame screenshots on gradients with window chrome, shadow and social sizes", i: "▢", go: "/shots", k: "screenshot beautify frame browser mockup window shadow background social" },
     { t: "Gradient Studio", d: "Mesh, aurora and linear gradients with film grain and seamless loops", i: "✺", go: "/gradients", k: "gradient mesh grain noise background wallpaper aurora texture loop" },
@@ -167,7 +168,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", i: "/icons", g: "/gradients", s: "/shots", k: "/palette", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
+      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", i: "/icons", g: "/gradients", s: "/shots", k: "/palette", y: "/type", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Type Scale — fluid clamp() type scales &amp; font pairing · eternldraft</title>
+<meta name="description" content="Build a fluid modular type scale with clamp(): pick base sizes and ratios for mobile and desktop, preview any screen width, pair fonts (or upload your own), check line length, and export CSS, Tailwind, SCSS and design tokens. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/type">
+<meta property="og:title" content="Type Scale · eternldraft">
+<meta property="og:description" content="Fluid clamp() type scales, font pairing and line-length checks. Export CSS, Tailwind, SCSS, tokens.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/type">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Type Scale</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type" aria-current="page">Type</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Type scale">
+    <div class="stagebar">
+      <h1><small>11 / Typography</small>Type Scale</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="tbShare">Copy link</button><button class="btn pri" id="tbCss">Copy CSS</button></div>
+    </div>
+    <div class="vwbar">
+      <div class="seg" id="devs" role="group" aria-label="Preview width"><button data-v="375">Phone</button><button data-v="820">Tablet</button><button data-v="1440">Laptop</button><button data-v="1920">Desktop</button></div>
+      <input type="range" id="vw" min="320" max="1920" step="1" aria-label="Preview screen width"><output class="mono" id="vwV"></output><span class="badge" id="vwDev"></span>
+    </div>
+    <section class="pblock" aria-labelledby="hSpec"><div class="phead"><h2 id="hSpec">Scale</h2><span class="help">Sizes at the preview width · grey numbers run from the smallest to the largest screen</span><div class="chart" id="chart"></div></div><div id="spec" class="spec"></div></section>
+    <section class="pblock" aria-labelledby="hArt"><div class="phead"><h2 id="hArt">In an article</h2><span class="badge" id="cpl"></span><span class="help" id="cplNote"></span></div><div class="artwrap" id="artWrap"><div class="art" id="art"></div></div></section>
+    <p class="note"><span class="kbd">↑</span><span class="kbd">↓</span> ratio · <span class="kbd">←</span><span class="kbd">→</span> screen width · <span class="kbd">C</span> copy CSS.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Scale</h2>
+      <div class="stack">
+        <div class="row two"><label for="baseMin">Body size · phone</label><span class="tunit"><input type="number" id="baseMin" min="10" max="32" step="0.5"><i>px</i></span></div>
+        <div class="row two"><label for="baseMax">Body size · desktop</label><span class="tunit"><input type="number" id="baseMax" min="10" max="40" step="0.5"><i>px</i></span></div>
+        <div class="row two"><label for="ratioMin">Ratio</label><select id="ratioMin"></select></div>
+        <label class="row sw"><span>Same ratio on every screen</span><input type="checkbox" id="linked"></label>
+        <div class="row two" id="ratioMaxRow"><label for="ratioMax">Ratio · desktop</label><select id="ratioMax"></select></div>
+        <div class="row"><label for="up">Steps up</label><input type="range" id="up" min="2" max="8" step="1"><output class="v" id="upV"></output></div>
+        <div class="row"><label for="down">Steps down</label><input type="range" id="down" min="0" max="3" step="1"><output class="v" id="downV"></output></div>
+        <label class="row sw"><span>Round to whole pixels</span><input type="checkbox" id="round"></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Fonts</h2>
+      <div class="stack">
+        <div class="pairs" id="pairs" role="group" aria-label="Font pairings"></div>
+        <div class="row two"><label for="head">Headings</label><select id="head"></select></div>
+        <div class="row two"><label for="hw">Heading weight</label><select id="hw"><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Heavy</option><option value="900">Black</option></select></div>
+        <div class="row two"><label for="body">Body</label><select id="body"></select></div>
+        <div class="row two"><label for="bw">Body weight</label><select id="bw"><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Heavy</option><option value="900">Black</option></select></div>
+        <div class="drop" id="fontDrop" role="button" tabindex="0"><b>Add your own font</b><span>TTF · OTF · WOFF · WOFF2 — stays on this device</span></div>
+        <input type="file" id="fontIn" accept=".ttf,.otf,.woff,.woff2,font/*" multiple hidden>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Screens &amp; layout</h2>
+      <div class="stack">
+        <div class="row two"><label for="vwMin">Smallest screen</label><span class="tunit"><input type="number" id="vwMin" min="240" max="1200" step="1"><i>px</i></span></div>
+        <div class="row two"><label for="vwMax">Largest screen</label><span class="tunit"><input type="number" id="vwMax" min="600" max="3840" step="1"><i>px</i></span></div>
+        <div class="row"><label for="measure">Text column</label><input type="range" id="measure" min="360" max="1000" step="10"><output class="v" id="measureV"></output></div>
+        <div class="row two"><label for="rem">1rem equals</label><span class="tunit"><input type="number" id="rem" min="8" max="24" step="1"><i>px</i></span></div>
+        <button class="btn sm ghost" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="fmt">Format</label><select id="fmt"><option value="css">CSS variables</option><option value="tw4">Tailwind v4 (@theme)</option><option value="tw3">Tailwind v3 config</option><option value="scss">SCSS map + mixin</option><option value="json">Design tokens (JSON)</option><option value="csv">Pixel table (CSV, for Figma)</option></select></div>
+        <div class="codebox"><pre id="codeOut" tabindex="0"></pre><button class="btn sm" id="codeCopy">Copy</button></div>
+        <div class="exgrid"><button class="btn" id="codeDl">Download</button><button class="btn pri" id="allDl">All formats (ZIP)</button></div>
+      </div>
+    </div>
+    <p class="legal">Sizes use CSS clamp(), so text grows smoothly between your smallest and largest screen and still respects the reader’s browser font size.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/type-scale.js"></script>
+</body></html>

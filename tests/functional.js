@@ -180,6 +180,31 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "type") {
+    console.log("\n# Type Scale");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/type", errs); await p.evaluate(() => localStorage.removeItem("ed-type-v1")); await p.reload(); await p.waitForTimeout(700);
+    ok((await p.$$eval(".trow", (x) => x.length)) === 9, "9 steps (2 down, base, 6 up)");
+    const css = await p.textContent("#codeOut"); ok(css.includes("--text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);"), "base step is clamp(16px → 18px) over 360–1440 px");
+    // the CSS really resolves to the right sizes in a browser at both ends
+    const real = await p.evaluate((css) => { const st = document.createElement("style"); st.textContent = css.replace(":root", ".tt"); document.head.appendChild(st); const d = document.createElement("div"); d.className = "tt"; d.style.fontSize = "var(--text-5xl)"; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).fontSize); d.remove(); st.remove(); return v; }, css);
+    const vwNow = await p.evaluate(() => innerWidth); ok(real > 40 && real < 90, `--text-5xl resolves in the browser (${real.toFixed(1)}px at ${vwNow}px wide)`);
+    await p.click('#devs [data-v="375"]'); const small = await p.$eval(".trow:first-child code", (e) => parseFloat(e.textContent));
+    await p.click('#devs [data-v="1920"]'); const big = await p.$eval(".trow:first-child code", (e) => parseFloat(e.textContent));
+    ok(small < big && Math.abs(big - Math.round(18 * 1.25 ** 6)) < 0.6, `largest step grows from ${small}px on a phone to ${big}px on desktop`);
+    await p.check("#linked"); await p.selectOption("#ratioMin", "1.618"); ok((await p.$eval("#ratioMax", (e) => e.value)) === "1.618", "linked ratio follows");
+    await p.uncheck("#linked"); await p.selectOption("#ratioMin", "1.2"); await p.selectOption("#ratioMax", "1.333"); ok(/1\.2/.test(await p.inputValue("#ratioMin")), "separate phone and desktop ratios");
+    await p.click('#pairs [data-p="1"]'); ok((await p.inputValue("#head")) === "Didone" && (await p.$eval(".ain h1", (e) => getComputedStyle(e).fontFamily)).includes("Didot"), "font pairing applies to the article preview");
+    await p.$eval("#measure", (e) => { e.value = "1000"; e.dispatchEvent(new Event("input")); }); ok((await p.getAttribute("#cpl", "class")).includes("bad"), "a too-wide column is flagged for line length");
+    await p.$eval("#measure", (e) => { e.value = "640"; e.dispatchEvent(new Event("input")); }); ok((await p.getAttribute("#cpl", "class")).includes("good"), "a comfortable column passes");
+    await p.selectOption("#fmt", "tw4"); ok(/@theme \{[\s\S]*--text-base--line-height:/.test(await p.textContent("#codeOut")), "Tailwind v4 export with line heights");
+    await p.selectOption("#fmt", "json"); ok(JSON.parse(await p.textContent("#codeOut")).typography.base.$type === "typography", "design tokens JSON is valid");
+    let f = await dl(p, "#allDl"); ok(["type-scale.css", "tailwind.config.js", "_type-scale.scss", "type-scale.csv"].every((n) => f.buf.toString("latin1").includes(n)), `all formats ZIP (${f.size} bytes)`);
+    await p.click("#tbShare"); const url = await p.evaluate(() => location.href); const c2 = await ctx(b); const p2 = await page(c2, url, errs); await p2.waitForTimeout(600);
+    ok((await p2.inputValue("#head")) === "Didone" && (await p2.inputValue("#ratioMax")) === "1.333", "share link restores the scale"); await c2.close();
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "palette") {
     console.log("\n# Palette Lab");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/palette", errs); await p.evaluate(() => localStorage.removeItem("ed-palette-v1")); await p.reload(); await p.waitForTimeout(700);
