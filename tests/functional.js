@@ -267,6 +267,9 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
       f = await dl(p, '[data-ex="mp4"]', 120000); ok(f.buf.toString("latin1", 4, 8) === "ftyp", `captions burned into the video as MP4 (${f.size} bytes)`); }
     await p.click("#linkCopy"); const url = await p.evaluate(() => location.href); const c2 = await ctx(b); const p2 = await page(c2, url, errs); await p2.waitForTimeout(800);
     ok((await p2.inputValue("#name")) === "Jordan Lee" && (await p2.$eval('#modes [aria-pressed="true"]', (e) => e.dataset.v)) === "captions", "share link restores the design"); await c2.close();
+    await p.$eval("#panelCol", (e) => { e.value = "#123456"; e.dispatchEvent(new Event("input", { bubbles: true })); });
+    await p.evaluate(() => { const t = document.querySelector("aside.panel input[type=text]"); t.value = "Typing elsewhere"; t.dispatchEvent(new Event("input", { bubbles: true })); }); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => JSON.parse(localStorage.getItem("ed-lower-v1") || "{}").panel === "#123456"), "panel colour is kept when other fields change");
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
     await c.close();
   }

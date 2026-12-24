@@ -74,7 +74,7 @@ svg.sg{width:20px;height:20px;flex:none;color:var(--ink)}
   .tools a{padding:13px 8px;font-size:17px;font-weight:600;border-radius:0;border-bottom:1px solid var(--line)}
   .tools a[aria-current=page]{background:none;color:var(--link)}
   .menu-btn{display:grid}
-  .kbd-hint span,.kbd-hint kbd{display:none}
+  .kbd-hint kbd{display:none}.kbd-hint span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .kbd-hint{width:34px;padding:0;justify-content:center;background:none}
 }
 @keyframes drop{from{opacity:0;transform:translateY(-8px)}}
@@ -227,4 +227,8 @@ details.adv>div{padding:2px 14px 14px}
 /* crowded nav: 13 links */
 .kbd-hint kbd{white-space:nowrap}
 @media (max-width:1560px){.brand small{display:none}.tools a{padding:6px 8px;font-size:12px}}
-@media (max-width:1380px){.kbd-hint span{display:none}.kbd-hint{padding:0 9px}.snav{gap:10px}}
+@media (max-width:1380px){.kbd-hint span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.kbd-hint{padding:0 9px}.snav{gap:10px}}
+/* polish: every field shows a clear ring when reached with the keyboard */
+:is(input,select,textarea,[contenteditable]):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+.cmdk-in input:focus-visible{outline:none!important}
+.reveal:focus-within,a.reveal:focus-visible{opacity:1;transform:none}

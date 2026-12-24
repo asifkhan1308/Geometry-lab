@@ -356,7 +356,7 @@ async function thumbs() {
     for (const id of ORDER) {
       const tc = $(`#dgrid [data-dev="${id}"] canvas`); if (!tc) continue;
       thumbId = id; build(id); setSize(480, 300); renderAt(0, 480, 300);
-      tc.getContext("2d").clearRect(0, 0, 240, 150); tc.getContext("2d").drawImage(cv, 0, 0, 240, 150); await X.tick();
+      tc.getContext("2d").clearRect(0, 0, 240, 150); tc.getContext("2d").drawImage(cv, 0, 0, 240, 150); tc.classList.add("ready"); await X.tick();
     }
   } finally { thumbId = null; S.device = want || keep; S.cam = want ? null : keepCam; t = keepT; build(S.device); busy = thumbing = false; want = null; sync(); }
 }

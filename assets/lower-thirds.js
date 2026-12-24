@@ -218,7 +218,8 @@ for (const [sel, k] of Object.entries(segs)) $$(sel + " button").forEach((b) => 
 for (const k of ["name", "title", "line3"]) $("#" + k).addEventListener("input", (e) => { S[k] = e.target.value; save(); sync(); });
 const NUM = { margin: (v) => v + "%", scale: (v) => Math.round(v * 100) + "%", tin: (v) => v + "s", hold: (v) => v + "s", tout: (v) => v + "s", csize: (v) => Math.round(v * 100) + "%" };
 for (const k of Object.keys(NUM)) $("#" + k).addEventListener("input", (e) => { S[k] = +e.target.value; save(); sync(); });
-for (const k of ["accent", "ink", "panel"]) $("#" + k).addEventListener("input", (e) => { S[k] = e.target.value; save(); sync(); });
+const colId = (k) => (k === "panel" ? "#panelCol" : "#" + k);
+for (const k of ["accent", "ink", "panel"]) $(colId(k)).addEventListener("input", (e) => { S[k] = e.target.value; save(); sync(); });
 for (const k of ["font", "weight", "canvas", "fps"]) $("#" + k).addEventListener("change", (e) => { S[k] = k === "fps" ? +e.target.value : e.target.value; save(); sync(); if (k === "canvas") fit(); });
 $("#upper").addEventListener("change", (e) => { S.upper = e.target.checked; save(); sync(); });
 $("#srt").addEventListener("input", (e) => { S.srt = e.target.value; CUES = parseSubs(S.srt); save(); sync(); });
@@ -249,7 +250,7 @@ function sync() {
   $$("#styles .lstyle").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === S.style)));
   for (const k of ["name", "title", "line3", "srt"]) { const el = $("#" + k); if (document.activeElement !== el) el.value = S[k]; }
   for (const k of Object.keys(NUM)) { const el = $("#" + k); if (document.activeElement !== el) el.value = String(S[k]); $("#" + k + "V").textContent = NUM[k](S[k]); }
-  for (const k of ["accent", "ink", "panel", "weight", "canvas"]) $("#" + k).value = S[k]; $("#fps").value = String(S.fps); $("#font").value = S.font; $("#upper").checked = S.upper;
+  for (const k of ["accent", "ink", "panel", "weight", "canvas"]) $(colId(k)).value = S[k]; $("#fps").value = String(S.fps); $("#font").value = S.font; $("#upper").checked = S.upper;
   const cap = S.mode === "captions"; $("#ltPanel").hidden = cap; $("#capPanel").hidden = !cap; $("#animSec").hidden = cap;
   $("#capInfo").textContent = CUES.length ? `${CUES.length} caption${CUES.length > 1 ? "s" : ""} · ${(CUES[CUES.length - 1].e).toFixed(1)}s${/-->/.test(S.srt) ? "" : " · timed automatically at reading speed"}` : "No captions found — paste SRT, VTT or plain lines.";
   $("#capInfo").className = "help" + (CUES.length ? "" : " bad");
