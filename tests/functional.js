@@ -180,6 +180,61 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "svg") {
+    console.log("\n# SVG Optimizer");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/svg", errs); await p.evaluate(() => localStorage.removeItem("ed-svg-v1")); await p.reload(); await p.waitForTimeout(600);
+    const bloated = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Generator: Adobe Illustrator 27.0, SVG Export Plug-In -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="120.000000px" height="120.000000px" viewBox="0 0 120.000000 120.000000" version="1.1" id="svg8" inkscape:version="1.2" onload="alert(1)">
+  <title>Badge</title>
+  <metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description/></rdf:RDF></metadata>
+  <sodipodi:namedview id="base" pagecolor="#ffffff" inkscape:zoom="2.8"/>
+  <defs id="defs2"><linearGradient id="unusedGradient123"><stop offset="0" style="stop-color:#ff0000;stop-opacity:1"/></linearGradient></defs>
+  <script>alert("hi")</script>
+  <g id="layer1" inkscape:label="Layer 1" inkscape:groupmode="layer" style="display:inline">
+    <g id="g10" transform="translate(0.000000,0.000000)">
+      <rect id="rect1" x="10.000000" y="10.000000" width="100.000000" height="100.000000" rx="20.000000" ry="20.000000" style="fill:#0a84ff;fill-opacity:1;stroke:none;stroke-width:1.000000" />
+      <circle id="circle1" cx="60.0000001" cy="60.0000001" r="25.1234567" style="fill:#FFFFFF;fill-opacity:1.000000" />
+      <path id="path1" d="M 45.000000,60.000000 L 55.000000,70.000000 L 75.000000,50.000000" style="fill:none;stroke:#0a84ff;stroke-width:6.000000;stroke-linecap:round;stroke-linejoin:round" />
+    </g>
+  </g>
+</svg>`;
+    await p.fill("#pasteIn", bloated); await p.click("#pasteBtn"); await p.waitForFunction(() => /Pixel-identical|Looks identical|differ/.test(document.querySelector("#check").textContent), null, { timeout: 15000 });
+    const out = await p.textContent("#code"), pct = +(await p.textContent("#saved")).replace(/[^\d]/g, "");
+    ok(pct >= 50, `bloated SVG shrinks by ${pct}%`);
+    ok(/identical/i.test(await p.textContent("#check")), `visual check: ${await p.textContent("#check")}`);
+    ok(!/script|onload|inkscape|sodipodi|metadata|<!--/.test(out), "scripts, handlers, editor data and comments removed");
+    ok(/<title>Badge<\/title>/.test(out), "keeps <title> for accessibility by default");
+    await p.check("#o-responsive"); await p.waitForTimeout(500); ok(!/<svg[^>]*\swidth=/.test(await p.textContent("#code")) && /viewBox/.test(await p.textContent("#code")), "responsive removes width/height and keeps viewBox");
+    const pr3 = await p.textContent("#code"); await p.$eval("#precision", (e) => { e.value = "0"; e.dispatchEvent(new Event("input")); }); await p.waitForTimeout(500); ok((await p.textContent("#code")).length <= pr3.length, "lower precision is never larger");
+    await p.$eval("#precision", (e) => { e.value = "3"; e.dispatchEvent(new Event("input")); }); await p.waitForTimeout(400);
+    await p.selectOption("#fmt", "jsx"); const jsx = await p.textContent("#code");
+    ok(/export default function Pasted\(props\)/.test(jsx) && /\{\.\.\.props\}/.test(jsx) && /strokeWidth[=:]/.test(jsx) && !/stroke-width/.test(jsx) && /<title>Badge<\/title>/.test(jsx), "React JSX component with camelCase attributes");
+    await p.selectOption("#fmt", "tsx"); ok(/SVGProps<SVGSVGElement>/.test(await p.textContent("#code")), "TypeScript component");
+    await p.selectOption("#fmt", "uri"); const uri = await p.textContent("#code"); ok(uri.startsWith("data:image/svg+xml,%3Csvg") && !/[<>#"]/.test(uri), "URL-encoded data URI");
+    ok(await p.evaluate(async (u) => { const im = new Image(); im.src = u; await im.decode(); return im.naturalWidth > 0; }, uri), "the data URI renders as an image");
+    await p.selectOption("#fmt", "mask"); ok(/mask: url\(/.test(await p.textContent("#code")) && /currentColor/.test(await p.textContent("#code")), "CSS mask output");
+    // batch
+    await p.selectOption("#fmt", "jsx");
+    const files = ["arrow-left", "arrow-right", "star"].map((n, i) => ({ name: n + ".svg", mimeType: "image/svg+xml", buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><!-- ${n} --><path d="M ${4 + i}.000 12.000 L 20.000000 12.000000" stroke="#000000" stroke-width="2.0000"/></svg>`) }));
+    await p.setInputFiles("#fileIn", files); await p.waitForFunction(() => document.querySelectorAll("#flist li").length === 4, null, { timeout: 15000 });
+    ok(/4 files/.test(await p.textContent("#total")), "batch: 4 files listed with a total");
+    let f = await dl(p, "#zipBtn"); const zn = f.buf.toString("latin1"); ok(["ArrowLeft.jsx", "ArrowRight.jsx", "Star.jsx", "index.js"].every((n) => zn.includes(n)), "ZIP of React components with index.js");
+    f = await dl(p, "#sprite"); ok((f.buf.toString().match(/<symbol id=/g) || []).length === 4 && f.buf.toString().includes('id="arrow-left"'), "SVG sprite with 4 symbols");
+    await p.selectOption("#fmt", "svg"); await p.click("#flist li:nth-child(3)"); f = await dl(p, "#dlBtn"); ok(f.name === "arrow-right.min.svg" && f.buf.toString().startsWith("<svg"), `downloads ${f.name}`);
+    await p.check("#o-currentColor"); await p.waitForTimeout(600); ok(/currentColor/.test(await p.textContent("#code")), "currentColor makes icons themeable");
+    // sprites (only <symbol>s) must keep their symbols and ids
+    await p.setInputFiles("#fileIn", path.join(root, "assets/sigil.svg")); await p.waitForFunction(() => document.querySelectorAll("#flist li").length === 5, null, { timeout: 15000 });
+    await p.click("#flist li:last-child"); await p.waitForFunction(() => /identical|differ/i.test(document.querySelector("#check").textContent), null, { timeout: 15000 });
+    const spr = await p.textContent("#code"); ok(/<symbol id="s"/.test(spr) && spr.length > 1000 && !(await p.isHidden("#spriteNote")), `sprite keeps its symbol and id (${spr.length} bytes)`);
+    ok(/identical/i.test(await p.textContent("#check")), "sprite compared symbol by symbol: identical");
+    // a broken file shows an error instead of crashing
+    await p.setInputFiles("#fileIn", { name: "broken.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg><path d='M0 0'></svg") }); await p.waitForTimeout(600);
+    ok((await p.$$eval("#flist li", (x) => x.length)) === 6, "a malformed SVG is listed without breaking the batch");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "lower") {
     console.log("\n# Lower Thirds & Captions");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/lower-thirds", errs); await p.evaluate(() => localStorage.removeItem("ed-lower-v1")); await p.reload(); await p.waitForTimeout(900);

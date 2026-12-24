@@ -8,6 +8,7 @@ Static site, no build step. Five browser tools for designers, UI/UX, graphic des
 | `/lab` (`lab.html` + `app.js`) | Geometry Lab (your v3 build; restyled through `assets/lab-theme.css`, plus a link back to the studio) |
 | `/holo` (`holo.html` + `assets/holo-studio.js`) | Holo Foil Studio, built on the holospot engine |
 | `/mockup` (`mockup.html` + `assets/mockup-studio.js`) | Mockup Studio: your design on 13 original 3D mockups (phone, tablet, laptop, desktop, watch, laptop + phone, framed poster, business cards, mug, book, product box, tote, billboard) → transparent PNG up to 4K, turntable / sway / float / reveal / scroll videos as WebM (alpha), MP4, GIF, and a ZIP of every mockup |
+| `/svg` (`svg.html` + `assets/svg-optimizer.js`) | SVG Optimizer: SVGO 4 in the browser, batch, precision and plugin toggles (responsive, currentColor, unique IDs, strip scripts…), pixel-diff safety check, gzip sizes; outputs SVG, React JSX/TSX, Vue, data URI, base64, CSS background/mask, img tag, sprite, ZIP |
 | `/lower-thirds` (`lower-thirds.html` + `assets/lower-thirds.js`) | Lower Thirds & Captions: 10 animated lower-third templates × 5 in/out animations; captions from SRT / VTT / plain text (box, outline, pill, karaoke, word-by-word pop); preview on transparent, sample, green or your own footage; exports transparent WebM (VP9 alpha), PNG sequence, GIF, MP4, PNG still, SRT/VTT; burn-in over video |
 | `/patterns` (`patterns.html` + `assets/pattern-studio.js`) | Pattern Generator: 14 seamless SVG tile types (dots, polka, grid, plus, stripes, waves, zigzag, checks, diamonds, honeycomb, isometric cubes, Truchet, topographic contours, confetti), seeded variations, rotation, colours, drifting seamless loops; exports SVG tile/artboard, PNG up to 8K, CSS background, MP4/WebM/GIF |
 | `/type` (`type.html` + `assets/type-scale.js`) | Type Scale: fluid clamp() modular scale with separate phone/desktop base and ratio, viewport preview, font pairing incl. uploaded fonts, auto line-height and tracking, line-length check; exports CSS, Tailwind v4/v3, SCSS, design tokens, CSV |
@@ -41,7 +42,7 @@ PWA: `manifest.webmanifest`, `sw.js` (offline cache), `icon-192.png`, `icon-512.
 - Brand Kit: dropping a logo or font re-renders the book and every animation; palettes import from ASE, ACO, GPL, Procreate, JSON, CSS, images and Coolors links; Motion Studio can pull the brand in with one click.
 - Easing Curves: **My curves** library (saved locally, JSON export), a copy-share-link button, Space to play, S to save.
 - Installable as an app, with offline use.
-Vendored (self-hosted, no CDN at runtime): `vendor/three` (three.js r187, MIT), `vendor/mediabunny` (MPL-2.0), `vendor/gifenc` (MIT), `vendor/lottie` (lottie-web canvas build, MIT), `holospot/` (holospot dist + assets, MIT, © Dmitry Kurash), `draco/` (Draco decoder for compressed GLB files).
+Vendored (self-hosted, no CDN at runtime): `vendor/three` (three.js r187, MIT), `vendor/mediabunny` (MPL-2.0), `vendor/gifenc` (MIT), `vendor/svgo` (SVGO 4.1 browser build, MIT), `vendor/lottie` (lottie-web canvas build, MIT), `holospot/` (holospot dist + assets, MIT, © Dmitry Kurash), `draco/` (Draco decoder for compressed GLB files).
 
 ## Deploy
 Vercel: import the folder (framework preset "Other"); `vercel.json` gives clean URLs (`/holo` → `holo.html`) and cache headers.
@@ -57,7 +58,7 @@ The `tests/` folder has browser checks. They serve the site straight from disk, 
 cd tests
 npm install
 npx playwright install chromium
-npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Type Scale, Pattern Generator, Lower Thirds & Captions, Brand Kit, Geometry Lab
+npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Type Scale, Pattern Generator, Lower Thirds & Captions, SVG Optimizer, Brand Kit, Geometry Lab
 npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
 npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
 ```

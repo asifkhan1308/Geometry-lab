@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>SVG Optimizer — minify SVGs and convert to React, data URI, CSS · eternldraft</title>
+<meta name="description" content="Optimise SVG files with SVGO in your browser: batch minify, check they still look identical, see gzip sizes, and export SVG, React JSX/TSX, Vue, data URI, base64, CSS background or mask, img tags, sprites or a ZIP. Free, private, offline.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/svg">
+<meta property="og:title" content="SVG Optimizer · eternldraft">
+<meta property="og:description" content="Batch-minify SVGs with SVGO and export React, Vue, data URI, CSS. Runs in your browser.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/svg">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>SVG Optimizer</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg" aria-current="page">SVG</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk aria-label="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Optimise SVGs">
+    <div class="stagebar">
+      <h1><small>14 / Developer hand-off</small>SVG Optimizer</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="openBtn">Open SVGs</button><button class="btn pri" id="copyBtn">Copy output</button></div>
+    </div>
+    <div id="empty" class="svgempty">
+      <div class="drop big" id="drop" role="button" tabindex="0"><b>Drop SVG files anywhere</b><span>or click to choose · paste with ⌘V / Ctrl V · as many as you like</span></div>
+      <div class="pastebox"><textarea id="pasteIn" rows="5" placeholder="…or paste SVG code here" spellcheck="false" aria-label="SVG code"></textarea><div style="display:flex;gap:8px"><button class="btn sm" id="pasteBtn">Optimise pasted code</button><button class="btn sm ghost" id="sample">Try a sample</button></div></div>
+    </div>
+    <div id="work" hidden>
+      <div class="svgcmp" id="cmp">
+        <figure class="svgpv"><figcaption><b>Original</b><span id="szA"></span></figcaption><div class="svgbox"><img id="imgA" alt="Original SVG"></div></figure>
+        <figure class="svgpv"><figcaption><b>Optimised <em class="save" id="saved"></em></b><span id="szB"></span></figcaption><div class="svgbox"><img id="imgB" alt="Optimised SVG"></div></figure>
+      </div>
+      <div class="svgbar"><span class="badge" id="check"></span><span class="badge" id="spriteNote" hidden></span><span class="mono" id="dims"></span><div class="seg" id="bgs" role="group" aria-label="Preview background"><button data-v="checker">Grid</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+      <p class="msg bad" id="err" hidden></p>
+      <section class="pblock" aria-labelledby="hOut"><div class="phead"><h2 id="hOut">Output</h2><select id="fmt" aria-label="Output format"></select><span class="help" id="codeSize"></span><button class="btn sm" id="dlBtn">Download</button></div><pre class="svgcode" id="code" tabindex="0"></pre></section>
+      <section class="pblock" id="filesBlock" aria-labelledby="hFiles"><div class="phead"><h2 id="hFiles">Files</h2><span class="help" id="total"></span><button class="btn sm ghost" id="addMore">Add more</button><button class="btn sm ghost" id="clearAll">Clear</button></div><ul class="flist" id="flist"></ul>
+        <div class="exgrid" id="batch"><button class="btn pri" id="zipBtn">Download all (ZIP)</button><button class="btn" id="sprite">Make an SVG sprite</button></div></section>
+    </div>
+    <input type="file" id="fileIn" accept=".svg,image/svg+xml" multiple hidden>
+    <p class="note"><span class="kbd">O</span> open · <span class="kbd">C</span> copy · <span class="kbd">↑</span><span class="kbd">↓</span> files. Previews load as images, so scripts inside an SVG never run.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Settings">
+    <div class="sec">
+      <h2><span class="n">1</span>Optimisation</h2>
+      <div class="stack">
+        <div class="row"><label for="precision">Precision</label><input type="range" id="precision" min="0" max="6" step="1"><output class="v" id="precisionV"></output></div>
+        <p class="help" style="margin:0">Decimal places kept in coordinates. 2–3 is invisible for icons; raise it if the check below the preview finds differences.</p>
+        <div id="opts" class="stack svgopts"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Hand-off</h2>
+      <p class="help" style="margin-top:0">Pick an output format above the code: SVG, React JSX / TSX components (with props spread), Vue, data URI, base64, CSS background, a recolourable CSS mask or an &lt;img&gt; tag. With several files, download them all as a ZIP (with an index file for React) or one SVG sprite.</p>
+    </div>
+    <p class="legal">Powered by SVGO 4 (MIT), running entirely on your device. Files are never uploaded.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/svg-optimizer.js"></script>
+</body></html>

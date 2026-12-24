@@ -1,10 +1,10 @@
 // eternldraft Studio service worker: pages network-first (fresh when online, cached when offline), static files cache-first.
-const VERSION = "ed-studio-2026-12-23g";
+const VERSION = "ed-studio-2026-12-24a";
 const SHELL = [
-  "/", "/lab", "/holo", "/motion", "/mockup", "/media", "/icons", "/gradients", "/shots", "/palette", "/type", "/patterns", "/lower-thirds", "/curves", "/brand", "/pro", "/support", "/assets/pro.js", "/privacy",
-  "/assets/site.css", "/assets/common.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/motion-studio.js", "/assets/mockup-studio.js", "/assets/media-toolkit.js", "/assets/icon-studio.js", "/assets/gradient-studio.js", "/assets/shot-studio.js", "/assets/palette-lab.js", "/assets/type-scale.js", "/assets/pattern-studio.js", "/assets/lower-thirds.js", "/assets/pattern-studio.js", "/assets/brand.js", "/assets/lab-theme.css", "/assets/sigil.svg",
+  "/", "/lab", "/holo", "/motion", "/mockup", "/media", "/icons", "/gradients", "/shots", "/palette", "/type", "/patterns", "/lower-thirds", "/svg", "/curves", "/brand", "/pro", "/support", "/assets/pro.js", "/privacy",
+  "/assets/site.css", "/assets/common.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/motion-studio.js", "/assets/mockup-studio.js", "/assets/media-toolkit.js", "/assets/icon-studio.js", "/assets/gradient-studio.js", "/assets/shot-studio.js", "/assets/palette-lab.js", "/assets/type-scale.js", "/assets/pattern-studio.js", "/assets/lower-thirds.js", "/assets/svg-optimizer.js", "/assets/pattern-studio.js", "/assets/brand.js", "/assets/lab-theme.css", "/assets/sigil.svg",
   "/assets/kit/kit.css", "/assets/kit/templates.js", "/assets/kit/export.js", "/assets/kit/store.js", "/assets/kit/logo3d.js",
-  "/vendor/mediabunny/mediabunny.min.mjs", "/vendor/gifenc/gifenc.esm.js",
+  "/vendor/mediabunny/mediabunny.min.mjs", "/vendor/gifenc/gifenc.esm.js", "/vendor/svgo/svgo.browser.js",
   "/app.js", "/logo.svg", "/portrait.webp", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest",
 ];
 
