@@ -67,7 +67,7 @@ svg.sg{width:20px;height:20px;flex:none;color:var(--ink)}
 .kbd-hint kbd{font:500 11px var(--font);padding:1px 6px;border-radius:5px;background:var(--bg);color:var(--ink3)}
 .menu-btn{display:none}
 .nright .ig{display:none}
-@media (max-width:1180px){
+@media (max-width:1240px){
   .snav{grid-template-columns:1fr auto}
   .tools{display:none;position:absolute;top:var(--nav);left:0;right:0;flex-direction:column;padding:8px 16px 18px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
   .tools.open{display:flex;animation:drop .3s var(--ease);background:color-mix(in srgb,var(--bg) 96%,transparent);box-shadow:var(--shadow-lg)}
@@ -226,7 +226,7 @@ details.adv>div{padding:2px 14px 14px}
 .seg>button:disabled{opacity:.35;pointer-events:none}
 /* crowded nav: 13 links */
 .kbd-hint kbd{white-space:nowrap}
-@media (max-width:1560px){.brand small{display:none}.tools a{padding:6px 8px;font-size:12px}}
+@media (max-width:1720px){.brand small{display:none}.tools a{padding:6px 8px;font-size:12px}}
 @media (max-width:1380px){.kbd-hint span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.kbd-hint{padding:0 9px}.snav{gap:10px}}
 /* polish: every field shows a clear ring when reached with the keyboard */
 :is(input,select,textarea,[contenteditable]):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}

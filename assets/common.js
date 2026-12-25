@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / I / G / S / K / Y / X / N / V / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Icons, Gradients, Shots, Palette, Type, Patterns, Lower Thirds, SVG Optimizer, Brand Kit"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / I / G / S / K / Y / X / N / V / R / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Icons, Gradients, Shots, Palette, Type, Patterns, Lower Thirds, SVG Optimizer, Background Remover, Brand Kit"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -100,6 +100,7 @@
     { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
     { t: "Mockup Studio", d: "Your design on phones, laptops, posters, mugs — PNG and video", i: "▣", go: "/mockup", k: "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance" },
     { t: "Media Toolkit", d: "Compress, convert, resize and crop images and video; GIFs, frames, audio", i: "▤", go: "/media", k: "compress image converter resize webp avif jpg png heic optimize social crop video trim mp4 gif frames audio extract tinypng handbrake" },
+    { t: "Background Remover", d: "Cut out people, products and pets with on-device AI", i: "✂︎", go: "/remove-bg", k: "remove background bg cutout cut out transparent png erase mask product photo portrait sticker ai" },
     { t: "SVG Optimizer", d: "Minify SVGs with SVGO, convert to React, Vue, data URI or CSS", i: "⟨⟩", go: "/svg", k: "svg optimize optimise minify svgo compress react jsx tsx vue data uri base64 sprite icon developer" },
     { t: "Lower Thirds & Captions", d: "Animated name titles and SRT captions — transparent WebM, PNG sequence", i: "▭", go: "/lower-thirds", k: "lower third titles name caption subtitle srt vtt karaoke video editor alpha premiere" },
     { t: "Pattern Generator", d: "Seamless SVG patterns: dots, waves, honeycomb, cubes, topographic, confetti", i: "▦", go: "/patterns", k: "pattern texture seamless tile svg background dots stripes waves hex topographic truchet" },
@@ -171,7 +172,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", i: "/icons", g: "/gradients", s: "/shots", k: "/palette", y: "/type", x: "/patterns", n: "/lower-thirds", v: "/svg", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
+      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", i: "/icons", g: "/gradients", s: "/shots", k: "/palette", y: "/type", x: "/patterns", n: "/lower-thirds", v: "/svg", r: "/remove-bg", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });

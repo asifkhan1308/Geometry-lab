@@ -19,7 +19,7 @@
       steps: [["/motion", "After Effects to the web", "Lottie JSON, PNG sequence ZIP or video in — keyed, trimmed and looped — transparent WebM out."], ["/holo", "Holographic CG loops", "Your logo or GLB in seven foils as WebM, MP4, GIF, PNG sequence or GLB."], ["/curves", "Curves for After Effects and Lottie", "Keyframe Velocity values, a spring expression and Lottie o/i tangents from one curve."]],
       fmt: ["Lottie in", "WebM alpha", "AE keyframes", "PNG sequence", "GLB"] },
   ];
-  const ICON = { "/lab": "⬡", "/holo": "✦", "/motion": "▶", "/curves": "〰", "/brand": "◐", "/mockup": "▣", "/media": "▤", "/icons": "◆", "/gradients": "✺", "/shots": "▢", "/palette": "◐", "/type": "Aa", "/patterns": "▦", "/lower-thirds": "▭", "/svg": "⟨⟩" };
+  const ICON = { "/lab": "⬡", "/holo": "✦", "/motion": "▶", "/curves": "〰", "/brand": "◐", "/mockup": "▣", "/media": "▤", "/icons": "◆", "/gradients": "✺", "/shots": "▢", "/palette": "◐", "/type": "Aa", "/patterns": "▦", "/lower-thirds": "▭", "/svg": "⟨⟩", "/remove-bg": "✂︎" };
   const tabs = $("#rtabs"), panel = $("#rpanel");
   tabs.innerHTML = R.map((r, i) => `<button role="tab" id="rt-${r.id}" aria-controls="rpanel" aria-selected="${i === 0}" data-r="${i}" tabindex="${i === 0 ? 0 : -1}">${r.name}</button>`).join("");
   function show(i, focus) {

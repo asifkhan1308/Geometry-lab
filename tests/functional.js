@@ -180,6 +180,46 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "cutout") {
+    console.log("\n# Background Remover");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/remove-bg", errs); await p.evaluate(() => localStorage.removeItem("ed-bg-v1")); await p.reload(); await p.waitForTimeout(600);
+    ok(await p.isVisible("#drop") && await p.isHidden("#work"), "empty state with a drop zone");
+    const mk = (hue) => p.evaluate((hue) => { const c = document.createElement("canvas"); c.width = 800; c.height = 600; const x = c.getContext("2d"); const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, "#e8e8ea"); g.addColorStop(1, "#cfd0d4"); x.fillStyle = g; x.fillRect(0, 0, 800, 600); const r = x.createRadialGradient(360, 260, 20, 400, 300, 170); r.addColorStop(0, `hsl(${hue} 90% 68%)`); r.addColorStop(1, `hsl(${hue} 100% 32%)`); x.fillStyle = r; x.beginPath(); x.arc(400, 300, 170, 0, 7); x.fill(); return c.toDataURL("image/png").split(",")[1]; }, hue);
+    const idle = () => p.waitForFunction(() => document.querySelectorAll("#flist li").length && !/Working/.test(document.querySelector("#flist").textContent), null, { timeout: 120000 });
+    const px = (fx, fy) => p.evaluate(([fx, fy]) => { const v = document.querySelector("#view"); return [...v.getContext("2d").getImageData(Math.round(fx * (v.width - 1)), Math.round(fy * (v.height - 1)), 1, 1).data]; }, [fx, fy]);
+    await p.setInputFiles("#fileIn", { name: "ball.png", mimeType: "image/png", buffer: Buffer.from(await mk(355), "base64") }); await idle(); await p.waitForTimeout(400);
+    ok((await px(0.5, 0.5))[3] === 255 && (await px(0.03, 0.03))[3] === 0, "AI keeps the subject and clears the background");
+    let f = await dl(p, "#dlBtn"); const ihdr = f.buf.subarray(16, 26);
+    ok(f.name === "ball-cutout.png" && f.buf.readUInt32BE(0) === 0x89504e47 && ihdr.readUInt32BE(0) === 800 && ihdr.readUInt32BE(4) === 600 && ihdr[9] === 6, `transparent RGBA PNG at full size (${f.name})`);
+    await p.click('#crops [data-v="subject"]'); await p.waitForTimeout(300); const d1 = (await p.textContent("#dims")).match(/(\d+) × (\d+)/);
+    ok(+d1[1] < 450 && +d1[1] > 340 && Math.abs(d1[1] - d1[2]) < 6, `Fit trims to the subject (${d1[0]})`);
+    await p.click('#crops [data-v="9:16"]'); await p.waitForTimeout(300); const d2 = (await p.textContent("#dims")).match(/(\d+) × (\d+)/); ok(Math.abs(d2[1] / d2[2] - 9 / 16) < 0.01, `9:16 story canvas (${d2[0]})`);
+    await p.click('#crops [data-v="original"]'); await p.click('#bgTypes [data-v="colour"]'); await p.click('#swatches [data-c="#000000"]'); await p.waitForTimeout(300);
+    const bgpx = await px(0.03, 0.03); ok(bgpx[3] === 255 && bgpx[0] < 5 && bgpx[1] < 5, "solid background colour behind the subject");
+    await p.selectOption("#fmt", "jpg"); f = await dl(p, "#dlBtn"); ok(f.name.endsWith(".jpg") && f.buf[0] === 0xff && f.buf[1] === 0xd8, "JPG export");
+    await p.selectOption("#fmt", "png"); await p.click('#bgTypes [data-v="none"]');
+    f = await dl(p, "#maskBtn"); ok(f.name === "ball-mask.png" && f.buf.readUInt32BE(0) === 0x89504e47 && f.buf.readUInt32BE(16) === 800 && f.buf.readUInt32BE(20) === 600, "mask exports as a full-size PNG");
+    // erase brush + undo
+    await p.click('#brushes [data-v="erase"]'); await p.$eval("#bsize", (e) => { e.value = "120"; e.dispatchEvent(new Event("input")); });
+    const bx = await p.locator("#view").boundingBox(); await p.mouse.move(bx.x + bx.width * 0.4, bx.y + bx.height * 0.5); await p.mouse.down(); await p.mouse.move(bx.x + bx.width * 0.6, bx.y + bx.height * 0.5, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
+    ok((await px(0.5, 0.5))[3] === 0, "Erase brush removes part of the subject");
+    await p.keyboard.press("Control+z"); await p.waitForTimeout(400); ok((await px(0.5, 0.5))[3] === 255 && await p.isDisabled("#undo"), "⌘Z undoes the stroke");
+    await p.click('#brushes [data-v="off"]');
+    await p.check("#outline"); await p.click('#shadows [data-v="soft"]'); await p.waitForTimeout(400); ok((await px(0.5, 0.5))[3] === 255, "sticker outline and shadow render");
+    await p.uncheck("#outline"); await p.click('#shadows [data-v="none"]');
+    // batch
+    await p.setInputFiles("#fileIn", [{ name: "green.png", mimeType: "image/png", buffer: Buffer.from(await mk(130), "base64") }, { name: "blue.png", mimeType: "image/png", buffer: Buffer.from(await mk(220), "base64") }]);
+    await p.waitForFunction(() => document.querySelectorAll("#flist li").length === 3, null, { timeout: 30000 }); await idle();
+    ok(await p.isVisible("#zipBtn"), "batch: three photos listed with a ZIP button");
+    f = await dl(p, "#zipBtn", 120000); const zs = f.buf.toString("latin1"); ok(["ball-cutout.png", "green-cutout.png", "blue-cutout.png"].every((n) => zs.includes(n)), "ZIP holds every cut-out");
+    // people model on the sample portrait
+    await p.click("#clearAll"); await p.click("#sample"); await p.waitForFunction(() => /People model/.test(document.querySelector("#check").textContent), null, { timeout: 120000 }); await p.waitForTimeout(400);
+    ok((await px(0.5, 0.55))[3] === 255 && (await px(0.04, 0.2))[3] === 0, "People model cuts out the sample portrait");
+    ok(await p.evaluate(() => JSON.parse(localStorage.getItem("ed-bg-v1")).model === "modnet"), "model choice is remembered");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "svg") {
     console.log("\n# SVG Optimizer");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/svg", errs); await p.evaluate(() => localStorage.removeItem("ed-svg-v1")); await p.reload(); await p.waitForTimeout(600);

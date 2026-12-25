@@ -9,7 +9,7 @@
 <meta name="author" content="Asif Khan">
 <link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/">
 <meta property="og:title" content="eternldraft Studio">
-<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Type Scale, Pattern Generator, Lower Thirds, SVG Optimizer and Brand Kit — creator tools that run in your browser.">
+<meta property="og:description" content="Geometry Lab, Holo Foil, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Type Scale, Pattern Generator, Lower Thirds, SVG Optimizer, Background Remover and Brand Kit — creator tools that run in your browser.">
 <meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
@@ -23,7 +23,7 @@
 {"@type":"ItemList","name":"eternldraft tools","itemListElement":[
 {"@type":"ListItem","position":1,"url":"https://eternldraft-geometry-lab.vercel.app/lab","name":"Geometry Lab"},
 {"@type":"ListItem","position":2,"url":"https://eternldraft-geometry-lab.vercel.app/holo","name":"Holo Foil Studio"},
-{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Studio"},{"@type":"ListItem","position":6,"url":"https://eternldraft-geometry-lab.vercel.app/mockup","name":"Mockup Studio"},{"@type":"ListItem","position":7,"url":"https://eternldraft-geometry-lab.vercel.app/media","name":"Media Toolkit"},{"@type":"ListItem","position":8,"url":"https://eternldraft-geometry-lab.vercel.app/icons","name":"Icon Generator"},{"@type":"ListItem","position":9,"url":"https://eternldraft-geometry-lab.vercel.app/gradients","name":"Gradient Studio"},{"@type":"ListItem","position":10,"url":"https://eternldraft-geometry-lab.vercel.app/shots","name":"Screenshot Beautifier"},{"@type":"ListItem","position":11,"url":"https://eternldraft-geometry-lab.vercel.app/palette","name":"Palette Lab"},{"@type":"ListItem","position":12,"url":"https://eternldraft-geometry-lab.vercel.app/type","name":"Type Scale"},{"@type":"ListItem","position":13,"url":"https://eternldraft-geometry-lab.vercel.app/patterns","name":"Pattern Generator"},{"@type":"ListItem","position":14,"url":"https://eternldraft-geometry-lab.vercel.app/lower-thirds","name":"Lower Thirds & Captions"},{"@type":"ListItem","position":15,"url":"https://eternldraft-geometry-lab.vercel.app/svg","name":"SVG Optimizer"},
+{"@type":"ListItem","position":3,"url":"https://eternldraft-geometry-lab.vercel.app/motion","name":"Motion Studio"},{"@type":"ListItem","position":6,"url":"https://eternldraft-geometry-lab.vercel.app/mockup","name":"Mockup Studio"},{"@type":"ListItem","position":7,"url":"https://eternldraft-geometry-lab.vercel.app/media","name":"Media Toolkit"},{"@type":"ListItem","position":8,"url":"https://eternldraft-geometry-lab.vercel.app/icons","name":"Icon Generator"},{"@type":"ListItem","position":9,"url":"https://eternldraft-geometry-lab.vercel.app/gradients","name":"Gradient Studio"},{"@type":"ListItem","position":10,"url":"https://eternldraft-geometry-lab.vercel.app/shots","name":"Screenshot Beautifier"},{"@type":"ListItem","position":11,"url":"https://eternldraft-geometry-lab.vercel.app/palette","name":"Palette Lab"},{"@type":"ListItem","position":12,"url":"https://eternldraft-geometry-lab.vercel.app/type","name":"Type Scale"},{"@type":"ListItem","position":13,"url":"https://eternldraft-geometry-lab.vercel.app/patterns","name":"Pattern Generator"},{"@type":"ListItem","position":14,"url":"https://eternldraft-geometry-lab.vercel.app/lower-thirds","name":"Lower Thirds & Captions"},{"@type":"ListItem","position":15,"url":"https://eternldraft-geometry-lab.vercel.app/svg","name":"SVG Optimizer"},{"@type":"ListItem","position":16,"url":"https://eternldraft-geometry-lab.vercel.app/remove-bg","name":"Background Remover"},
 {"@type":"ListItem","position":4,"url":"https://eternldraft-geometry-lab.vercel.app/brand","name":"Brand Kit"},
 {"@type":"ListItem","position":5,"url":"https://eternldraft-geometry-lab.vercel.app/curves","name":"Easing Curves"}]},
 {"@type":"FAQPage","mainEntity":[
@@ -83,6 +83,13 @@ main{overflow:hidden}
 @keyframes vl-bar{0%{transform:scaleY(0);transform-origin:bottom}12%,82%{transform:scaleY(1);transform-origin:bottom}95%,100%{transform:scaleY(0);transform-origin:bottom}}
 @keyframes vl-txt{0%,6%{opacity:0;transform:translateY(14px)}20%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.v-lower i,.v-lower b,.v-lower span{animation:none}}
+.tile .vis.v-bg{place-items:center;padding:0 0 36px}
+.v-bg .half{width:min(78%,420px);aspect-ratio:4/3;border-radius:18px;background:url(/portrait.webp) center 22%/cover;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.v-bg .half::after{content:"";position:absolute;inset:0;background:url(/assets/cutout-demo.webp) center 22%/cover,repeating-conic-gradient(#3a3a3c 0 25%,#2c2c2e 0 50%) 0 0/18px 18px;clip-path:inset(0 0 0 50%);animation:bgwipe 6s var(--ease,ease) infinite alternate}
+.v-bg .half::before{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:#fff;z-index:1;animation:bgline 6s var(--ease,ease) infinite alternate}
+@keyframes bgwipe{0%,15%{clip-path:inset(0 0 0 72%)}85%,100%{clip-path:inset(0 0 0 22%)}}
+@keyframes bgline{0%,15%{left:72%}85%,100%{left:22%}}
+@media (prefers-reduced-motion:reduce){.v-bg .half::after,.v-bg .half::before{animation:none}}
 .tile .vis.v-svg{place-items:stretch;justify-items:stretch;display:grid!important;align-content:center;gap:16px;padding:0 14% 40px;font:600 15px var(--mono,ui-monospace,monospace)}
 .v-svg div{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:12px;color:var(--ink2)}
 .v-svg i{display:block;height:14px;width:var(--w);border-radius:7px;background:linear-gradient(90deg,#30d158,#64d2ff)}.v-svg div:first-child i{background:var(--fill2)}
@@ -198,7 +205,7 @@ main{overflow:hidden}
 <a class="skip" href="#main">Skip to content</a>
 <header class="snav">
   <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Studio</small></span></a>
-  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg">SVG</a><a href="/brand">Brand Kit</a></nav>
+  <nav class="tools" aria-label="Tools"><a href="/" aria-current="page">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg">SVG</a><a href="/remove-bg">Cutout</a><a href="/brand">Brand Kit</a></nav>
   <div class="nright"><button class="kbd-hint" data-cmdk title="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
 </header>
 
@@ -207,7 +214,7 @@ main{overflow:hidden}
     <div class="wrap">
       <div class="eyebrow">eternldraft Studio</div>
       <h1>Make things that <em>move.</em></h1>
-      <p class="lead">Fourteen pro tools for design, UI/UX, graphics, video and motion. They run in your browser, and nothing is ever uploaded.</p>
+      <p class="lead">Fifteen pro tools for design, UI/UX, graphics, video and motion. They run in your browser, and nothing is ever uploaded.</p>
       <div class="cta"><a class="btn pri lg" href="#tools">Explore the tools</a><a class="more" href="/holo">Try Holo Foil</a></div>
     </div>
     <div class="showcase reveal" id="heroCard" aria-label="Live holographic foil: the eternldraft mark stamped on black paper. Move the pointer to tilt it.">
@@ -218,7 +225,7 @@ main{overflow:hidden}
   </section>
 
   <section class="blk wrap" id="tools">
-    <div class="shd reveal"><small>The toolkit</small><h2>Fourteen studios. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
+    <div class="shd reveal"><small>The toolkit</small><h2>Fifteen studios. One pipeline.</h2><p>Each does one job brilliantly and exports straight into After Effects, Premiere, Resolve, Figma, Illustrator, Procreate or your codebase.</p></div>
     <div class="bento">
       <a class="tile dark reveal" href="/lab">
         <span class="k">Geometry Lab</span><h3>Footage, redrawn<br>as geometry.</h3>
@@ -275,6 +282,13 @@ main{overflow:hidden}
         <div class="links"><span class="more">Open Palette Lab</span></div>
         <div class="fmt"><span>WCAG · APCA</span><span>Tailwind · Tokens</span><span>ASE · GPL</span></div>
         <div class="vis v-palette" aria-hidden="true"><div><i style="background:oklch(95% 0.16 255)"></i><i style="background:oklch(85% 0.16 255)"></i><i style="background:oklch(72% 0.16 255)"></i><i style="background:oklch(60% 0.16 255)"></i><i style="background:oklch(48% 0.16 255)"></i><i style="background:oklch(36% 0.16 255)"></i><i style="background:oklch(24% 0.16 255)"></i></div><div><i style="background:oklch(95% 0.15 285)"></i><i style="background:oklch(85% 0.15 285)"></i><i style="background:oklch(72% 0.15 285)"></i><i style="background:oklch(60% 0.15 285)"></i><i style="background:oklch(48% 0.15 285)"></i><i style="background:oklch(36% 0.15 285)"></i><i style="background:oklch(24% 0.15 285)"></i></div><div><i style="background:oklch(95% 0.15 60)"></i><i style="background:oklch(85% 0.15 60)"></i><i style="background:oklch(72% 0.15 60)"></i><i style="background:oklch(60% 0.15 60)"></i><i style="background:oklch(48% 0.15 60)"></i><i style="background:oklch(36% 0.15 60)"></i><i style="background:oklch(24% 0.15 60)"></i></div><div><i style="background:oklch(95% 0.14 150)"></i><i style="background:oklch(85% 0.14 150)"></i><i style="background:oklch(72% 0.14 150)"></i><i style="background:oklch(60% 0.14 150)"></i><i style="background:oklch(48% 0.14 150)"></i><i style="background:oklch(36% 0.14 150)"></i><i style="background:oklch(24% 0.14 150)"></i></div><div><i style="background:oklch(95% 0.02 260)"></i><i style="background:oklch(85% 0.02 260)"></i><i style="background:oklch(72% 0.02 260)"></i><i style="background:oklch(60% 0.02 260)"></i><i style="background:oklch(48% 0.02 260)"></i><i style="background:oklch(36% 0.02 260)"></i><i style="background:oklch(24% 0.02 260)"></i></div></div>
+      </a>
+      <a class="tile dark reveal" href="/remove-bg">
+        <span class="k">Background Remover</span><h3>Cut it out.<br>Right on your device.</h3>
+        <p>AI finds the subject, you refine the edges, then drop it on a new background with a shadow or sticker outline. A whole batch at once.</p>
+        <div class="links"><span class="more">Open Background Remover</span></div>
+        <div class="fmt"><span>On-device AI</span><span>Transparent PNG</span><span>Batch ZIP</span></div>
+        <div class="vis v-bg" aria-hidden="true"><div class="half"></div></div>
       </a>
       <a class="tile reveal" href="/svg">
         <span class="k">SVG Optimizer</span><h3>Smaller SVGs,<br>ready for code.</h3>
@@ -379,14 +393,14 @@ main{overflow:hidden}
 
   <section class="endcta wrap reveal">
     <h2>Ready when you are.</h2>
-    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Studio</a><a class="btn lg" href="/mockup">Mockup Studio</a><a class="btn lg" href="/media">Media Toolkit</a><a class="btn lg" href="/icons">Icon Generator</a><a class="btn lg" href="/gradients">Gradient Studio</a><a class="btn lg" href="/shots">Screenshot Beautifier</a><a class="btn lg" href="/palette">Palette Lab</a><a class="btn lg" href="/type">Type Scale</a><a class="btn lg" href="/patterns">Pattern Generator</a><a class="btn lg" href="/lower-thirds">Lower Thirds</a><a class="btn lg" href="/svg">SVG Optimizer</a><a class="btn lg" href="/brand">Brand Kit</a></div>
+    <div class="cta"><a class="btn pri lg" href="/lab">Geometry Lab</a><a class="btn lg" href="/holo">Holo Foil</a><a class="btn lg" href="/motion">Motion Studio</a><a class="btn lg" href="/mockup">Mockup Studio</a><a class="btn lg" href="/media">Media Toolkit</a><a class="btn lg" href="/icons">Icon Generator</a><a class="btn lg" href="/gradients">Gradient Studio</a><a class="btn lg" href="/shots">Screenshot Beautifier</a><a class="btn lg" href="/palette">Palette Lab</a><a class="btn lg" href="/type">Type Scale</a><a class="btn lg" href="/patterns">Pattern Generator</a><a class="btn lg" href="/lower-thirds">Lower Thirds</a><a class="btn lg" href="/svg">SVG Optimizer</a><a class="btn lg" href="/remove-bg">Background Remover</a><a class="btn lg" href="/brand">Brand Kit</a></div>
   </section>
 </main>
 
 <footer class="sfoot">
   <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
   <div class="fcols">
-    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/remove-bg">Background Remover</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
     <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
     <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
     <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://github.com/dmitrykurash/holospot" target="_blank" rel="noopener">holospot (MIT)</a><a href="https://threejs.org" target="_blank" rel="noopener">three.js (MIT)</a></div>

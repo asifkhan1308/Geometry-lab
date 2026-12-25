@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Background Remover — free AI cut-outs in your browser · eternldraft</title>
+<meta name="description" content="Remove photo backgrounds with on-device AI: refine edges, paint keep and erase, add a new background, shadow or sticker outline, crop for social, and export transparent PNG, WebP, JPG or a ZIP. Free, private — photos never leave your device.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/remove-bg">
+<meta property="og:title" content="Background Remover · eternldraft">
+<meta property="og:description" content="AI background removal that runs on your device. Transparent PNG, new backgrounds, shadows, stickers, batch ZIP.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/remove-bg">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Background Remover</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg">SVG</a><a href="/remove-bg" aria-current="page">Cutout</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk title="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Remove backgrounds">
+    <div class="stagebar">
+      <h1><small>15 / Photo · cut-outs</small>Background Remover</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="openBtn">Open photos</button><button class="btn" id="copyBtn">Copy</button><button class="btn pri" id="dlBtn">Download PNG</button></div>
+    </div>
+    <div id="empty" class="svgempty">
+      <div class="drop big" id="drop" role="button" tabindex="0"><b>Drop photos anywhere</b><span>or click to choose · paste with ⌘V / Ctrl V · do a whole batch at once</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="sample">Try a sample portrait</button><span class="help">The AI runs on your device. It downloads once (about 20 MB), then works offline.</span></div>
+    </div>
+    <div id="work" hidden>
+      <div class="bgview" id="viewBox"><canvas id="view" aria-label="Cut-out preview"></canvas><div class="bgcursor" id="cursor" hidden></div>
+        <div class="bgbusy" id="busy" hidden><span class="spin" aria-hidden="true"></span><span id="busyT"></span></div></div>
+      <div class="svgbar">
+        <div class="seg" id="views" role="group" aria-label="Show"><button data-v="result">Result</button><button data-v="mask">Mask</button><button data-v="original">Original</button></div>
+        <div class="seg" id="brushes" role="group" aria-label="Brush"><button data-v="off">Look</button><button data-v="keep">Keep</button><button data-v="erase">Erase</button></div>
+        <label class="bsz"><span>Brush</span><input type="range" id="bsize" min="4" max="300" step="2" aria-label="Brush size"><output id="bsizeV"></output></label>
+        <button class="btn sm ghost" id="undo">Undo</button><button class="btn sm ghost" id="resetEdits">Reset edits</button>
+        <span class="badge" id="check"></span><span class="mono" id="dims"></span>
+      </div>
+      <section class="pblock" aria-labelledby="hFiles"><div class="phead"><h2 id="hFiles">Photos</h2><span class="help" id="total"></span><button class="btn sm ghost" id="addMore">Add more</button><button class="btn sm ghost" id="clearAll">Clear</button></div><ul class="flist" id="flist"></ul>
+        <div class="exgrid" id="batch"><button class="btn pri" id="zipBtn">Download all (ZIP)</button></div></section>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <p class="note"><span class="kbd">K</span> keep brush · <span class="kbd">E</span> erase brush · <span class="kbd">[</span><span class="kbd">]</span> size · <span class="kbd">⌘Z</span> undo · <span class="kbd">M</span> mask · <span class="kbd">C</span> copy. Photos never leave your device.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Settings">
+    <div class="sec">
+      <h2><span class="n">1</span>Subject</h2>
+      <div class="stack">
+        <div class="seg wide2" id="models" role="group" aria-label="AI model"></div>
+        <p class="help" id="modelNote" style="margin:0"></p>
+        <div class="row"><label for="hard">Sharpness</label><input type="range" id="hard" min="0" max="100" step="1"><output class="v" id="hardV"></output></div>
+        <div class="row"><label for="shift">Grow / shrink</label><input type="range" id="shift" min="-12" max="12" step="1"><output class="v" id="shiftV"></output></div>
+        <div class="row"><label for="feather">Feather</label><input type="range" id="feather" min="0" max="20" step="1"><output class="v" id="featherV"></output></div>
+        <label class="row sw"><span>Remove stray specks<small>Drops small blobs that aren’t attached to the subject</small></span><input type="checkbox" id="specks"></label>
+        <label class="row sw"><span>Clean edge colours<small>Removes the old background’s colour fringe around hair and edges</small></span><input type="checkbox" id="clean"></label>
+        <p class="help" style="margin:0">Missed a bit? Pick <b>Keep</b> or <b>Erase</b> under the preview and paint over it.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Background</h2>
+      <div class="stack">
+        <div class="seg wide5" id="bgTypes" role="group" aria-label="Background"><button data-v="none">None</button><button data-v="colour">Colour</button><button data-v="gradient">Gradient</button><button data-v="blur">Blur</button><button data-v="image">Image</button></div>
+        <div id="bgColRow" class="bgsw"><div id="swatches" class="bgsw"></div><input type="color" id="bgCol" aria-label="Custom background colour"></div>
+        <div id="gradRow" class="bgsw" hidden><div id="grads" class="bgsw"></div></div>
+        <div id="blurRow" class="row" hidden><label for="bgBlur">Blur</label><input type="range" id="bgBlur" min="4" max="80" step="1"><output class="v" id="bgBlurV"></output></div>
+        <div id="imgRow" hidden><button class="btn sm" id="bgImgBtn">Choose a background photo</button><input type="file" id="bgImgIn" accept="image/*" hidden></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Effects</h2>
+      <div class="stack">
+        <div class="seg wide3" id="shadows" role="group" aria-label="Shadow"><button data-v="none">No shadow</button><button data-v="soft">Soft</button><button data-v="contact">Ground</button></div>
+        <div class="row" id="shRow"><label for="shOp">Shadow</label><input type="range" id="shOp" min="5" max="90" step="1"><output class="v" id="shOpV"></output></div>
+        <label class="row sw"><span>Sticker outline<small>A die-cut border around the subject</small></span><input type="checkbox" id="outline"></label>
+        <div id="outRow" class="stack"><div class="row"><label for="outW">Width</label><input type="range" id="outW" min="2" max="60" step="1"><output class="v" id="outWV"></output></div>
+          <div class="row two"><label for="outCol">Colour</label><input type="color" id="outCol"></div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Canvas</h2>
+      <div class="stack">
+        <div class="seg wide3 crops" id="crops" role="group" aria-label="Canvas size"></div>
+        <div class="row" id="padRow"><label for="pad">Padding</label><input type="range" id="pad" min="0" max="40" step="1"><output class="v" id="padV"></output></div>
+        <p class="help" style="margin:0"><b>Fit</b> trims to the subject; the ratios centre it for posts, stories and thumbnails. Subjects cut by the photo’s bottom edge stay on the bottom.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">5</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="fmt">Format</label><select id="fmt"><option value="png">PNG · transparent</option><option value="webp">WebP · transparent, smaller</option><option value="jpg">JPG · white or your background</option></select></div>
+        <button class="btn" id="maskBtn">Download the mask</button>
+        <p class="help" style="margin:0">Up to 2560 px on the long side. The mask is a black-and-white PNG for Photoshop, After Effects or Premiere.</p>
+      </div>
+    </div>
+    <p class="legal">AI by U²-Net and MODNet (Apache-2.0) on ONNX Runtime Web (MIT), running entirely on your device.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/remove-bg">Background Remover</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="/vendor/models/NOTICE.md">U²-Net · MODNet (Apache-2.0)</a><a href="/vendor/onnxruntime/LICENSE">ONNX Runtime (MIT)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/bg-remover.js"></script>
+</body></html>
