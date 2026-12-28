@@ -187,4 +187,8 @@ addEventListener("keydown", (e) => {
 });
 shortcut("O", "Open SVG files"); shortcut("⌘V", "Paste SVG code or files"); shortcut("C", "Copy the output"); shortcut("↑ ↓", "Previous / next file");
 command({ t: "Optimise SVG from clipboard", i: "⟨⟩", k: "svg optimize minify svgo clipboard", run: async () => { try { const t = await navigator.clipboard.readText(); if (/<svg/i.test(t)) await add("pasted.svg", t); else toast("No SVG on the clipboard"); } catch { toast("Press ⌘V / Ctrl V on the page instead"); } } });
-sync(); renderList(); loadSvgo();
+sync(); renderList();
+// fetch the optimiser (≈190 KB gzipped) when the visitor starts doing something, or once the page is idle
+{ const warm = () => { loadSvgo(); for (const t of ["pointerdown", "dragenter", "keydown", "paste"]) removeEventListener(t, warm, true); };
+  for (const t of ["pointerdown", "dragenter", "keydown", "paste"]) addEventListener(t, warm, { capture: true, passive: true });
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 3000); }

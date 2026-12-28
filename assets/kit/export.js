@@ -17,12 +17,12 @@ export async function capabilities() {
   if (CAPS) return CAPS;
   const out = { webm: false, webmAlpha: false, mp4: false, gif: true, png: true, realtimeOnly: false };
   if (hasWebCodecs()) {
-    try {
-      const M = await mediabunny();
-      out.webm = (await M.canEncodeVideo("vp9", { width: 1280, height: 720 })) || (await M.canEncodeVideo("vp8", { width: 1280, height: 720 }));
-      out.webmAlpha = out.webm;                     // alpha is written as a second VP8/VP9 stream (BlockAdditions)
-      out.mp4 = await M.canEncodeVideo("avc", { width: 1280, height: 720 });
-    } catch (e) { console.warn(e); }
+    // ask WebCodecs directly, so pages don't download the 750 KB muxer just to grey out a button
+    const sup = async (codec) => { try { return !!(await VideoEncoder.isConfigSupported({ codec, width: 1280, height: 720, bitrate: 6e6, framerate: 30 })).supported; } catch { return false; } };
+    const any = async (list) => { for (const c of list) if (await sup(c)) return true; return false; };
+    out.webm = await any(["vp09.00.31.08", "vp8"]);
+    out.webmAlpha = out.webm;                     // alpha is written as a second VP8/VP9 stream (BlockAdditions)
+    out.mp4 = await any(["avc1.640028", "avc1.4d0028", "avc1.42001f"]);
   }
   if (!out.webm && !out.mp4 && window.MediaRecorder) {
     out.realtimeOnly = true;
