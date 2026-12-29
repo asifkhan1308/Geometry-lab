@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Video Captions — auto subtitles and animated captions, free · eternldraft</title>
+<meta name="description" content="Auto-caption any video in your browser: speech to text with Whisper, an editor for every line, animated word-by-word caption styles, SRT and VTT export, and the captions burned into your MP4. Free, private, nothing uploaded.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/captions">
+<meta property="og:title" content="Video Captions · eternldraft">
+<meta property="og:description" content="Auto captions on your device: transcribe, edit, style word by word and burn them into the video.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/captions">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Video Captions</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/" class="ovw">Overview</a><a href="/lab"><span class="wide-only">Geometry </span>Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg">SVG</a><a href="/remove-bg">Cutout</a><a href="/upscale">Upscale</a><a href="/social">Social</a><a href="/captions" aria-current="page">Captions</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk title="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Caption a video">
+    <div class="stagebar">
+      <h1><small>18 / Video · captions</small>Video Captions</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="openBtn">Open video</button><button class="btn pri needcaps" id="burnBtn" disabled>Export video</button></div>
+    </div>
+    <div id="empty" class="svgempty">
+      <div class="drop big" id="drop" role="button" tabindex="0"><b>Drop a video or audio file anywhere</b><span>or click to choose · MP4, MOV, WebM, MP3, WAV, M4A · drop an SRT or VTT with it to edit existing captions</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="sample">Try a sample clip</button><span class="help">Speech is recognised on your device. Nothing is uploaded.</span></div>
+    </div>
+    <div id="work" hidden>
+      <div class="svgbar"><span class="badge" id="mname"></span><span class="mono" id="ccount"></span></div>
+      <div class="capwrap">
+        <div class="capview" id="capview"><video id="vid" playsinline preload="auto"></video><canvas id="ov" aria-hidden="true"></canvas><div class="capaudio" aria-hidden="true">♪</div>
+          <div class="capprog" id="prog" hidden role="status"><span id="progT"></span><progress id="progBar" max="1" value="0"></progress><button class="btn sm" id="stopBtn" hidden>Stop</button></div></div>
+        <div class="captrans">
+          <button class="icon-btn" id="playBtn" aria-label="Play">▶</button><span class="mono" id="tnow">0:00</span>
+          <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Playhead">
+          <span class="mono" id="tdur">0:00</span>
+        </div>
+        <div class="captl" title="Click a caption to edit it, or anywhere to jump there"><canvas id="wave" aria-hidden="true"></canvas><div class="captrack" id="track"></div><span class="capph" id="playhead" aria-hidden="true"></span></div>
+      </div>
+      <section class="pblock" aria-labelledby="hList">
+        <div class="phead"><h2 id="hList">Captions</h2>
+          <div class="captools"><button class="btn sm" id="addCap">Add at playhead</button><span class="capshift" id="shift" role="group" aria-label="Move every caption"><button class="btn sm ghost" data-d="-0.25" aria-label="Every caption 0.25 seconds earlier">−0.25 s</button><button class="btn sm ghost" data-d="0.25" aria-label="Every caption 0.25 seconds later">+0.25 s</button></span></div></div>
+        <ol class="caplist" id="list"></ol>
+        <div class="caprepl"><input type="text" id="findIn" placeholder="Find" aria-label="Find text"><input type="text" id="replIn" placeholder="Replace with" aria-label="Replace with"><button class="btn sm ghost" id="replBtn">Replace all</button></div>
+      </section>
+    </div>
+    <input type="file" id="fileIn" accept="video/*,audio/*,.mkv,.mov" hidden>
+    <input type="file" id="subIn" accept=".srt,.vtt,text/vtt" hidden>
+    <input type="file" id="fontIn" accept=".ttf,.otf,.woff,.woff2" hidden>
+    <p class="note"><span class="kbd">Space</span> play · <span class="kbd">←</span><span class="kbd">→</span> seek · <span class="kbd">N</span> new caption · <span class="kbd">T</span> transcribe · <span class="kbd">⌘Z</span> undo. Click a caption to jump to it; edits save automatically for this file.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Settings">
+    <div class="sec">
+      <h2><span class="n">1</span>Transcribe</h2>
+      <div class="stack">
+        <div class="seg wide2" id="models" role="group" aria-label="Speech model"><button data-v="en">English · best</button><button data-v="multi">99 languages</button></div>
+        <div class="row two" id="langRow"><label for="lang">Language</label><select id="lang"></select></div>
+        <label class="row sw" id="trRow"><span>Translate into English<small>Captions in English, whatever language is spoken</small></span><input type="checkbox" id="translate"></label>
+        <p class="help" id="langNote" style="margin:0" aria-live="polite"></p>
+        <button class="btn pri" id="runBtn" disabled>Transcribe</button>
+        <label class="row sw"><span>Transcribe on open<small>Starts as soon as a file is added</small></span><input type="checkbox" id="autoRun" checked></label>
+        <p class="help" style="margin:0">Whisper runs on your device. The model downloads once (43 MB) and is then cached. About a minute of speech takes 15–30 seconds on a laptop.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Style</h2>
+      <div class="stack">
+        <div class="cappres" id="presets"></div>
+        <div class="row two"><label for="sFont">Font</label><select id="sFont"></select></div>
+        <button class="btn sm ghost" id="fontUp">Upload a font</button>
+        <div class="seg wide3" id="sWeight" role="group" aria-label="Weight"><button data-v="500">Regular</button><button data-v="700">Bold</button><button data-v="900">Black</button></div>
+        <div class="row"><label for="sSize">Size</label><input type="range" id="sSize" min="2.5" max="12" step="0.1"><output class="v" id="sSizeV"></output></div>
+        <div class="row"><label for="sY">Position</label><input type="range" id="sY" min="8" max="94" step="1"><output class="v" id="sYV"></output></div>
+        <div class="row"><label for="sWidth">Width</label><input type="range" id="sWidth" min="40" max="96" step="1"><output class="v" id="sWidthV"></output></div>
+        <div class="seg" id="sWords" role="group" aria-label="Words on screen at once"><button data-v="1">1 word</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="0">Lines</button></div>
+        <div class="row two capcols"><label for="sColor">Text</label><input type="color" id="sColor"><label for="sHl">Spoken word</label><input type="color" id="sHl"></div>
+        <div class="row"><label for="sOutline">Outline</label><input type="range" id="sOutline" min="0" max="24" step="1"><output class="v" id="sOutlineV"></output></div>
+        <div class="seg wide3" id="sBox" role="group" aria-label="Background"><button data-v="none">No box</button><button data-v="block">Box</button><button data-v="word">Word box</button></div>
+        <div class="row two capcols" id="boxRow"><label for="sBoxCol">Box</label><input type="color" id="sBoxCol"><label for="sBoxOp" class="vh">Box opacity</label><input type="range" id="sBoxOp" min="10" max="100" step="1"><output class="v" id="sBoxOpV"></output></div>
+        <div class="seg" id="sAnim" role="group" aria-label="Animation"><button data-v="none">None</button><button data-v="fade">Fade</button><button data-v="rise">Rise</button><button data-v="pop">Pop</button></div>
+        <label class="row sw"><span>All caps</span><input type="checkbox" id="sUpper"></label>
+        <label class="row sw"><span>Karaoke fill<small>Words stay lit once spoken</small></span><input type="checkbox" id="sKaraoke"></label>
+        <label class="row sw"><span>Reveal word by word<small>Typewriter: words appear as they’re said</small></span><input type="checkbox" id="sReveal"></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Export</h2>
+      <div class="stack">
+        <div class="seg wide2" id="vfmts" role="group" aria-label="Video format"><button data-v="mp4">MP4</button><button data-v="webm">WebM</button></div>
+        <button class="btn needcaps" id="overlayBtn" disabled>Transparent overlay (WebM)</button>
+        <div class="capxprog" id="xprog" hidden role="status"><span id="xprogT"></span><progress id="xprogBar" max="1" value="0"></progress><button class="btn sm ghost" id="xstop">Cancel</button></div>
+        <div class="capexp"><button class="btn sm needcaps" data-exp="srt">SRT</button><button class="btn sm needcaps" data-exp="vtt">VTT</button><button class="btn sm needcaps" data-exp="txt">Text</button><button class="btn sm needcaps" data-exp="json">JSON · word times</button></div>
+        <div class="capexp"><button class="btn sm ghost needcaps" id="copyTxt">Copy transcript</button><button class="btn sm ghost" id="importBtn">Import SRT / VTT</button></div>
+        <p class="help" style="margin:0"><b>Export video</b> burns the captions into every frame and keeps the sound. The <b>overlay</b> is captions on transparency for Premiere, Resolve, Final Cut or After Effects. SRT and VTT work on YouTube, TikTok and every editor.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/remove-bg">Background Remover</a><a href="/upscale">Image Upscaler</a><a href="/social">Social Resizer</a><a href="/captions">Video Captions</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="/vendor/models/NOTICE.md">U²-Net · MODNet (Apache-2.0)</a><a href="/vendor/onnxruntime/LICENSE">ONNX Runtime (MIT)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/captions.js"></script>
+</body></html>

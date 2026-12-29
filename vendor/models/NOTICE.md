@@ -13,3 +13,12 @@ BSD-3-Clause — see `upscale/LICENSE-Real-ESRGAN-BSD-3.txt`. `photo.onnx` uses 
 general and wdn checkpoints (Real-ESRGAN's default denoise strength). The graphs take a fixed 1×3×160×160 tile and add the
 nearest-upsampled input through a 1×1 convolution instead of Resize; the weights are otherwise unchanged.
 https://github.com/xinntao/Real-ESRGAN
+
+## whisper/ — speech recognition (Video Captions)
+
+`en-*` is OpenAI Whisper **tiny.en** and `multi-*` is Whisper **tiny** (99 languages), © OpenAI, released under the
+MIT License (https://github.com/openai/whisper/blob/main/LICENSE). The ONNX encoder and decoder graphs were exported by
+the k2-fsa/sherpa-onnx project (Apache-2.0, https://github.com/k2-fsa/sherpa-onnx) and published as int8 models.
+For eternldraft the decoder's tied token embedding was re-quantized to int8 with a per-row scale (the lookup and the
+output projection use the same int8 table), which halves the download without changing the transcripts on our tests.
+`*-tokens.txt` is the model's byte-level BPE vocabulary; `*.json` lists the model's special tokens and language codes.

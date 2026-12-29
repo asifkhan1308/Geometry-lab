@@ -1,7 +1,7 @@
 // Functional tests: clicks real controls, checks downloads, outputs, navigation, persistence, service worker.
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
-const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".wasm": "application/wasm" };
+const types = { ".onnx": "application/octet-stream", ".txt": "text/plain", ".mp4": "video/mp4", ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".wasm": "application/wasm" };
 const root = path.resolve(process.argv[2] || path.join(__dirname, "..")), only = process.argv[3];
 const resolve = (u) => { if (u.endsWith("/")) u += "index.html"; let f = path.join(root, decodeURIComponent(u)); if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html"; return fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
 let pass = 0, fail = 0;
@@ -324,6 +324,77 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.join(" | ") : "")); await c.close();
   }
 
+  if (!only || only === "captions") {
+    console.log("\n# Video Captions");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/captions", errs); await p.evaluate(() => localStorage.removeItem("ed-captions-v1")); await p.reload(); await p.waitForTimeout(600);
+    p.on("dialog", (d) => d.accept());
+    ok(await p.isVisible("#drop") && await p.isHidden("#work"), "empty state with a drop zone");
+    ok((await p.$$eval("#presets .cappre", (x) => x.length)) === 7, "seven caption styles");
+    // speech recognition on the sample clip (LibriSpeech narration over a still)
+    const t0 = Date.now(); await p.click("#sample");
+    await p.waitForFunction(() => document.querySelectorAll("#list .caprow").length >= 3 && document.querySelector("#prog").hidden, null, { timeout: 240000 });
+    const caps = await p.$$eval("#list .caprow", (r) => r.map((x) => ({ s: x.querySelector(".ts").value, e: x.querySelector(".te").value, t: x.querySelector("textarea").value })));
+    const all = caps.map((x) => x.t).join(" ").toLowerCase();
+    ok(/after early nightfall/.test(all) && /yellow lamps/.test(all) && /blessed soul in heaven/.test(all), `Whisper transcribes the clip (${((Date.now() - t0) / 1000).toFixed(1)} s, ${caps.length} captions)`);
+    ok(caps[0].s === "0:00.00" && caps.every((x, i) => i === 0 || x.s >= caps[i - 1].s), "captions are timed and in order");
+    // overlay draws the active word in the highlight colour
+    const hlAt = (t) => p.evaluate(async (t) => { const v = document.querySelector("#vid"); v.pause(); v.currentTime = t; await new Promise((r) => v.addEventListener("seeked", r, { once: true })); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const o = document.querySelector("#ov"), d = o.getContext("2d").getImageData(0, 0, o.width, o.height).data; let y = 0, w = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; if (d[i] > 220 && d[i + 1] > 200 && d[i + 2] < 120) y++; else if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) w++; } return { y, w }; }, t);
+    let px = await hlAt(2.2); ok(px.w > 200 && px.y > 50, `Bold pop: white words with a yellow spoken word (${px.w} white, ${px.y} yellow px)`);
+    px = await hlAt(6.6); ok(px.w + px.y < 20, "nothing drawn in the gap between captions");
+    // editing: text, undo, split, merge, delete, add
+    const ta = p.locator('#list .caprow[data-i="0"] textarea'); await ta.fill("Hello captions world"); await p.waitForTimeout(200);
+    ok((await p.$eval('#list .caprow[data-i="0"] textarea', (t) => t.value)) === "Hello captions world", "edit a caption's text");
+    await p.click("#capview"); await p.keyboard.press("Control+z"); await p.waitForTimeout(200);
+    ok(/nightfall/.test(await p.$eval('#list .caprow[data-i="0"] textarea', (t) => t.value)), "⌘Z undoes the edit");
+    const n0 = caps.length;
+    await p.click('#list .caprow[data-i="0"] textarea'); await p.evaluate(() => { const t = document.querySelector('#list .caprow[data-i="0"] textarea'); t.setSelectionRange(20, 20); });
+    await p.click('#list .caprow[data-i="0"] [data-a="split"]'); await p.waitForTimeout(200);
+    const sp = await p.$$eval("#list .caprow", (r) => r.slice(0, 2).map((x) => ({ s: x.querySelector(".ts").value, e: x.querySelector(".te").value, t: x.querySelector("textarea").value })));
+    ok((await p.$$eval("#list .caprow", (x) => x.length)) === n0 + 1 && sp[0].e === sp[1].s && /^After early/.test(sp[0].t) && !/^After/.test(sp[1].t), `split at the cursor (${sp[0].e})`);
+    await p.click('#list .caprow[data-i="0"] [data-a="merge"]'); await p.waitForTimeout(200);
+    ok((await p.$$eval("#list .caprow", (x) => x.length)) === n0 && /nightfall.*brothels/.test(await p.$eval('#list .caprow[data-i="0"] textarea', (t) => t.value)), "merge puts it back together");
+    await p.fill('#list .caprow[data-i="1"] .ts', "0:07.50"); await p.press('#list .caprow[data-i="1"] .ts', "Enter"); await p.click("#capview"); await p.waitForTimeout(200);
+    ok((await p.$eval('#list .caprow[data-i="1"] .ts', (t) => t.value)) === "0:07.50", "type a new start time");
+    await p.click('#shift [data-d="0.25"]'); await p.waitForTimeout(150);
+    ok((await p.$eval('#list .caprow[data-i="1"] .ts', (t) => t.value)) === "0:07.75", "shift every caption later");
+    await p.click('#shift [data-d="-0.25"]');
+    await p.fill("#findIn", "dishonored"); await p.fill("#replIn", "dishonoured"); await p.click("#replBtn"); await p.waitForTimeout(150);
+    ok(/dishonoured/.test((await p.$$eval("#list textarea", (x) => x.map((t) => t.value))).join(" ")), "find and replace");
+    // exports
+    let f = await dl(p, '[data-exp="srt"]'); let txt = f.buf.toString();
+    ok(f.name === "sample-talk.srt" && /^1\n00:00:00,000 --> 00:00:06,000\nAfter early nightfall/.test(txt) && /\n\n2\n00:00:07,500 --> /.test(txt), "SRT export: numbered blocks with comma milliseconds");
+    f = await dl(p, '[data-exp="vtt"]'); txt = f.buf.toString(); ok(/^WEBVTT\n\n00:00:00\.000 --> 00:00:06\.000\n/.test(txt), "WebVTT export");
+    f = await dl(p, '[data-exp="json"]'); const js = JSON.parse(f.buf.toString()), w0 = js.captions[0].words;
+    ok(w0.length === js.captions[0].text.split(/\s+/).length && w0.every((w, i) => w.end > w.start && (i === 0 || w.start >= w0[i - 1].start - 1e-6)) && w0[0].start >= js.captions[0].start - 1e-6, `JSON export with ${w0.length} timed words`);
+    // import SRT replaces the captions
+    await p.setInputFiles("#subIn", { name: "x.srt", mimeType: "text/plain", buffer: Buffer.from("1\r\n00:00:01,000 --> 00:00:03,500\r\nFirst <i>line</i>\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\nSecond\r\nline two\r\n") }); await p.waitForTimeout(300);
+    const im = await p.$$eval("#list .caprow", (r) => r.map((x) => x.querySelector(".ts").value + "|" + x.querySelector("textarea").value));
+    ok(im.length === 2 && im[0] === "0:01.00|First line" && im[1] === "0:04.00|Second line two", "import SRT (tags stripped, lines joined)");
+    await p.keyboard.press("Control+z"); await p.waitForTimeout(200); ok((await p.$$eval("#list .caprow", (x) => x.length)) === n0, "undo the import");
+    // styles: switching preset changes the render; boxed word draws a purple box
+    await p.click('.cappre[data-p="boxed"]'); px = await p.evaluate(async () => { const v = document.querySelector("#vid"); v.currentTime = 2.2; await new Promise((r) => v.addEventListener("seeked", r, { once: true })); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const o = document.querySelector("#ov"), d = o.getContext("2d").getImageData(0, 0, o.width, o.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && Math.abs(d[i] - 124) < 30 && Math.abs(d[i + 1] - 77) < 30 && d[i + 2] > 220) n++; return n; });
+    ok(px > 300, `Boxed word style draws the word box (${px} px)`);
+    ok(JSON.parse(await p.evaluate(() => localStorage.getItem("ed-captions-v1"))).preset === "boxed", "style is remembered");
+    // burn-in export: a real MP4 with audio and the captions in the frames
+    f = await dl(p, "#burnBtn", 240000);
+    ok(f.name === "sample-talk-captioned.mp4" && f.buf.slice(4, 8).toString() === "ftyp" && f.size > 200000, `burn-in MP4 (${(f.size / 1e6).toFixed(1)} MB)`);
+    const probe = await p.evaluate(async (b64) => { const M = await import("/vendor/mediabunny/mediabunny.min.mjs"); const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const inp = new M.Input({ source: new M.BufferSource(u), formats: M.ALL_FORMATS }), v = await inp.getPrimaryVideoTrack(), a = await inp.getPrimaryAudioTrack();
+      const sink = new M.CanvasSink(v), fr = await sink.getCanvas(2.3), x = fr.canvas.getContext("2d"), d = x.getImageData(0, fr.canvas.height * 0.62, fr.canvas.width, fr.canvas.height * 0.2).data; let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 124) < 40 && Math.abs(d[i + 1] - 77) < 40 && d[i + 2] > 200) n++;
+      return { w: v.displayWidth, h: v.displayHeight, audio: !!a, dur: await inp.computeDuration(), box: n }; }, f.buf.toString("base64"));
+    ok(probe.w === 540 && probe.h === 960 && probe.audio && Math.abs(probe.dur - 24.3) < 0.5, `burned video keeps size, length and sound (${probe.w}×${probe.h}, ${probe.dur.toFixed(1)} s)`);
+    ok(probe.box > 300, `captions are burned into the frames (${probe.box} px of word box)`);
+    f = await dl(p, "#overlayBtn", 240000);
+    ok(f.name === "sample-talk-captions-overlay.webm" && f.buf.readUInt32BE(0) === 0x1a45dfa3, "transparent overlay WebM");
+    // persistence: captions come back for the same file
+    await p.reload(); await p.waitForTimeout(800); await p.uncheck("#autoRun"); await p.click("#sample"); await p.waitForSelector("#list .caprow"); await p.waitForTimeout(300);
+    ok((await p.$$eval("#list .caprow", (x) => x.length)) === n0 && /dishonoured/.test((await p.$$eval("#list textarea", (x) => x.map((t) => t.value))).join(" ")), "edits are restored when the same file is opened again");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    await c.close();
+  }
   if (!only || only === "svg") {
     console.log("\n# SVG Optimizer");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/svg", errs); await p.evaluate(() => localStorage.removeItem("ed-svg-v1")); await p.reload(); await p.waitForTimeout(600);
