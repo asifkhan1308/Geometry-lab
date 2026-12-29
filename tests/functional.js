@@ -271,6 +271,31 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     // a broken file shows an error instead of crashing
     await p.setInputFiles("#fileIn", { name: "broken.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg><path d='M0 0'></svg") }); await p.waitForTimeout(600);
     ok((await p.$$eval("#flist li", (x) => x.length)) === 6, "a malformed SVG is listed without breaking the batch");
+    // —— upgrades: colours, compare, outline, zoom, PNG, Svelte / React Native, editable source
+    await p.click("#clearAll"); await p.uncheck("#o-currentColor"); await p.uncheck("#o-responsive");
+    const two = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100" rx="20" fill="#FF0000"/><circle cx="60" cy="60" r="30" style="fill: rgb(0, 0, 255)"/><path d="M20 100 60 20l40 80Z" fill="#ff0000" stroke="black" stroke-width="2" opacity=".5"/><path d="M0 0h4v4z" fill="url(#ff0000)"/></svg>`;
+    await p.setInputFiles("#fileIn", { name: "badge.svg", mimeType: "image/svg+xml", buffer: Buffer.from(two) }); await p.waitForTimeout(900);
+    const cols = await p.$$eval("#colours input", (l) => l.map((i) => i.dataset.k));
+    ok(cols[0] === "#ff0000" && cols.includes("#0000ff") && cols.includes("#000000") && cols.length === 3, `colours found across hex, rgb() and named, url(#…) ignored (${cols.join(" ")})`);
+    await p.$eval('#colours input[data-k="#ff0000"]', (i) => { i.value = "#22aa55"; i.dispatchEvent(new Event("input", { bubbles: true })); }); await p.waitForTimeout(700);
+    let code = await p.textContent("#code");
+    ok(!/#f00\b|#ff0000/i.test(code.replace(/url\(#ff0000\)/, "")) && (code.match(/#2a5/g) || []).length === 2 && /url\(#ff0000\)/.test(code), "recolour replaces every use and leaves url(#id) alone");
+    ok(/recoloured/.test(await p.textContent("#check")) && await p.isEnabled("#resetCols"), "check badge notes the recolour; reset enabled");
+    await p.click("#resetCols"); await p.waitForTimeout(600); ok(/fill="(red|#f00)"/.test(await p.textContent("#code")) && !/#2a5/.test(await p.textContent("#code")), "reset colours restores the original");
+    ok(/4 → \d elements/.test(await p.textContent("#stats")) || /elements/.test(await p.textContent("#stats")), `element / point stats (${await p.textContent("#stats")})`);
+    await p.click("#zoomIn"); await p.click("#zoomIn"); await p.waitForTimeout(200);
+    const zw = await p.$eval("#imgB", (i) => [i.getBoundingClientRect().width, i.closest(".svgbox").clientWidth]); ok(/4×/.test(await p.textContent("#zoomV")) && zw[0] > zw[1] * 3, "zoom 4× enlarges both previews");
+    await p.keyboard.press("0"); await p.waitForTimeout(200); ok((await p.textContent("#zoomV")) === "Fit", "0 resets zoom to fit");
+    await p.click('#views [data-v="wipe"]'); await p.waitForTimeout(200); ok(await p.isVisible("#wipeFig") && await p.isHidden("#cmp"), "slider compare view");
+    const wb = await p.locator("#wipeBox").boundingBox(); await p.mouse.click(wb.x + wb.width * 0.25, wb.y + wb.height / 2); ok(Math.abs(+(await p.inputValue("#wipe")) - 25) <= 2, "clicking the slider view moves the cut");
+    await p.click("#outlineBtn"); await p.waitForTimeout(300); const src = await p.$eval("#wB", (i) => i.src); const txt = await p.evaluate(async (u) => (await fetch(u)).text(), src);
+    ok(/vector-effect:non-scaling-stroke/.test(txt), "outline view draws paths as hairlines"); await p.click("#outlineBtn"); await p.click('#views [data-v="side"]');
+    await p.click('#pngScale [data-v="3"]'); f = await dl(p, "#pngBtn"); ok(f.name === "badge@3x.png" && f.buf.readUInt32BE(16) === 360 && f.buf.readUInt32BE(20) === 360, `PNG at 3× (${f.name})`);
+    await p.selectOption("#fmt", "svelte"); code = await p.textContent("#code"); ok(/\$props\(\)/.test(code) && /viewBox="0 0 120 120" \{\.\.\.rest\}>/.test(code), "Svelte component with props spread last");
+    await p.selectOption("#fmt", "rn"); code = await p.textContent("#code");
+    ok(/^import Svg, \{ Circle, Path, Rect \} from "react-native-svg";/.test(code) && /<Circle [^>]*fill="#00f"/.test(code) && /strokeWidth="2"/.test(code) && !/style=/.test(code), "React Native component: imports, camelCase, styles as props");
+    await p.selectOption("#fmt", "svg"); await p.click('#codeTabs [data-v="src"]'); await p.fill("#srcEdit", two.replace('r="30"', 'r="45"')); await p.waitForTimeout(900); await p.click('#codeTabs [data-v="out"]');
+    ok(/r="45"/.test(await p.textContent("#code")), "editing the source re-optimises live");
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
     await c.close();
   }
