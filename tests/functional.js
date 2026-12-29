@@ -220,6 +220,55 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "upscale") {
+    console.log("\n# Image Upscaler");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/upscale", errs); await p.evaluate(() => localStorage.removeItem("ed-up-v1")); await p.reload(); await p.waitForTimeout(600);
+    ok(await p.isVisible("#drop") && await p.isHidden("#work"), "empty state with a drop zone");
+    ok((await p.$$eval("#models button", (x) => x.map((b) => b.textContent))).join() === "Photo,Smooth,Art", "three AI models");
+    const mk = () => p.evaluate(() => { const c = document.createElement("canvas"); c.width = 200; c.height = 150; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 200, 150);
+      x.fillStyle = "#d22"; x.fillRect(20, 20, 60, 60); x.fillStyle = "#123"; x.font = "bold 28px sans-serif"; x.fillText("Hi 4x", 95, 70); x.strokeStyle = "#06c"; x.lineWidth = 3; x.beginPath(); x.arc(150, 110, 25, 0, 7); x.stroke();
+      return c.toDataURL("image/png").split(",")[1]; });
+    const done = (m = "Photo") => p.waitForFunction((m) => new RegExp(m + " model").test(document.querySelector("#check").textContent), m, { timeout: 180000 });
+    await p.click('#models [data-v="art"]'); await p.waitForTimeout(100);
+    await p.setInputFiles("#fileIn", { name: "logo.png", mimeType: "image/png", buffer: Buffer.from(await mk(), "base64") });
+    ok(await p.waitForSelector("#busy", { state: "visible", timeout: 10000 }).then(() => true, () => false), "progress shows while upscaling"); await done("Art");
+    ok(/200 × 150 → 800 × 600/.test(await p.textContent("#dims")), "4× by default (200 × 150 → 800 × 600)");
+    let f = await dl(p, "#dlBtn"); ok(f.name === "logo-4x.png" && f.buf.readUInt32BE(0) === 0x89504e47 && f.buf.readUInt32BE(16) === 800 && f.buf.readUInt32BE(20) === 600, `downloads a 4× PNG (${f.name})`);
+    // the AI result must match the source colours and be sharper than a plain resize
+    const q = await p.evaluate(() => { const a = document.querySelector("#afterSlot canvas"), x = a.getContext("2d"), red = x.getImageData(200, 200, 1, 1).data, wh = x.getImageData(10, 590, 1, 1).data;
+      const row = x.getImageData(60, 160, 120, 1).data; let jump = 0; for (let i = 4; i < row.length; i += 4) jump = Math.max(jump, Math.abs(row[i + 1] - row[i - 3]));
+      const c = document.createElement("canvas"); c.width = 800; c.height = 600; const y = c.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(document.querySelector("#before"), 0, 0, 800, 600);
+      const r2 = y.getImageData(60, 160, 120, 1).data; let j2 = 0; for (let i = 4; i < r2.length; i += 4) j2 = Math.max(j2, Math.abs(r2[i + 1] - r2[i - 3]));
+      return { red: [...red], wh: [...wh], jump, j2 }; });
+    ok(q.red[0] > 180 && q.red[1] < 70 && q.wh[0] > 235 && q.wh[2] > 235, `colours survive tiling (red ${q.red.slice(0, 3)}, white ${q.wh.slice(0, 3)})`);
+    ok(q.jump > q.j2 * 1.15, `edges sharper than a plain resize (max step ${q.jump} vs ${q.j2})`);
+    await p.click('#scales [data-v="2"]'); await p.waitForTimeout(200);
+    ok(/→ 400 × 300/.test(await p.textContent("#dims")), "2× changes the output size without re-running");
+    await p.selectOption("#fmt", "jpg"); f = await dl(p, "#dlBtn"); ok(f.name === "logo-2x.jpg" && f.buf[0] === 0xff && f.buf[1] === 0xd8, "JPG export");
+    await p.selectOption("#fmt", "webp"); f = await dl(p, "#dlBtn"); ok(f.name === "logo-2x.webp" && f.buf.subarray(8, 12).toString() === "WEBP", "WebP export");
+    await p.click('#views [data-v="before"]'); ok(await p.$eval("#viewBox", (v) => v.dataset.view === "before" && getComputedStyle(v.querySelector(".upafter")).display === "none"), "Before view hides the result");
+    await p.click('#views [data-v="wipe"]'); await p.fill("#cut", "30"); await p.dispatchEvent("#cut", "input");
+    ok(await p.$eval("#viewBox", (v) => v.style.getPropertyValue("--cut") === "30%"), "compare slider moves the cut");
+    await p.click("#oneBtn"); await p.waitForTimeout(100); ok(/100%/.test(await p.textContent("#zoomV")), "100% zoom shows real pixels");
+    await p.keyboard.press("0"); ok(/Fit|100%/.test(await p.textContent("#zoomV")) && await p.$eval("#viewBox", (v) => !v.classList.contains("zoomed")), "0 fits again");
+    // a transparent PNG keeps its alpha
+    await p.evaluate(() => document.querySelector("#addMore").click()).catch(() => {});
+    const tp = await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#0a0"; x.beginPath(); x.arc(32, 32, 20, 0, 7); x.fill(); return c.toDataURL("image/png").split(",")[1]; });
+    await p.selectOption("#fmt", "png"); await p.setInputFiles("#fileIn", { name: "dot.png", mimeType: "image/png", buffer: Buffer.from(tp, "base64") });
+    await p.click('#flist li:nth-child(2)'); await done("Art");
+    const al = await p.evaluate(() => { const x = document.querySelector("#afterSlot canvas").getContext("2d"); return [x.getImageData(4, 4, 1, 1).data[3], x.getImageData(128, 128, 1, 1).data[3]]; });
+    ok(al[0] === 0 && al[1] === 255, `transparent PNG keeps its transparency (${al})`);
+    ok(/2 images · 2 done/.test(await p.textContent("#total")) && await p.isVisible("#zipBtn"), "batch list counts finished images");
+    f = await dl(p, "#zipBtn", 60000); ok(f.name === "upscaled-2x.zip" && f.buf.readUInt32LE(0) === 0x04034b50 && f.buf.includes("logo-2x.png") && f.buf.includes("dot-2x.png"), "batch ZIP holds every result");
+    // switching model re-runs, and Stop / Resume work
+    await p.click('#models [data-v="photo"]'); await p.click("#flist li:nth-child(1)"); await p.waitForSelector("#busy", { state: "visible", timeout: 10000 });
+    await p.click("#cancelBtn"); await p.waitForTimeout(300); ok(/Stopped/.test(await p.textContent("#busyT")) && (await p.textContent("#cancelBtn")) === "Resume", "Stop halts the queue");
+    await p.click("#cancelBtn"); await done("Photo"); ok(true, "Resume finishes with the Photo model");
+    ok(/(CPU|GPU) · /.test(await p.textContent("#engineNote")) && /s per tile/.test(await p.textContent("#engineNote")), "engine note reports the device and speed");
+    await p.click("#clearAll"); ok(await p.isVisible("#drop"), "Clear returns to the empty state");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.join(" | ") : "")); await c.close();
+  }
+
   if (!only || only === "svg") {
     console.log("\n# SVG Optimizer");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/svg", errs); await p.evaluate(() => localStorage.removeItem("ed-svg-v1")); await p.reload(); await p.waitForTimeout(600);

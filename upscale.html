@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Image Upscaler — free AI upscaling to 4× in your browser · eternldraft</title>
+<meta name="description" content="Upscale photos, art and screenshots 2×, 3× or 4× with Real-ESRGAN AI running on your device. Compare with a slider, zoom to 100%, batch a folder and export PNG, WebP or JPG. Nothing is uploaded.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/upscale">
+<meta property="og:title" content="Image Upscaler · eternldraft">
+<meta property="og:description" content="AI upscaling to 4× that runs on your device. Photo, Smooth and Art models, before/after slider, batch ZIP.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/upscale">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Background Remover</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/">Overview</a><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg">SVG</a><a href="/remove-bg">Cutout</a><a href="/upscale" aria-current="page">Upscale</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk title="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Upscale images">
+    <div class="stagebar">
+      <h1><small>16 / Photo · AI upscale</small>Image Upscaler</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="openBtn">Open images</button><button class="btn" id="copyBtn" disabled>Copy</button><button class="btn pri" id="dlBtn" disabled>Download PNG</button></div>
+    </div>
+    <div id="empty" class="svgempty">
+      <div class="drop big" id="drop" role="button" tabindex="0"><b>Drop images anywhere</b><span>or click to choose · paste with ⌘V / Ctrl V · do a whole batch at once</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="sample">Try a small sample</button><span class="help">The AI runs on your device. It downloads once (about 5 MB per model), then works offline.</span></div>
+    </div>
+    <div id="work" hidden>
+      <div class="upview" id="viewBox" data-view="wipe">
+        <img id="before" alt="" draggable="false"><div class="upafter" id="afterSlot"></div><div class="upcut" aria-hidden="true"><span>Before</span><span>After</span></div>
+        <div class="bgbusy upbusy" id="busy" hidden><span class="spin" aria-hidden="true"></span><span id="busyT"></span><progress id="bar" max="1" value="0" aria-label="Upscaling progress"></progress><button class="btn sm" id="cancelBtn">Stop</button></div>
+      </div>
+      <div id="cutRow"><input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare position: original on the left, upscaled on the right"></div>
+      <div class="svgbar">
+        <div class="seg" id="views" role="group" aria-label="Show"><button data-v="wipe">Slider</button><button data-v="before">Before</button><button data-v="after">After</button></div>
+        <div class="zoom" role="group" aria-label="Zoom"><button class="icon-btn" id="zoomOut" aria-label="Zoom out">−</button><output id="zoomV">Fit</output><button class="icon-btn" id="zoomIn" aria-label="Zoom in">+</button><button class="btn sm ghost" id="oneBtn" data-z="1">100%</button></div>
+        <span class="badge" id="check"></span><span class="mono" id="dims"></span>
+      </div>
+      <section class="pblock" aria-labelledby="hFiles"><div class="phead"><h2 id="hFiles">Images</h2><span class="help" id="total"></span><button class="btn sm ghost" id="addMore">Add more</button><button class="btn sm ghost" id="clearAll">Clear</button></div><ul class="flist" id="flist"></ul>
+        <div class="exgrid" id="batch"><button class="btn pri" id="zipBtn">Download all (ZIP)</button></div></section>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <p class="note"><span class="kbd">V</span> slider / before / after · <span class="kbd">+</span><span class="kbd">−</span><span class="kbd">0</span><span class="kbd">1</span> zoom (drag to pan, double-click for 100%) · <span class="kbd">C</span> copy · <span class="kbd">Esc</span> stop. Images never leave your device.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Settings">
+    <div class="sec">
+      <h2><span class="n">1</span>AI model</h2>
+      <div class="stack">
+        <div class="seg wide3" id="models" role="group" aria-label="AI model"></div>
+        <p class="help" id="modelNote" style="margin:0"></p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Size</h2>
+      <div class="stack">
+        <div class="seg wide3" id="scales" role="group" aria-label="Scale"><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button></div>
+        <p class="help mono" id="outDims" style="margin:0"></p>
+        <div class="row"><label for="strength">AI strength</label><input type="range" id="strength" min="0" max="100" step="5"><output class="v" id="strengthV"></output></div>
+        <p class="help" style="margin:0">Lower it if a result looks too smooth or painted: it blends back some of the original.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="fmt">Format</label><select id="fmt"><option value="png">PNG · lossless</option><option value="webp">WebP · smaller</option><option value="jpg">JPG · smallest</option></select></div>
+        <p class="help" style="margin:0">Images up to 2048 px on the long side, so results reach 8192 px. Transparent PNGs keep their transparency.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Engine</h2>
+      <div class="stack">
+        <div class="seg wide3" id="engines" role="group" aria-label="Engine"><button data-v="auto">Auto</button><button data-v="gpu">GPU</button><button data-v="cpu">CPU</button></div>
+        <p class="help" id="engineNote" style="margin:0"></p>
+      </div>
+    </div>
+    <p class="legal">AI by <a href="https://github.com/xinntao/Real-ESRGAN" target="_blank" rel="noopener">Real-ESRGAN</a> (BSD-3-Clause) on ONNX Runtime Web (MIT), running entirely on your device.</p>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/remove-bg">Background Remover</a><a href="/upscale">Image Upscaler</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="/vendor/models/NOTICE.md">U²-Net · MODNet (Apache-2.0)</a><a href="/vendor/onnxruntime/LICENSE">ONNX Runtime (MIT)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/upscaler.js"></script>
+</body></html>
