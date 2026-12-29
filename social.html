@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Social Resizer — every social media size from one image · eternldraft</title>
+<meta name="description" content="Resize one image to every Instagram, TikTok, YouTube, X, Facebook, LinkedIn and Pinterest size at once. Smart crops around the subject, drag to reframe, safe-zone guides and a ZIP of every size. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/social">
+<meta property="og:title" content="Social Resizer · eternldraft">
+<meta property="og:description" content="One image, every social size: smart crops, safe zones and a ZIP of every size.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/social">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Background Remover</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/" class="ovw">Overview</a><a href="/lab"><span class="wide-only">Geometry </span>Lab</a><a href="/holo">Holo Foil</a><a href="/motion">Motion</a><a href="/mockup">Mockups</a><a href="/media">Media</a><a href="/icons">Icons</a><a href="/gradients">Gradients</a><a href="/shots">Shots</a><a href="/palette">Palette</a><a href="/type">Type</a><a href="/patterns">Patterns</a><a href="/lower-thirds">Titles</a><a href="/svg">SVG</a><a href="/remove-bg">Cutout</a><a href="/upscale">Upscale</a><a href="/social" aria-current="page">Social</a><a href="/brand">Brand Kit</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk title="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Resize for social media">
+    <div class="stagebar">
+      <h1><small>17 / Social · every size</small>Social Resizer</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="openBtn">Open images</button><button class="btn pri" id="zipBtn" disabled>Download all (ZIP)</button></div>
+    </div>
+    <div id="empty" class="svgempty">
+      <div class="drop big" id="drop" role="button" tabindex="0"><b>Drop an image anywhere</b><span>or click to choose · paste with ⌘V / Ctrl V · add several to resize a whole set</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="sample">Try a sample photo</button><span class="help">Every size is made on your device. Nothing is uploaded.</span></div>
+    </div>
+    <div id="work" hidden>
+      <div class="svgbar"><span class="badge" id="count"></span><span class="mono" id="dims"></span>
+        <label class="srsafe"><input type="checkbox" id="safe"> Safe zones</label></div>
+      <div class="srcards" id="cards"></div>
+      <section class="pblock" id="files" aria-labelledby="hFiles" hidden><div class="phead"><h2 id="hFiles">Images</h2><span class="help" id="total"></span><button class="btn sm ghost" id="clearAll">Clear</button></div><ul class="flist" id="flist"></ul></section>
+      <p style="margin:10px 0 0"><button class="btn sm ghost" id="addMore">Add more images</button></p>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <p class="note">Drag a preview to reframe it · <span class="kbd">⌘</span> + scroll or <span class="kbd">+</span><span class="kbd">−</span> to zoom · double-click resets · <span class="kbd">S</span> safe zones · <span class="kbd">D</span> download all. Images never leave your device.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Settings">
+    <div class="sec">
+      <h2><span class="n">1</span>Sizes</h2>
+      <div class="stack">
+        <div class="srsel"><button class="btn sm ghost" id="selPop">Popular</button><button class="btn sm ghost" id="selAll">All</button><button class="btn sm ghost" id="selNone">None</button></div>
+        <div id="presets"></div>
+        <div class="srcustom"><input type="number" id="cw" min="16" max="8192" value="1920" aria-label="Custom width in pixels"><span>×</span><input type="number" id="ch" min="16" max="8192" value="1080" aria-label="Custom height in pixels"><input type="text" id="cname" placeholder="Name (optional)" aria-label="Custom size name"><button class="btn sm" id="cadd">Add</button></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Fit</h2>
+      <div class="stack">
+        <div class="seg wide3" id="fits" role="group" aria-label="How the image fills each size"><button data-v="crop">Fill &amp; crop</button><button data-v="blur">Fit · blur</button><button data-v="colour">Fit · colour</button></div>
+        <div class="row" id="padRow"><label for="pad">Margin</label><input type="range" id="pad" min="0" max="20" step="1"><output class="v" id="padV"></output></div>
+        <div id="colRow" class="bgsw"><div id="swatches" class="bgsw"></div><input type="color" id="bgCol" aria-label="Custom background colour"></div>
+        <p class="help" style="margin:0"><b>Fill &amp; crop</b> fills every frame edge to edge. <b>Fit</b> keeps the whole image, on a blurred copy of itself or a colour (A matches the photo’s edges).</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Focus</h2>
+      <div class="stack">
+        <div class="seg wide2" id="focusModes" role="group" aria-label="What the crops centre on"><button data-v="smart">Smart</button><button data-v="point">Point</button></div>
+        <figure class="srsrc" id="srcFig" hidden><img id="srcImg" alt="The source image: click to set the focus point"><span class="srdot" id="focusDot" hidden></span></figure>
+        <p class="help" id="pointHelp" style="margin:0"></p>
+        <button class="btn sm ghost" id="resetAll">Reset every card</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="fmt">Format</label><select id="fmt"><option value="jpg">JPG · best for photos</option><option value="png">PNG · lossless</option><option value="webp">WebP · smallest</option></select></div>
+        <div class="row" id="qRow"><label for="q">Quality</label><input type="range" id="q" min="50" max="100" step="1"><output class="v" id="qV"></output></div>
+        <p class="help" style="margin:0">Files are named by platform and size, e.g. <span class="mono">photo-instagram-story-reel-1080x1920.jpg</span>. Several images get a folder each in the ZIP.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <div class="fcols">
+    <div><h2>Tools</h2><a href="/lab">Geometry Lab</a><a href="/holo">Holo Foil Studio</a><a href="/motion">Motion Studio</a><a href="/mockup">Mockup Studio</a><a href="/media">Media Toolkit</a><a href="/icons">Icon Generator</a><a href="/gradients">Gradient Studio</a><a href="/shots">Screenshot Beautifier</a><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/patterns">Pattern Generator</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/svg">SVG Optimizer</a><a href="/remove-bg">Background Remover</a><a href="/upscale">Image Upscaler</a><a href="/social">Social Resizer</a><a href="/curves">Easing Curves</a><a href="/brand">Brand Kit</a></div>
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="/vendor/models/NOTICE.md">U²-Net · MODNet (Apache-2.0)</a><a href="/vendor/onnxruntime/LICENSE">ONNX Runtime (MIT)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/social-resizer.js"></script>
+</body></html>

@@ -269,6 +269,61 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.join(" | ") : "")); await c.close();
   }
 
+  if (!only || only === "social") {
+    console.log("\n# Social Resizer");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/social", errs); await p.evaluate(() => localStorage.removeItem("ed-social-v1")); await p.reload(); await p.waitForTimeout(600);
+    ok(await p.isVisible("#drop") && await p.isHidden("#work"), "empty state with a drop zone");
+    ok((await p.$$eval(".srchip", (x) => x.length)) === 21 && (await p.$$eval('.srchip[aria-pressed="true"]', (x) => x.length)) === 7, "21 presets, 7 popular ones on");
+    // a wide test image: plain grey with one bright red subject on the right third
+    const mk = (w, h, sx) => p.evaluate(([w, h, sx]) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "#9a9a9a"; x.fillRect(0, 0, w, h);
+      x.fillStyle = "#e01010"; x.beginPath(); x.arc(w * sx, h * 0.5, h * 0.18, 0, 7); x.fill(); x.fillStyle = "#fff"; x.fillRect(w * sx - h * 0.05, h * 0.45, h * 0.1, h * 0.1); return c.toDataURL("image/png").split(",")[1]; }, [w, h, sx]);
+    await p.setInputFiles("#fileIn", { name: "Wide Shot.png", mimeType: "image/png", buffer: Buffer.from(await mk(2400, 1000, 0.78), "base64") }); await p.waitForSelector("#cards canvas"); await p.waitForTimeout(400); await p.uncheck("#safe");
+    ok((await p.$$eval("#cards .srcard", (x) => x.length)) === 7, "one card per chosen size");
+    let f = await dl(p, '.srcard[data-id="ig-story"] [data-a="dl"]');
+    ok(f.name === "wide-shot-instagram-story-reel-1080x1920.jpg" && f.buf[0] === 0xff && f.buf[1] === 0xd8, `card download is a named JPG (${f.name})`);
+    // smart crop: the red subject must be centred-ish in the tall story crop
+    const red = (id) => p.evaluate((id) => { const v = document.querySelector(`.srcard[data-id="${id}"] canvas`), x = v.getContext("2d"), d = x.getImageData(0, 0, v.width, v.height).data; let sx = 0, n = 0;
+      for (let y = 0; y < v.height; y += 2) for (let i = 0; i < v.width; i += 2) { const k = (y * v.width + i) * 4; if (d[k] > 180 && d[k + 1] < 80) { sx += i; n++; } } return n ? sx / n / v.width : -1; }, id);
+    const r1 = await red("ig-story"); ok(r1 > 0.3 && r1 < 0.7, `smart crop keeps the subject in the story frame (x ${r1.toFixed(2)})`);
+    await p.click('#focusModes [data-v="point"]'); await p.waitForTimeout(150); const fig = await p.$("#srcImg"), bb = await fig.boundingBox();
+    await p.mouse.click(bb.x + bb.width * 0.05, bb.y + bb.height / 2); await p.waitForTimeout(200);
+    ok((await red("ig-story")) === -1, "a focus point on the left moves every crop there");
+    await p.click('#focusModes [data-v="smart"]'); await p.waitForTimeout(150);
+    // drag a card to reframe it, then reset
+    const cv = await p.$('.srcard[data-id="ig-square"] canvas'), cb = await cv.boundingBox(); const before = await red("ig-square");
+    await p.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2); await p.mouse.down(); await p.mouse.move(cb.x + cb.width / 2 + 60, cb.y + cb.height / 2, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(150);
+    const after = await red("ig-square"); ok(after > before + 0.1 && await p.isVisible('.srcard[data-id="ig-square"] [data-a="reset"]'), `dragging reframes one card (${before.toFixed(2)} → ${after.toFixed(2)})`);
+    await p.focus('.srcard[data-id="ig-square"] canvas'); await p.keyboard.press("0"); await p.waitForTimeout(150);
+    ok(Math.abs((await red("ig-square")) - before) < 0.02 && await p.isHidden('.srcard[data-id="ig-square"] [data-a="reset"]'), "0 resets the card to the smart crop");
+    await p.keyboard.press("+"); await p.waitForTimeout(150); ok(await p.isVisible('.srcard[data-id="ig-square"] [data-a="reset"]'), "+ zooms the focused card");
+    // presets + custom
+    await p.click('.srchip[data-id="yt-banner"]'); await p.waitForTimeout(150); ok(await p.isVisible('.srcard[data-id="yt-banner"]'), "turning on a preset adds its card");
+    await p.fill("#cw", "1000"); await p.fill("#ch", "400"); await p.fill("#cname", "Email header"); await p.click("#cadd"); await p.waitForTimeout(150);
+    ok(await p.isVisible('.srcard[data-id="c-1000x400"]') && /Email header/.test(await p.textContent('.srcard[data-id="c-1000x400"]')), "custom sizes become cards");
+    ok(await p.isVisible('.srcard[data-id="yt-banner"] .srwarn a'), "warns when a size enlarges the photo, linking to the upscaler");
+    // fit modes
+    await p.click('#fits [data-v="colour"]'); await p.click('#swatches [data-c="#000000"]'); await p.waitForTimeout(200);
+    const corner = await p.evaluate(() => { const v = document.querySelector('.srcard[data-id="ig-story"] canvas'); return [...v.getContext("2d").getImageData(v.width / 2, 2, 1, 1).data]; });
+    ok(corner[0] < 10 && corner[1] < 10, `Fit · colour fills around the image (${corner.slice(0, 3)})`);
+    await p.click('#fits [data-v="blur"]'); await p.waitForTimeout(200); ok(await p.isVisible("#padRow") && await p.isHidden("#colRow"), "Fit · blur shows margin, hides colours");
+    await p.click('#fits [data-v="crop"]');
+    // safe zones never reach the export
+    const sp = () => p.evaluate(() => { const v = document.querySelector('.srcard[data-id="ig-story"] canvas'), d = v.getContext("2d").getImageData(v.width / 2, Math.round(v.height * 0.05), 1, 1).data; return d[0] - d[2]; });
+    await p.locator("body").click({ position: { x: 5, y: 300 } }); const s1 = await sp(); await p.keyboard.press("s"); await p.waitForTimeout(150); const s2 = await sp(); ok(s2 > s1 + 8, `S toggles the safe-zone overlay (${s1} → ${s2})`);
+    // ZIP of everything, PNG
+    await p.selectOption("#fmt", "png"); ok(await p.isHidden("#qRow"), "PNG hides quality");
+    f = await dl(p, "#zipBtn", 60000); ok(f.name === "wide-shot-sizes.zip" && f.buf.readUInt32LE(0) === 0x04034b50, `ZIP downloads (${f.name}, ${(f.size / 1e6).toFixed(1)} MB)`);
+    const names = []; for (let i = 0; i < f.buf.length - 30; ) { if (f.buf.readUInt32LE(i) !== 0x04034b50) break; const nl = f.buf.readUInt16LE(i + 26), xl = f.buf.readUInt16LE(i + 28), sz = f.buf.readUInt32LE(i + 18), nm = f.buf.subarray(i + 30, i + 30 + nl).toString(); names.push(nm);
+      if (nm.includes("youtube-channel-banner")) { const d = f.buf.subarray(i + 30 + nl + xl); ok(d.readUInt32BE(16) === 2560 && d.readUInt32BE(20) === 1440, "banner is exported at full 2560 × 1440"); } i += 30 + nl + xl + sz; }
+    ok(names.length === 9 && names.every((n) => n.endsWith(".png")) && names.includes("wide-shot-email-header-1000x400.png".replace("email-header", "custom-email-header")), `ZIP has all 9 sizes (${names.length})`);
+    // two images → a folder each
+    await p.setInputFiles("#fileIn", { name: "tall.png", mimeType: "image/png", buffer: Buffer.from(await mk(800, 1600, 0.5), "base64") }); await p.waitForTimeout(400);
+    ok(await p.isVisible("#files") && (await p.$$eval("#flist li", (x) => x.length)) === 2, "a second image joins the list");
+    f = await dl(p, "#zipBtn", 60000); ok(f.name === "social-sizes.zip" && f.buf.includes("wide-shot/") && f.buf.includes("tall/"), "several images get a folder each");
+    await p.click("#clearAll"); ok(await p.isVisible("#drop"), "Clear returns to the empty state");
+    ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.join(" | ") : "")); await c.close();
+  }
+
   if (!only || only === "svg") {
     console.log("\n# SVG Optimizer");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/svg", errs); await p.evaluate(() => localStorage.removeItem("ed-svg-v1")); await p.reload(); await p.waitForTimeout(600);
