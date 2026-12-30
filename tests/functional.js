@@ -471,6 +471,26 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(/^import Svg, \{ Circle, Path, Rect \} from "react-native-svg";/.test(code) && /<Circle [^>]*fill="#00f"/.test(code) && /strokeWidth="2"/.test(code) && !/style=/.test(code), "React Native component: imports, camelCase, styles as props");
     await p.selectOption("#fmt", "svg"); await p.click('#codeTabs [data-v="src"]'); await p.fill("#srcEdit", two.replace('r="30"', 'r="45"')); await p.waitForTimeout(900); await p.click('#codeTabs [data-v="out"]');
     ok(/r="45"/.test(await p.textContent("#code")), "editing the source re-optimises live");
+    // Simplify: a jittery traced circle and square (hundreds of points) collapse to a few nodes, the outline stays put
+    {
+      const q = await page(c, B + "/svg", errs); let sd = 7; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647 - 0.5);
+      const circ = Array.from({ length: 360 }, (_, i) => { const a = (i / 360) * 2 * Math.PI; return [60 + 40 * Math.cos(a) + rn() * 0.3, 60 + 40 * Math.sin(a) + rn() * 0.3]; });
+      const sq = [...Array(150)].map((_, i) => [140 + i * 0.4, 20 + rn() * 0.2]).concat([...Array(150)].map((_, i) => [200 + rn() * 0.2, 20 + i * 0.4]), [...Array(150)].map((_, i) => [200 - i * 0.4, 80 + rn() * 0.2]), [...Array(150)].map((_, i) => [140 + rn() * 0.2, 80 - i * 0.4]));
+      const P = (pts) => "M" + pts.map((v) => v.map((n) => n.toFixed(3)).join(" ")).join("L") + "Z";
+      const traced = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120"><path fill="#1d4ed8" d="${P(circ)}"/><path fill="#e11d48" d="${P(sq)}"/><path fill="none" stroke="#000" d="M10 110h20"/></svg>`;
+      await q.fill("#pasteIn", traced); await q.click("#pasteBtn"); await q.waitForFunction(() => /identical|differ/.test(document.querySelector("#check").textContent), null, { timeout: 15000 });
+      const nodes = () => q.evaluate(() => [...document.querySelector("#code").textContent.matchAll(/\sd="([^"]*)"/g)].map((m) => Math.round((m[1].match(/-?(?:\d*\.\d+|\d+)(?:e[-+]?\d+)?/gi) || []).length / 2)));
+      const n0 = await nodes(); ok(await q.$eval("#simplifyV", (e) => e.textContent) === "Off" && n0[0] > 300, `Simplify starts off (${n0[0]} points in the traced circle)`);
+      await q.fill("#simplify", "5"); await q.waitForFunction(() => /nodes/.test(document.querySelector("#stats").textContent) && /identical|differ|moved/.test(document.querySelector("#check").textContent), null, { timeout: 15000 });
+      const n1 = await nodes(), st = await q.$eval("#stats", (e) => e.textContent), ck = await q.$eval("#check", (e) => e.textContent);
+      ok(n1[0] <= 30 && n1[1] <= 6 && n1[2] === n0[2], `circle and square rebuilt with few nodes, the clean stroke untouched (${n1.join(", ")} points · ${st.match(/nodes [^·]*/)[0].trim()})`);
+      const pm = /([\d.]+)% of pixels/.exec(ck); ok(/identical/i.test(ck) || (pm && +pm[1] < 3), `the shapes barely move (${ck})`);
+      const sq1 = await q.evaluate(() => [...document.querySelector("#code").textContent.matchAll(/\sd="([^"]*)"/g)][1][1]);
+      ok(!/[csq]/i.test(sq1), `the square stays straight-edged with sharp corners (${sq1})`);
+      ok(JSON.parse(await q.evaluate(() => localStorage.getItem("ed-svg-v1"))).simplify === 5, "Simplify level is remembered");
+      await q.fill("#simplify", "0"); await q.waitForTimeout(600); ok((await nodes())[0] === n0[0], "turning it off restores the original paths");
+      await q.close();
+    }
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
     await c.close();
   }

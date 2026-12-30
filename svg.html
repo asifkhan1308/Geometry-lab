@@ -62,6 +62,8 @@
       <div class="stack">
         <div class="row"><label for="precision">Precision</label><input type="range" id="precision" min="0" max="6" step="1"><output class="v" id="precisionV"></output></div>
         <p class="help" style="margin:0">Decimal places kept in coordinates. 2–3 is invisible for icons; raise it if the check below the preview finds differences.</p>
+        <div class="row"><label for="simplify">Simplify</label><input type="range" id="simplify" min="0" max="10" step="1" aria-describedby="simplifyHelp"><output class="v" id="simplifyV"></output></div>
+        <p class="help" id="simplifyHelp" style="margin:0">Rebuilds traced or hand-drawn paths with far fewer points. Corners stay sharp; clean paths are left as they are.</p>
         <div id="opts" class="stack svgopts"></div>
       </div>
     </div>

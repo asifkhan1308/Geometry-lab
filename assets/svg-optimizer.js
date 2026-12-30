@@ -4,6 +4,7 @@
 const { $, $$, toast, copy, download, command, shortcut } = window.ED;
 const KEY = "ed-svg-v1";
 let svgo = null;
+import { simplifySvg } from "/assets/svg-simplify.js";
 const loadSvgo = () => (svgo ??= import("/vendor/svgo/svgo.browser.js"));
 
 // ================================================================== settings
@@ -19,7 +20,7 @@ const OPTS = [
   ["removeXlink", "Modern href", "Replaces xlink:href with href (all current browsers)", true],
   ["pretty", "Pretty print", "Indented, readable output (larger)", false],
 ];
-const DEF = { precision: 3, ...Object.fromEntries(OPTS.map(([k, , , v]) => [k, v])), bg: "checker", fmt: "svg", view: "side", pngScale: 2, pngWhite: false };
+const DEF = { precision: 3, simplify: 0, ...Object.fromEntries(OPTS.map(([k, , , v]) => [k, v])), bg: "checker", fmt: "svg", view: "side", pngScale: 2, pngWhite: false };
 let S = { ...DEF }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -84,7 +85,8 @@ async function add(name, src) {
 }
 async function run(f) {
   const { optimize } = await loadSvgo();
-  f.pre = recolour(f.src);
+  f.pre = recolour(f.src); f.simp = null;
+  if (S.simplify > 0) { const r = simplifySvg(f.pre, S.simplify); f.pre = r.svg; f.simp = r; }
   try { f.out = optimize(f.pre, config(f.name, f.pre)).data; f.err = null; } catch (e) { f.out = null; f.err = e.message?.split("\n")[0] || String(e); }
   [f.gz0, f.gz1] = await Promise.all([gz(f.src), f.out ? gz(f.out) : null]); f.diff = undefined;
 }
@@ -192,7 +194,7 @@ async function show(keepSrc = false) {
   const v = (s) => (OUTLINED ? outline(look(s)) : look(s));
   const A = u(v(f.src)), B = f.out ? u(v(f.out)) : "";
   $("#imgA").src = A; $("#imgB").src = B; $("#wA").src = A; $("#wB").src = B;
-  if (f.out) { const a = stats(f.src), b = stats(f.out); $("#stats").textContent = `${a.el} → ${b.el} elements` + (a.pts ? ` · ≈${a.pts.toLocaleString()} → ${b.pts.toLocaleString()} points` : ""); } else $("#stats").textContent = "";
+  if (f.out) { const a = stats(f.src), b = stats(f.out); $("#stats").textContent = `${a.el} → ${b.el} elements` + (a.pts ? ` · ≈${a.pts.toLocaleString()} → ${b.pts.toLocaleString()} points` : "") + (f.simp && f.simp.before ? ` · nodes ${f.simp.before.toLocaleString()} → ${f.simp.after.toLocaleString()}` : ""); } else $("#stats").textContent = "";
   if (!keepSrc) $("#srcEdit").value = f.src;
   const nSym = (f.src.match(/<symbol[\s>]/gi) || []).length; $("#spriteNote").hidden = !nSym; $("#spriteNote").textContent = nSym ? `Sprite · ${nSym} symbol${nSym > 1 ? "s" : ""} — IDs and unused symbols are kept` : "";
   const s0 = bytes(f.src), s1 = f.out ? bytes(f.out) : s0;
@@ -205,7 +207,7 @@ async function show(keepSrc = false) {
   if (!d) { $("#check").textContent = ""; return; }
   if (d.fail) { $("#check").textContent = "Couldn’t compare (uses external files or fonts)"; return; }
   if (d.size) { $("#check").className = "badge bad"; $("#check").textContent = "Size changed — keep width/height if you need a fixed size"; return; }
-  $("#check").className = "badge " + (d.p < 0.005 ? "good" : "bad"); $("#check").textContent = d.p < 0.005 ? (d.p ? `Looks identical (${(d.p * 100).toFixed(2)}% pixels shifted)` : "Pixel-identical") : `${(d.p * 100).toFixed(1)}% of pixels differ — raise precision`;
+  $("#check").className = "badge " + (d.p < 0.005 ? "good" : S.simplify > 0 ? "" : "bad"); $("#check").textContent = d.p < 0.005 ? (d.p ? `Looks identical (${(d.p * 100).toFixed(2)}% pixels shifted)` : "Pixel-identical") : S.simplify > 0 ? `Simplified · ${(d.p * 100).toFixed(1)}% of pixels moved — lower Simplify for a closer match` : `${(d.p * 100).toFixed(1)}% of pixels differ — raise precision`;
   if (COLMAP.size && f.pre !== f.src) $("#check").textContent += " · recoloured";
 }
 
@@ -214,11 +216,13 @@ const h = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&
 $("#opts").innerHTML = OPTS.map(([k, label, help]) => `<label class="row sw" title="${h(help)}"><span>${h(label)}<small>${h(help)}</small></span><input type="checkbox" id="o-${k}"></label>`).join("");
 for (const [k] of OPTS) $("#o-" + k).addEventListener("change", (e) => { S[k] = e.target.checked; save(); rerun(); });
 $("#precision").addEventListener("input", (e) => { S.precision = +e.target.value; $("#precisionV").textContent = S.precision; save(); rerun(); });
+const simpLabel = () => ($("#simplifyV").textContent = S.simplify ? String(S.simplify) : "Off");
+$("#simplify").addEventListener("input", (e) => { S.simplify = +e.target.value; simpLabel(); save(); rerun(); });
 $("#fmt").innerHTML = Object.entries(FMTS).map(([k, [n]]) => `<option value="${k}">${h(n)}</option>`).join("");
 $("#fmt").addEventListener("change", (e) => { S.fmt = e.target.value; save(); show(); });
 $$("#bgs button").forEach((b) => b.addEventListener("click", () => { S.bg = b.dataset.v; save(); syncBg(); }));
 function syncBg() { $$("#bgs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === S.bg))); $$(".svgpv").forEach((el) => (el.dataset.bg = S.bg)); }
-function sync() { for (const [k] of OPTS) $("#o-" + k).checked = !!S[k]; $("#precision").value = String(S.precision); $("#precisionV").textContent = S.precision; $("#fmt").value = S.fmt; syncBg(); }
+function sync() { for (const [k] of OPTS) $("#o-" + k).checked = !!S[k]; $("#precision").value = String(S.precision); $("#precisionV").textContent = S.precision; $("#simplify").value = String(S.simplify); simpLabel(); $("#fmt").value = S.fmt; syncBg(); }
 
 const readFiles = async (list) => { for (const file of list) { if (file.type && !/svg|xml|text/.test(file.type) && !/\.svg$/i.test(file.name)) { toast(`${file.name} isn’t an SVG`); continue; } await add(file.name, await file.text()); } };
 $("#drop").addEventListener("click", () => $("#fileIn").click()); $("#drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#fileIn").click(); } });

@@ -209,7 +209,7 @@ body.svg-over .stage{outline:3px dashed var(--accent);outline-offset:-6px;border
 .pastebox{display:grid;gap:8px}.pastebox textarea,.svgcode{font:12px/1.55 var(--mono,ui-monospace,monospace)}.pastebox textarea{width:100%;resize:vertical}
 .svgcmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .svgpv{margin:0;display:grid;gap:8px;min-width:0}.svgpv figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--ink3)}.svgpv figcaption b{color:var(--ink)}
-.save{color:#1a7f37;font-style:normal;font-weight:600}[data-theme=dark] .save{color:#30d158}
+.save{color:#116329;font-style:normal;font-weight:600}[data-theme=dark] .save{color:#30d158}
 .svgbox{aspect-ratio:4/3;max-height:340px;min-width:0;border-radius:14px;display:grid;place-items:center;padding:24px;box-shadow:inset 0 0 0 1px var(--line);background:repeating-conic-gradient(#e4e4e8 0 25%,#fff 0 50%) 0 0/16px 16px}
 .svgpv[data-bg=light] .svgbox{background:#fff}.svgpv[data-bg=dark] .svgbox{background:#1c1c1e}
 .svgbox img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}.svgbox{overflow:hidden}
