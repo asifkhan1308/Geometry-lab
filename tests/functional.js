@@ -395,6 +395,88 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
     await c.close();
   }
+  if (!only || only === "lut") {
+    console.log("\n# LUT Studio");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/lut", errs); await p.evaluate(() => localStorage.removeItem("ed-lut-v1")); await p.reload(); await p.waitForTimeout(500);
+    ok(await p.isVisible("#drop") && await p.isHidden("#work"), "empty state with a drop zone");
+    // a test card: grey ramp on top, pure colour patches below
+    const card = await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 640; c.height = 400; const x = c.getContext("2d"); for (let i = 0; i < 640; i++) { const v = Math.round((i / 639) * 255); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(i, 0, 1, 200); }
+      ["#d83a2f", "#e8a33c", "#3fae4a", "#2a7fd6", "#c98d6b"].forEach((col, i) => { x.fillStyle = col; x.fillRect(i * 128, 200, 128, 200); }); return c.toDataURL("image/png").split(",")[1]; });
+    await p.setInputFiles("#fileIn", { name: "Test Card.png", mimeType: "image/png", buffer: Buffer.from(card, "base64") }); await p.waitForSelector("#work:not([hidden])"); await p.waitForTimeout(700);
+    // read the graded preview at a point given as a fraction of the image
+    const px = (fx, fy) => p.evaluate(([fx, fy]) => { const cv = document.getElementById("gl"), gl = cv.getContext("webgl2"), d = new Uint8Array(4); gl.readPixels(Math.round(fx * (cv.width - 1)), Math.round((1 - fy) * (cv.height - 1)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, d); return [...d.slice(0, 3)]; }, [fx, fy]);
+    const g0 = await px(0.5, 0.25); ok(Math.abs(g0[0] - 128) < 4 && Math.abs(g0[1] - g0[2]) < 3, `untouched grade shows the photo unchanged (mid grey ${g0})`);
+    ok((await p.$$eval("#looks .lutlook", (x) => x.length)) === 19 && (await p.$$eval("#looks canvas", (cs) => cs.filter((c) => c.getContext("2d").getImageData(60, 40, 1, 1).data[3] > 0).length)) >= 19, "18 looks plus Original, each with a rendered thumbnail");
+    // exposure brightens, slider double-click resets
+    await p.fill("#s-exposure", "1"); await p.dispatchEvent("#s-exposure", "input"); await p.waitForTimeout(400);
+    const g1 = await px(0.5, 0.25); ok(g1[0] > g0[0] + 30, `exposure +1 brightens (${g0[0]} → ${g1[0]})`);
+    await p.dblclick("#s-exposure"); await p.waitForTimeout(400); ok(Math.abs((await px(0.5, 0.25))[0] - g0[0]) < 3 && (await p.inputValue("#s-exposure")) === "0", "double-clicking a slider resets it");
+    await p.fill("#s-temp", "60"); await p.dispatchEvent("#s-temp", "input"); await p.waitForTimeout(400); const w = await px(0.5, 0.25); ok(w[0] > w[2] + 15, `temperature warms the greys (${w})`);
+    await p.keyboard.press(process.platform === "darwin" ? "Meta+z" : "Control+z"); await p.waitForTimeout(400); const u = await px(0.5, 0.25); ok(Math.abs(u[0] - u[2]) < 4, `⌘Z undoes (${u})`);
+    await p.fill("#s-mono", "100"); await p.dispatchEvent("#s-mono", "input"); await p.waitForTimeout(400); const m = await px(0.1, 0.75); ok(Math.abs(m[0] - m[1]) < 3 && Math.abs(m[1] - m[2]) < 3, `black & white removes colour (red patch → ${m})`);
+    await p.click("#resetBtn"); await p.waitForTimeout(400);
+    // looks
+    await p.click('.lutlook[data-n="Noir"]'); await p.waitForTimeout(500); const n = await px(0.1, 0.75); ok(Math.abs(n[0] - n[2]) < 3 && (await p.getAttribute('.lutlook[data-n="Noir"]', "aria-pressed")) === "true", `a look applies and is marked (Noir: ${n})`);
+    await p.fill("#s-strength", "0"); await p.dispatchEvent("#s-strength", "input"); await p.waitForTimeout(400); const s0 = await px(0.1, 0.75); ok(s0[0] > s0[2] + 60, `strength 0 shows the original (${s0})`);
+    await p.fill("#s-strength", "100"); await p.dispatchEvent("#s-strength", "input");
+    await p.click('.lutlook[data-n="Teal & Orange"]'); await p.waitForTimeout(500); const to = await px(0.08, 0.25); ok(to[2] > to[0] + 4, `Teal & Orange tints the shadows teal (${to})`);
+    // wheels: drag the shadows puck toward blue
+    await p.click("#resetBtn"); await p.waitForTimeout(300); await p.locator('.lutwheel[data-k="lift"] .lwdisc').scrollIntoViewIfNeeded(); const disc = await (await p.$('.lutwheel[data-k="lift"] .lwdisc')).boundingBox();
+    await p.mouse.click(disc.x + disc.width * 0.35, disc.y + disc.height * 0.9); await p.waitForTimeout(400); const lw = await px(0.1, 0.25); ok(lw[2] > lw[0] + 8, `shadows wheel tints dark tones (${lw})`);
+    await p.focus('.lutwheel[data-k="lift"] .lwdisc'); await p.keyboard.press("Home"); await p.waitForTimeout(400); const lw2 = await px(0.1, 0.25); ok(Math.abs(lw2[0] - lw2[2]) < 3 && (await p.getAttribute('.lutwheel[data-k="lift"] .lwdisc', "aria-valuetext")) === "neutral", "Home resets a wheel from the keyboard");
+    // curves: Invert preset on RGB
+    await p.click('#curvePre [data-c="inv"]'); await p.waitForTimeout(400); const iv = await px(0.95, 0.25); ok(iv[0] < 30, `curve presets apply (Invert: white → ${iv[0]})`);
+    await p.click('#curvePre [data-c="lin"]'); await p.locator("#curve").scrollIntoViewIfNeeded(); const cb = await (await p.$("#curve")).boundingBox(); await p.mouse.click(cb.x + cb.width * 0.5, cb.y + cb.height * 0.25); await p.waitForTimeout(400);
+    const cu = await px(0.5, 0.25); ok(cu[0] > 150, `clicking the curve adds a point that lifts the mids (${cu[0]})`);
+    await p.click('#curvePre [data-c="lin"]'); await p.waitForTimeout(300);
+    // mixer: desaturate blue only
+    await p.click('#bands [aria-label="Blue"]'); await p.fill("#m-s", "-100"); await p.dispatchEvent("#m-s", "input"); await p.waitForTimeout(400);
+    const bl = await px(0.7, 0.75), rd = await px(0.1, 0.75); ok(Math.max(...bl) - Math.min(...bl) < 40 && rd[0] - rd[2] > 100 && await p.$eval('#bands [aria-label="Blue"]', (b) => b.classList.contains("on")), `colour mixer changes only its band (blue ${bl}, red ${rd})`);
+    await p.click("#resetBtn"); await p.waitForTimeout(300);
+    // compare
+    await p.click('.lutlook[data-n="Noir"]'); await p.waitForTimeout(400); await p.keyboard.press("c"); await p.waitForTimeout(300);
+    const left = await px(0.1, 0.75), right = await px(0.7, 0.75); ok(left[0] > left[2] + 60 && Math.abs(right[0] - right[2]) < 4 && await p.isVisible("#split"), `C shows a before / after split (${left} | ${right})`);
+    await p.keyboard.press("c");
+    // .cube export → parse → matches the preview
+    let f = await dl(p, "#lutBtn"); const txt = f.buf.toString();
+    ok(f.name === "noir-33.cube" && /LUT_3D_SIZE 33/.test(txt) && txt.trim().split("\n").filter((l) => /^[\d.]+ [\d.]+ [\d.]+$/.test(l)).length === 33 ** 3, `.cube downloads with 33³ entries (${f.name})`);
+    const rows = txt.trim().split("\n").filter((l) => /^[\d.]+ [\d.]+ [\d.]+$/.test(l)); const at = (r, g, bb) => rows[r + g * 33 + bb * 1089].split(" ").map(Number);
+    ok(at(0, 0, 0)[0] < 0.05 && at(32, 32, 32)[0] > 0.9 && Math.abs(at(32, 0, 0)[0] - at(32, 0, 0)[2]) < 0.01, "the .cube is ordered red-fastest and holds the look (red → grey in Noir)");
+    await p.selectOption("#lutSize", "17"); f = await dl(p, "#lutBtn2"); ok(/LUT_3D_SIZE 17/.test(f.buf.toString()) && f.name === "noir-17.cube", "LUT size 17 is honoured");
+    await p.click('#lutFmt [data-v="hald"]'); f = await dl(p, "#lutBtn2"); ok(f.name === "noir-hald8.png" && f.buf.readUInt32BE(16) === 512 && f.buf.readUInt32BE(20) === 512, "Hald CLUT PNG is 512 × 512");
+    const hald = f.buf; await p.click('#lutFmt [data-v="cube"]');
+    // import: the exported Hald brings Noir back on a fresh grade
+    await p.click("#resetBtn"); await p.waitForTimeout(300); await p.setInputFiles("#lutIn", { name: "noir-hald8.png", mimeType: "image/png", buffer: hald }); await p.waitForTimeout(600);
+    const im = await px(0.1, 0.75); ok(Math.abs(im[0] - im[2]) < 5 && /64³/.test(await p.textContent("#impName")), `importing a Hald CLUT applies it (${im})`);
+    await p.click("#impX"); await p.waitForTimeout(400);
+    await p.setInputFiles("#lutIn", { name: "warm.cube", mimeType: "text/plain", buffer: Buffer.from('TITLE "warm"\nLUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 0.6\n1 0 0.6\n0 1 0.6\n1 1 0.6\n') }); await p.waitForTimeout(500);
+    const wc = await px(0.5, 0.25); ok(wc[0] > wc[2] + 20 && await p.isVisible("#impRow"), `importing a .cube applies it with an amount (${wc})`);
+    await p.fill("#c-imp", "0"); await p.dispatchEvent("#c-imp", "input"); await p.waitForTimeout(400); const w0 = await px(0.5, 0.25); ok(Math.abs(w0[0] - w0[2]) < 4, "import amount 0 removes its effect");
+    await p.click("#impX"); await p.setInputFiles("#lutIn", { name: "bad.cube", mimeType: "text/plain", buffer: Buffer.from("hello") }); await p.waitForTimeout(300); ok(/isn’t a LUT/.test(await p.textContent("body")), "a broken .cube explains itself");
+    // match a warm reference
+    const ref = await p.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, "#40200a"); g.addColorStop(1, "#ffcf8a"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c.toDataURL("image/png").split(",")[1]; });
+    await p.setInputFiles("#refIn", { name: "sunset.png", mimeType: "image/png", buffer: Buffer.from(ref, "base64") }); await p.waitForTimeout(600);
+    const mt = await px(0.5, 0.25); ok(mt[0] > mt[2] + 25 && await p.isVisible("#refChip"), `Match moves the colours toward the reference (${mt})`);
+    await p.click("#refX"); await p.waitForTimeout(400);
+    // finishing: vignette only in the photo, not the LUT
+    await p.fill("#f-vig", "100"); await p.dispatchEvent("#f-vig", "input"); await p.waitForTimeout(400); const corner = await px(0.99, 0.01); ok(corner[0] < 200, `vignette darkens the corners (${corner})`);
+    // save a look, persist
+    await p.fill("#s-contrast", "40"); await p.dispatchEvent("#s-contrast", "input"); await p.fill("#lookName", "Client A"); await p.click("#saveLook"); await p.waitForTimeout(300);
+    ok(await p.isVisible('.lutlook.mine[data-n="Client A"]'), "saving a look adds it to the grid");
+    // image export at full size
+    await p.selectOption("#imgFmt", "png"); f = await dl(p, "#imgBtn"); ok(f.name === "Test Card-client-a.png" && f.buf.readUInt32BE(16) === 640 && f.buf.readUInt32BE(20) === 400, `graded photo downloads at full size (${f.name})`);
+    await p.reload(); await p.waitForTimeout(600);
+    ok(await p.isVisible('.lutlook.mine[data-n="Client A"]') && (await p.inputValue("#s-contrast")) === "40" && (await p.inputValue("#f-vig")) === "100" && (await p.inputValue("#lutSize")) === "17", "grade, saved looks and export settings survive a reload");
+    await p.click('.lutlook.mine[data-n="Client A"] .lutdel'); await p.waitForTimeout(200); ok(!(await p.$('.lutlook.mine')), "a saved look can be deleted");
+    // video: grade and export
+    await p.setInputFiles("#fileIn", path.join(root, "assets/captions-sample.mp4")); await p.waitForSelector("#trans:not([hidden])", { timeout: 15000 }); await p.waitForTimeout(800);
+    ok(await p.isVisible("#vidBtn") && await p.isVisible("#vfmt") && (await p.textContent("#imgBtn")) === "Download this frame", "a video adds transport and video export");
+    await p.click('.lutlook[data-n="Noir"]'); await p.click('#vfmt [data-v="webm"]'); const t0 = Date.now(); f = await dl(p, "#vidBtn", 180000);
+    ok(f.name === "captions-sample-noir.webm" && f.buf.readUInt32BE(0) === 0x1a45dfa3 && f.size > 100000, `graded video exports (${(f.size / 1e6).toFixed(1)} MB in ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    ok(errs.length === 0, "no console errors" + (errs.length ? ": " + errs.join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "svg") {
     console.log("\n# SVG Optimizer");
     const c = await ctx(b); const errs = []; const p = await page(c, B + "/svg", errs); await p.evaluate(() => localStorage.removeItem("ed-svg-v1")); await p.reload(); await p.waitForTimeout(600);
