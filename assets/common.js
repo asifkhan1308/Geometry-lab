@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / F / M / O / T / I / G / S / K / Y / X / N / V / R / U / A / W / E / B", "Go to Overview, Lab, Foil, Motion, Mockups, Media Toolkit, Icons, Gradients, Shots, Palette, Type, Patterns, Lower Thirds, SVG Optimizer, Background Remover, Image Upscaler, Social Resizer, Video Captions, LUT Studio, Brand Kit"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / B / F / X / G / O / K / Y / I / V / S / R / U / E / A / T / M / W / N / C / Z", "Go to Overview, Geometry Lab, Brand Kit, Holo Foil Studio, Pattern Generator, Gradient Studio, Mockup Studio, Palette Lab, Type Scale, Icon Generator, SVG Optimizer, Screenshot Beautifier, Background Remover, Image Upscaler, LUT Studio, Social Resizer, Media Toolkit, Motion Studio, Video Captions, Lower Thirds & Captions, Easing Curves, All tools"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -94,28 +94,29 @@
 
   // ------------------------------------------------------------ ⌘K command palette
   const PAGES = [
-    { t: "Overview", d: "All tools", i: "◎", go: "/", k: "home studio start" },
-    { t: "Geometry Lab", d: "Sacred geometry, logos and patterns", i: "⬡", go: "/lab", k: "geometry logo pattern grid vector svg" },
-    { t: "Holo Foil Studio", d: "Holographic foil cards and objects", i: "✦", go: "/holo", k: "foil holographic 3d card emboss render video" },
-    { t: "Motion Studio", d: "Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
-    { t: "Mockup Studio", d: "Your design on phones, laptops, posters, mugs — PNG and video", i: "▣", go: "/mockup", k: "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance" },
-    { t: "Media Toolkit", d: "Compress, convert, resize and crop images and video; GIFs, frames, audio", i: "▤", go: "/media", k: "compress image converter resize webp avif jpg png heic optimize social crop video trim mp4 gif frames audio extract tinypng handbrake" },
-    { t: "Social Resizer", d: "Every Instagram, TikTok, YouTube, X and LinkedIn size from one image", i: "▦", go: "/social", k: "social resize resizer sizes instagram story reel tiktok youtube thumbnail banner x twitter header linkedin facebook cover pinterest crop open graph" },
-    { t: "LUT Studio", d: "Colour-grade photos and video, export the look as a .cube LUT for any editor", i: "◑", go: "/lut", k: "lut luts cube 3d lut color colour grade grading film look preset filter premiere resolve davinci final cut capcut lumetri hald teal orange curves wheels" },
-    { t: "Video Captions", d: "Auto subtitles with Whisper, animated word-by-word styles, SRT/VTT and burn-in", i: "❝", go: "/captions", k: "captions subtitles subtitle srt vtt transcribe transcription whisper speech to text auto captions burn in hardcode karaoke tiktok reels shorts" },
-    { t: "Image Upscaler", d: "Enlarge photos and art 2×–4× with on-device AI", i: "⤢", go: "/upscale", k: "upscale upscaler enlarge resize bigger super resolution esrgan sharpen hd 4k photo ai" },
-    { t: "Background Remover", d: "Cut out people, products and pets with on-device AI", i: "✂︎", go: "/remove-bg", k: "remove background bg cutout cut out transparent png erase mask product photo portrait sticker ai" },
-    { t: "SVG Optimizer", d: "Minify SVGs with SVGO, convert to React, Vue, data URI or CSS", i: "⟨⟩", go: "/svg", k: "svg optimize optimise minify svgo compress react jsx tsx vue data uri base64 sprite icon developer" },
-    { t: "Lower Thirds & Captions", d: "Animated name titles and SRT captions — transparent WebM, PNG sequence", i: "▭", go: "/lower-thirds", k: "lower third titles name caption subtitle srt vtt karaoke video editor alpha premiere" },
-    { t: "Pattern Generator", d: "Seamless SVG patterns: dots, waves, honeycomb, cubes, topographic, confetti", i: "▦", go: "/patterns", k: "pattern texture seamless tile svg background dots stripes waves hex topographic truchet" },
-    { t: "Type Scale", d: "Fluid clamp() type scales, font pairing and line-length checks", i: "Aa", go: "/type", k: "type typography font scale clamp fluid tailwind pairing heading size" },
-    { t: "Palette Lab", d: "Colour palettes, 50–950 scales, WCAG and APCA contrast, colour-blind checks", i: "◐", go: "/palette", k: "palette colour color contrast wcag apca accessibility tailwind tokens scale harmony swatch" },
-    { t: "Screenshot Beautifier", d: "Frame screenshots on gradients with window chrome, shadow and social sizes", i: "▢", go: "/shots", k: "screenshot beautify frame browser mockup window shadow background social" },
-    { t: "Gradient Studio", d: "Mesh, aurora and linear gradients with film grain and seamless loops", i: "✺", go: "/gradients", k: "gradient mesh grain noise background wallpaper aurora texture loop" },
-    { t: "Icon Generator", d: "Favicon.ico, app icons, maskable PWA icons and the web manifest", i: "◆", go: "/icons", k: "favicon ico apple touch icon app icon android ios pwa manifest maskable generator" },
-    { t: "Brand Kit", d: "Palette, brand book PDF and logo animations", i: "◐", go: "/brand", k: "brand book palette colour color fonts logo reveal swatch ase tokens" },
+    { t: "Overview", d: "Home", i: "◎", go: "/", k: "home studio start" },
+    { t: "All tools", d: "Every tool by group, and what’s planned", i: "▦", go: "/tools", k: "all tools list directory categories roadmap planned coming soon" },
+    { t: "Geometry Lab", d: "Brand & Graphics · Sacred geometry, logos and patterns", i: "⬡", go: "/lab", k: "geometry logo pattern grid vector svg" },
+    { t: "Brand Kit", d: "Brand & Graphics · Palette, brand book PDF and logo animations", i: "◈", go: "/brand", k: "brand book palette colour color fonts logo reveal swatch ase tokens" },
+    { t: "Holo Foil Studio", d: "Brand & Graphics · Holographic foil cards and objects", i: "✦", go: "/holo", k: "foil holographic 3d card emboss render video" },
+    { t: "Pattern Generator", d: "Brand & Graphics · Seamless SVG patterns: dots, waves, honeycomb, cubes, topographic, confetti", i: "▦", go: "/patterns", k: "pattern texture seamless tile svg background dots stripes waves hex topographic truchet" },
+    { t: "Gradient Studio", d: "Brand & Graphics · Mesh, aurora and linear gradients with film grain and seamless loops", i: "✺", go: "/gradients", k: "gradient mesh grain noise background wallpaper aurora texture loop" },
+    { t: "Mockup Studio", d: "Brand & Graphics · Your design on phones, laptops, posters, mugs — PNG and video", i: "▣", go: "/mockup", k: "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance" },
+    { t: "Palette Lab", d: "UI & Web · Colour palettes, 50–950 scales, WCAG and APCA contrast, colour-blind checks", i: "◉", go: "/palette", k: "palette colour color contrast wcag apca accessibility tailwind tokens scale harmony swatch" },
+    { t: "Type Scale", d: "UI & Web · Fluid clamp() type scales, font pairing and line-length checks", i: "Aa", go: "/type", k: "type typography font scale clamp fluid tailwind pairing heading size" },
+    { t: "Icon Generator", d: "UI & Web · Favicon.ico, app icons, maskable PWA icons and the web manifest", i: "◆", go: "/icons", k: "favicon ico apple touch icon app icon android ios pwa manifest maskable generator" },
+    { t: "SVG Optimizer", d: "UI & Web · Minify SVGs with SVGO, convert to React, Vue, data URI or CSS", i: "⟨⟩", go: "/svg", k: "svg optimize optimise minify svgo compress react jsx tsx vue data uri base64 sprite icon developer" },
+    { t: "Screenshot Beautifier", d: "UI & Web · Frame screenshots on gradients with window chrome, shadow and social sizes", i: "▢", go: "/shots", k: "screenshot beautify frame browser mockup window shadow background social" },
+    { t: "Background Remover", d: "Photo & Image · Cut out people, products and pets with on-device AI", i: "✂︎", go: "/remove-bg", k: "remove background bg cutout cut out transparent png erase mask product photo portrait sticker ai" },
+    { t: "Image Upscaler", d: "Photo & Image · Enlarge photos and art 2×–4× with on-device AI", i: "⤢", go: "/upscale", k: "upscale upscaler enlarge resize bigger super resolution esrgan sharpen hd 4k photo ai" },
+    { t: "LUT Studio", d: "Photo & Image · Colour-grade photos and video, export the look as a .cube LUT for any editor", i: "◧", go: "/lut", k: "lut luts cube 3d lut color colour grade grading film look preset filter premiere resolve davinci final cut capcut lumetri hald teal orange curves wheels" },
+    { t: "Social Resizer", d: "Photo & Image · Every Instagram, TikTok, YouTube, X and LinkedIn size from one image", i: "▦", go: "/social", k: "social resize resizer sizes instagram story reel tiktok youtube thumbnail banner x twitter header linkedin facebook cover pinterest crop open graph" },
+    { t: "Media Toolkit", d: "Photo & Image · Compress, convert, resize and crop images and video; GIFs, frames, audio", i: "▤", go: "/media", k: "compress image converter resize webp avif jpg png heic optimize social crop video trim mp4 gif frames audio extract tinypng handbrake" },
+    { t: "Motion Studio", d: "Video & Motion · Template animations to transparent WebM, MP4, GIF", i: "▶", go: "/motion", k: "animation video webm lottie after effects logo reveal loop" },
+    { t: "Video Captions", d: "Video & Motion · Auto subtitles with Whisper, animated word-by-word styles, SRT/VTT and burn-in", i: "❝", go: "/captions", k: "captions subtitles subtitle srt vtt transcribe transcription whisper speech to text auto captions burn in hardcode karaoke tiktok reels shorts" },
+    { t: "Lower Thirds & Captions", d: "Video & Motion · Animated name titles and SRT captions — transparent WebM, PNG sequence", i: "▭", go: "/lower-thirds", k: "lower third titles name caption subtitle srt vtt karaoke video editor alpha premiere" },
+    { t: "Easing Curves", d: "Video & Motion · Bezier and spring curves for any tool", i: "〰", go: "/curves", k: "easing bezier spring curve after effects css" },
     { t: "Support the artist", d: "Tip with any UPI app", i: "♥", go: "/support", k: "support donate tip upi pay coffee artist" },
-      { t: "Easing Curves", d: "Bezier and spring curves for any tool", i: "〰", go: "/curves", k: "easing bezier spring curve after effects css" },
     { t: "Privacy", d: "What stays on your device", i: "🔒", go: "/privacy", k: "privacy data" },
   ];
   const commands = [];
@@ -176,7 +177,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", l: "/lab", f: "/holo", m: "/motion", o: "/mockup", t: "/media", i: "/icons", g: "/gradients", s: "/shots", k: "/palette", y: "/type", x: "/patterns", n: "/lower-thirds", v: "/svg", r: "/remove-bg", u: "/upscale", a: "/social", w: "/captions", e: "/lut", p: "/brand", b: "/brand", c: "/curves" }[e.key]; gPending = 0;
+      const to = { h: "/", p: "/brand", z: "/tools", l: "/lab", b: "/brand", f: "/holo", x: "/patterns", g: "/gradients", o: "/mockup", k: "/palette", y: "/type", i: "/icons", v: "/svg", s: "/shots", r: "/remove-bg", u: "/upscale", e: "/lut", a: "/social", t: "/media", m: "/motion", w: "/captions", n: "/lower-thirds", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });
@@ -184,6 +185,15 @@
   // ------------------------------------------------------------ wire the shell
   function wire() {
     const mb = $(".menu-btn"), tl = $(".tools");
+    // grouped nav: each group opens a menu (click, Enter or Space; Escape or a click elsewhere closes it)
+    const groups = $$(".tools .ng"), closeAll = (except) => groups.forEach((g) => { if (g !== except) { g.classList.remove("open"); g.querySelector(".ngb").setAttribute("aria-expanded", "false"); } });
+    groups.forEach((g) => {
+      const b = g.querySelector(".ngb");
+      b.addEventListener("click", (e) => { e.stopPropagation(); const o = !g.classList.contains("open"); closeAll(g); g.classList.toggle("open", o); b.setAttribute("aria-expanded", String(o)); if (o && e.detail === 0) g.querySelector(".ngm a")?.focus(); });
+      g.addEventListener("keydown", (e) => { if (e.key === "Escape" && g.classList.contains("open")) { e.stopPropagation(); closeAll(); b.focus(); } });
+      g.addEventListener("focusout", (e) => { if (!g.contains(e.relatedTarget)) { g.classList.remove("open"); b.setAttribute("aria-expanded", "false"); } });
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest?.(".ng")) closeAll(); });
     if (mb && tl) {
       mb.addEventListener("click", (e) => { e.stopPropagation(); const o = tl.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
       document.addEventListener("click", (e) => { if (!tl.contains(e.target)) { tl.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); } });

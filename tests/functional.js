@@ -37,7 +37,7 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     const cached = await p.evaluate(async () => { const ks = await caches.keys(); if (!ks.length) return 0; const c = await caches.open(ks[0]); return (await c.keys()).length; });
     ok(cached >= 15, `service worker precached ${cached} files`);
     const mob = await c.newPage(); await mob.setViewportSize({ width: 390, height: 844 }); await mob.goto(B + "/holo"); await mob.waitForTimeout(800);
-    await mob.click(".menu-btn"); ok(await mob.isVisible(".tools.open"), "mobile menu opens"); await mob.click("body", { position: { x: 200, y: 700 } }); ok(!(await mob.isVisible(".tools.open")), "mobile menu closes on outside tap");
+    await mob.click(".menu-btn"); ok(await mob.isVisible(".tools.open"), "mobile menu opens"); await mob.mouse.click(250, 30); await mob.waitForTimeout(100); ok(!(await mob.isVisible(".tools.open")), "mobile menu closes on outside tap");
     ok(await p.evaluate(async () => (await fetch("/manifest.webmanifest")).ok), "manifest is served");
     const home = await page(c, B + "/?for=video", errs); ok((await home.getAttribute("#rt-video", "aria-selected")) === "true", "?for=video opens the video-editor workflows");
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
@@ -475,6 +475,46 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(f.name === "captions-sample-noir.webm" && f.buf.readUInt32BE(0) === 0x1a45dfa3 && f.size > 100000, `graded video exports (${(f.size / 1e6).toFixed(1)} MB in ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     ok(errs.length === 0, "no console errors" + (errs.length ? ": " + errs.join(" | ") : ""));
     await c.close();
+  }
+
+  if (!only || only === "tools") {
+    console.log("\n# All tools and grouped nav");
+    const data = JSON.parse(fs.readFileSync(path.join(root, "scripts/tools.json"), "utf8"));
+    const all = data.categories.flatMap((c) => c.tools.map((t) => t.slug)), planned = data.categories.reduce((n, c) => n + (c.planned || []).length, 0);
+    const c = await ctx(b); const errs = []; let p = await page(c, B + "/tools", errs);
+    ok((await p.$$eval("a.hubc", (x) => x.map((e) => e.getAttribute("href")))).sort().join() === [...all].sort().join(), `/tools links every tool (${all.length})`);
+    ok((await p.$$(".hubc.plan")).length === planned && !(await p.$(".hubc.plan a")), `${planned} planned tools shown, none linked`);
+    ok((await p.$$(".hubsec")).length === data.categories.length, "one section per group");
+    await p.fill("#hubq", "favicon"); await p.waitForTimeout(100);
+    ok((await p.$$eval(".hubc:not([hidden]) b", (x) => x.map((e) => e.textContent))).join() === "Icon Generator", "search finds the favicon tool");
+    await p.fill("#hubq", "zzqq"); ok(await p.isVisible("#hubnone"), "no-match message");
+    await p.fill("#hubq", ""); await p.click('.hubf [data-f="plan"]');
+    ok((await p.$$(".hubc:not([hidden])")).length === planned && (await p.$$eval(".hubc:not([hidden])", (x) => x.every((e) => e.classList.contains("plan")))), "Planned filter");
+    await p.click('.hubf [data-f="live"]'); ok((await p.$$(".hubc:not([hidden])")).length === all.length, "Ready filter");
+    // every tool page: grouped nav marks its group and page, crumb names its group, related lists the rest of the group
+    let bad = [];
+    for (const cat of data.categories) for (const t of cat.tools) {
+      if (t.slug === "/lab") continue;
+      const h = fs.readFileSync(path.join(root, t.slug.slice(1) + ".html"), "utf8");
+      const okp = h.includes(`<div class="ng cur" data-cat="${cat.id}">`) && h.includes(`<a href="${t.slug}" aria-current="page">`) && h.includes(`<a class="crumb" href="/tools#${cat.id}">`) && cat.tools.every((o) => o.slug === t.slug || h.includes(`<a class="relc" href="${o.slug}">`));
+      if (!okp) bad.push(t.slug);
+    }
+    ok(!bad.length, "every tool page has its group, crumb and related links" + (bad.length ? ": " + bad : ""));
+    p = await page(c, B + "/patterns", errs);
+    await p.click('.ng[data-cat="video"] .ngb'); ok(await p.isVisible("#ng-video") && (await p.getAttribute('.ng[data-cat="video"] .ngb', "aria-expanded")) === "true", "a group menu opens");
+    await p.click('.ng[data-cat="ui"] .ngb'); ok(await p.isHidden("#ng-video") && await p.isVisible("#ng-ui"), "opening another closes the first");
+    await p.keyboard.press("Escape"); ok(await p.isHidden("#ng-ui"), "Escape closes it");
+    await p.focus('.ng[data-cat="photo"] .ngb'); await p.keyboard.press("Enter"); await p.waitForTimeout(100);
+    ok(await p.evaluate(() => document.activeElement.closest("#ng-photo") !== null), "keyboard opening moves focus into the menu");
+    await p.click('#ng-photo a[href="/lut"]'); await p.waitForURL(/\/lut$/); ok(true, "a menu link navigates");
+    await p.keyboard.press("g"); await p.keyboard.press("z"); await p.waitForURL(/\/tools$/); ok(true, "G then Z opens All tools");
+    await p.goto(B + "/type"); await p.waitForTimeout(600); await p.evaluate(() => ED.openCmdk()); await p.waitForTimeout(200); await p.keyboard.type("roadmap"); await p.waitForTimeout(200);
+    ok(/All tools/.test(await p.textContent(".cmdk-list") || ""), "⌘K finds All tools");
+    ok(errs.length === 0, "no console errors" + (errs.length ? ": " + errs.join(" | ") : ""));
+    await c.close();
+    const m = await ctx(b, { viewport: { width: 390, height: 844 } }); p = await page(m, B + "/svg", []);
+    await p.click(".menu-btn"); ok(await p.isVisible('#ng-brand a[href="/lab"]') && await p.isVisible('#ng-video a[href="/curves"]'), "mobile menu shows every group's tools");
+    await m.close();
   }
 
   if (!only || only === "svg") {

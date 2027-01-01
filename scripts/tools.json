@@ -1,0 +1,262 @@
+{
+  "_about": "The one list of tools. Edit it, then run: python3 scripts/build.py (it rewrites the nav, footer, related links, /tools, search and shortcuts on every page). status planned = not built yet.",
+  "categories": [
+    {
+      "id": "brand",
+      "name": "Brand & Graphics",
+      "blurb": "Logos, identity, materials, patterns and presentation.",
+      "tools": [
+        {
+          "name": "Geometry Lab",
+          "desc": "Sacred geometry, logos and patterns",
+          "icon": "⬡",
+          "keywords": "geometry logo pattern grid vector svg",
+          "slug": "/lab",
+          "short": "Geometry Lab",
+          "key": "l",
+          "flagship": true
+        },
+        {
+          "name": "Brand Kit",
+          "desc": "Palette, brand book PDF and logo animations",
+          "icon": "◈",
+          "keywords": "brand book palette colour color fonts logo reveal swatch ase tokens",
+          "slug": "/brand",
+          "short": "Brand Kit",
+          "key": "b"
+        },
+        {
+          "name": "Holo Foil Studio",
+          "desc": "Holographic foil cards and objects",
+          "icon": "✦",
+          "keywords": "foil holographic 3d card emboss render video",
+          "slug": "/holo",
+          "short": "Holo Foil",
+          "key": "f"
+        },
+        {
+          "name": "Pattern Generator",
+          "desc": "Seamless SVG patterns: dots, waves, honeycomb, cubes, topographic, confetti",
+          "icon": "▦",
+          "keywords": "pattern texture seamless tile svg background dots stripes waves hex topographic truchet",
+          "slug": "/patterns",
+          "short": "Patterns",
+          "key": "x"
+        },
+        {
+          "name": "Gradient Studio",
+          "desc": "Mesh, aurora and linear gradients with film grain and seamless loops",
+          "icon": "✺",
+          "keywords": "gradient mesh grain noise background wallpaper aurora texture loop",
+          "slug": "/gradients",
+          "short": "Gradients",
+          "key": "g"
+        },
+        {
+          "name": "Mockup Studio",
+          "desc": "Your design on phones, laptops, posters, mugs — PNG and video",
+          "icon": "▣",
+          "keywords": "mockup device phone iphone laptop macbook poster mug business card billboard tote book box presentation dribbble behance",
+          "slug": "/mockup",
+          "short": "Mockups",
+          "key": "o"
+        }
+      ],
+      "planned": [
+        {
+          "name": "Print Studio",
+          "icon": "▤",
+          "desc": "Business cards, flyers and posters as print-ready PDFs with bleed and crop marks"
+        },
+        {
+          "name": "Sticker Sheets",
+          "icon": "◍",
+          "desc": "Die-cut stickers with cut lines, laid out on a sheet for printing"
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "name": "UI & Web",
+      "blurb": "Colour systems, type, icons and hand-off for interfaces.",
+      "tools": [
+        {
+          "name": "Palette Lab",
+          "desc": "Colour palettes, 50–950 scales, WCAG and APCA contrast, colour-blind checks",
+          "icon": "◉",
+          "keywords": "palette colour color contrast wcag apca accessibility tailwind tokens scale harmony swatch",
+          "slug": "/palette",
+          "short": "Palette Lab",
+          "key": "k"
+        },
+        {
+          "name": "Type Scale",
+          "desc": "Fluid clamp() type scales, font pairing and line-length checks",
+          "icon": "Aa",
+          "keywords": "type typography font scale clamp fluid tailwind pairing heading size",
+          "slug": "/type",
+          "short": "Type Scale",
+          "key": "y"
+        },
+        {
+          "name": "Icon Generator",
+          "desc": "Favicon.ico, app icons, maskable PWA icons and the web manifest",
+          "icon": "◆",
+          "keywords": "favicon ico apple touch icon app icon android ios pwa manifest maskable generator",
+          "slug": "/icons",
+          "short": "Icons & Favicons",
+          "key": "i"
+        },
+        {
+          "name": "SVG Optimizer",
+          "desc": "Minify SVGs with SVGO, convert to React, Vue, data URI or CSS",
+          "icon": "⟨⟩",
+          "keywords": "svg optimize optimise minify svgo compress react jsx tsx vue data uri base64 sprite icon developer",
+          "slug": "/svg",
+          "short": "SVG Optimizer",
+          "key": "v"
+        },
+        {
+          "name": "Screenshot Beautifier",
+          "desc": "Frame screenshots on gradients with window chrome, shadow and social sizes",
+          "icon": "▢",
+          "keywords": "screenshot beautify frame browser mockup window shadow background social",
+          "slug": "/shots",
+          "short": "Screenshots",
+          "key": "s"
+        }
+      ],
+      "planned": [
+        {
+          "name": "Wireframe Kit",
+          "icon": "▦",
+          "desc": "Quick low-fidelity wireframes from ready UI blocks, exported as SVG or PNG"
+        },
+        {
+          "name": "Share Image Maker",
+          "icon": "▭",
+          "desc": "Open Graph and social share cards (1200 × 630) from templates"
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "name": "Photo & Image",
+      "blurb": "Cut out, enlarge, grade, resize and convert.",
+      "tools": [
+        {
+          "name": "Background Remover",
+          "desc": "Cut out people, products and pets with on-device AI",
+          "icon": "✂︎",
+          "keywords": "remove background bg cutout cut out transparent png erase mask product photo portrait sticker ai",
+          "slug": "/remove-bg",
+          "short": "Cutout",
+          "key": "r"
+        },
+        {
+          "name": "Image Upscaler",
+          "desc": "Enlarge photos and art 2×–4× with on-device AI",
+          "icon": "⤢",
+          "keywords": "upscale upscaler enlarge resize bigger super resolution esrgan sharpen hd 4k photo ai",
+          "slug": "/upscale",
+          "short": "Upscaler",
+          "key": "u"
+        },
+        {
+          "name": "LUT Studio",
+          "desc": "Colour-grade photos and video, export the look as a .cube LUT for any editor",
+          "icon": "◧",
+          "keywords": "lut luts cube 3d lut color colour grade grading film look preset filter premiere resolve davinci final cut capcut lumetri hald teal orange curves wheels",
+          "slug": "/lut",
+          "short": "LUT Studio",
+          "key": "e"
+        },
+        {
+          "name": "Social Resizer",
+          "desc": "Every Instagram, TikTok, YouTube, X and LinkedIn size from one image",
+          "icon": "▦",
+          "keywords": "social resize resizer sizes instagram story reel tiktok youtube thumbnail banner x twitter header linkedin facebook cover pinterest crop open graph",
+          "slug": "/social",
+          "short": "Social Resizer",
+          "key": "a"
+        },
+        {
+          "name": "Media Toolkit",
+          "desc": "Compress, convert, resize and crop images and video; GIFs, frames, audio",
+          "icon": "▤",
+          "keywords": "compress image converter resize webp avif jpg png heic optimize social crop video trim mp4 gif frames audio extract tinypng handbrake",
+          "slug": "/media",
+          "short": "Media Toolkit",
+          "key": "t"
+        }
+      ],
+      "planned": [
+        {
+          "name": "Batch Watermark",
+          "icon": "©",
+          "desc": "Add a logo or text watermark to a whole folder of photos at once"
+        },
+        {
+          "name": "Photo Retouch",
+          "icon": "✧",
+          "desc": "Remove spots and small objects from photos, on your device"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "name": "Video & Motion",
+      "blurb": "Animation, titles, captions and motion curves.",
+      "tools": [
+        {
+          "name": "Motion Studio",
+          "desc": "Template animations to transparent WebM, MP4, GIF",
+          "icon": "▶",
+          "keywords": "animation video webm lottie after effects logo reveal loop",
+          "slug": "/motion",
+          "short": "Motion Studio",
+          "key": "m"
+        },
+        {
+          "name": "Video Captions",
+          "desc": "Auto subtitles with Whisper, animated word-by-word styles, SRT/VTT and burn-in",
+          "icon": "❝",
+          "keywords": "captions subtitles subtitle srt vtt transcribe transcription whisper speech to text auto captions burn in hardcode karaoke tiktok reels shorts",
+          "slug": "/captions",
+          "short": "Captions",
+          "key": "w"
+        },
+        {
+          "name": "Lower Thirds & Captions",
+          "desc": "Animated name titles and SRT captions — transparent WebM, PNG sequence",
+          "icon": "▭",
+          "keywords": "lower third titles name caption subtitle srt vtt karaoke video editor alpha premiere",
+          "slug": "/lower-thirds",
+          "short": "Lower Thirds",
+          "key": "n"
+        },
+        {
+          "name": "Easing Curves",
+          "desc": "Bezier and spring curves for any tool",
+          "icon": "〰",
+          "keywords": "easing bezier spring curve after effects css",
+          "slug": "/curves",
+          "short": "Easing Curves",
+          "key": "c"
+        }
+      ],
+      "planned": [
+        {
+          "name": "Audiogram",
+          "icon": "〜",
+          "desc": "Podcast and voice clips as video with an animated waveform and captions"
+        },
+        {
+          "name": "Storyboard",
+          "icon": "▥",
+          "desc": "Shot lists and storyboard frames, exported as a PDF for the shoot"
+        }
+      ]
+    }
+  ]
+}

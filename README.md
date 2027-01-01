@@ -1,6 +1,6 @@
 # eternldraft Studio
 
-Static site, no build step. Five browser tools for designers, UI/UX, graphic designers, video editors and motion designers.
+Static site, no build step. Twenty browser tools in four groups (see `/tools`) for designers, UI/UX, graphic designers, video editors and motion designers.
 
 | Path | Tool |
 |---|---|
@@ -32,6 +32,23 @@ Shared kit (`assets/kit/`): `export.js` (WebCodecs video via Mediabunny, GIF, PN
 
 Shared: `assets/site.css` (Apple-style design system, light + dark), `assets/common.js` (nav, theme, ⌘K command palette, shortcuts, PWA install), `assets/sigil.svg`.
 PWA: `manifest.webmanifest`, `sw.js` (offline cache), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
+
+## How the site is organised
+
+Tools are in four groups: **Brand & Graphics**, **UI & Web**, **Photo & Image** and **Video & Motion**. `/tools` lists every tool by group, plus the tools that are planned.
+
+`scripts/tools.json` is the single list of tools, groups and planned tools. After you add, rename or move a tool, run:
+
+    python3 scripts/build.py
+
+It rewrites:
+- the grouped nav menus, the footer and the "More in …" links on every page
+- the group name above each tool's title
+- `/tools`, and the homepage's grouped tiles, counts and structured data
+- ⌘K search and the G-key shortcuts
+- the sitemap and the service-worker page list
+
+Running it again changes nothing.
 
 ## Design system
 - System font stack (SF Pro on Apple devices), frosted 48 px global nav, pill buttons, segmented controls, iOS-style sliders.
