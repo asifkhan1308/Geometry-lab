@@ -163,10 +163,21 @@ for name in pages:
 
 write("assets/common.js", common((ROOT / "assets/common.js").read_text()))
 sm = (ROOT / "sitemap.xml").read_text()
-if f"{SITE}/tools<" not in sm:
-    sm = sm.replace("</urlset>", f"  <url><loc>{SITE}/tools</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>\n</urlset>")
+for path in ["/tools"] + [t["slug"] for t in TOOLS]:
+    if f"{SITE}{path}<" not in sm:
+        sm = sm.replace("</urlset>", f"  <url><loc>{SITE}{path}</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>")
 write("sitemap.xml", sm)
+# offline cache: every tool page and the scripts it loads
 sw = (ROOT / "sw.js").read_text()
-if '"/tools"' not in sw: sw = sw.replace('"/", "/lab"', '"/", "/tools", "/lab"', 1)
+shell = re.search(r"const SHELL = \[(.*?)\];", sw, re.S).group(1)
+need = ["/tools", "/assets/hub.js"]
+for t in TOOLS:
+    need.append(t["slug"])
+    page = (ROOT / (t["slug"][1:] + ".html")).read_text()
+    need += re.findall(r'<script[^>]+src="(/assets/[^"]+\.js)"', page)
+missing = [x for x in dict.fromkeys(need) if f'"{x}"' not in shell]
+if missing:
+    sw = sw.replace("const SHELL = [\n", "const SHELL = [\n  " + ", ".join(f'"{x}"' for x in missing) + ",\n", 1)
+    sw = re.sub(r'const VERSION = "([^"]+?)(-b\d+)?";', lambda m: f'const VERSION = "{m.group(1)}-b{len(missing)}";', sw, count=1)
 write("sw.js", sw)
 print("updated:", ", ".join(changed) if changed else "nothing (already in step)")

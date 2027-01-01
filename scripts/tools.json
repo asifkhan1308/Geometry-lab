@@ -124,6 +124,15 @@
           "slug": "/shots",
           "short": "Screenshots",
           "key": "s"
+        },
+        {
+          "name": "Share Image Maker",
+          "desc": "Open Graph images for links, with live X, LinkedIn and Slack previews and the meta tags",
+          "icon": "▭",
+          "slug": "/share-image",
+          "keywords": "og open graph share image social card twitter card link preview meta tags thumbnail blog cover 1200x630",
+          "short": "Share Image",
+          "key": "d"
         }
       ],
       "planned": [
@@ -133,9 +142,9 @@
           "desc": "Quick low-fidelity wireframes from ready UI blocks, exported as SVG or PNG"
         },
         {
-          "name": "Share Image Maker",
-          "icon": "▭",
-          "desc": "Open Graph and social share cards (1200 × 630) from templates"
+          "name": "Email Signature",
+          "icon": "✉",
+          "desc": "HTML email signatures with logo and links that work in Gmail, Outlook and Apple Mail"
         }
       ]
     },

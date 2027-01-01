@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t;try{t=localStorage.getItem("ed-theme")}catch(e){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"})()</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Share Image Maker — Open Graph images and social share cards · eternldraft</title>
+<meta name="description" content="Make Open Graph and social share images (1200 × 630) from templates, with live X, LinkedIn, Facebook, Slack and iMessage link previews, crop guides, the meta tags and batch export. Free, in your browser.">
+<link rel="canonical" href="https://eternldraft-geometry-lab.vercel.app/share-image">
+<meta property="og:title" content="Share Image Maker · eternldraft">
+<meta property="og:description" content="Open Graph images from templates, with live link-card previews and the meta tags.">
+<meta property="og:url" content="https://eternldraft-geometry-lab.vercel.app/share-image">
+<meta property="og:image" content="https://eternldraft-geometry-lab.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kit/kit.css">
+</head><body>
+<a class="skip" href="#panel">Skip to controls</a>
+<header class="snav">
+  <a class="brand" href="/" aria-label="eternldraft Studio home"><svg class="sg" viewBox="0 0 100 100" aria-hidden="true"><use href="/assets/sigil.svg#s"/></svg><span>eternldraft<small>Share Image</small></span></a>
+  <nav class="tools" aria-label="Tools"><a href="/" class="ovw">Overview</a><div class="ng" data-cat="brand"><button class="ngb" type="button" aria-expanded="false" aria-controls="ng-brand">Brand &amp; Graphics</button><div class="ngm" id="ng-brand"><p class="ngh">Logos, identity, materials, patterns and presentation.</p><div class="ngl"><a href="/lab"><i aria-hidden="true">⬡</i><span><b>Geometry Lab</b><small>Sacred geometry, logos and patterns</small></span></a><a href="/brand"><i aria-hidden="true">◈</i><span><b>Brand Kit</b><small>Palette, brand book PDF and logo animations</small></span></a><a href="/holo"><i aria-hidden="true">✦</i><span><b>Holo Foil Studio</b><small>Holographic foil cards and objects</small></span></a><a href="/patterns"><i aria-hidden="true">▦</i><span><b>Pattern Generator</b><small>Seamless SVG patterns: dots, waves, honeycomb, cubes, topographic, confetti</small></span></a><a href="/gradients"><i aria-hidden="true">✺</i><span><b>Gradient Studio</b><small>Mesh, aurora and linear gradients with film grain and seamless loops</small></span></a><a href="/mockup"><i aria-hidden="true">▣</i><span><b>Mockup Studio</b><small>Your design on phones, laptops, posters, mugs — PNG and video</small></span></a></div><a class="ngall" href="/tools#brand">All Brand &amp; Graphics tools, with what’s planned</a></div></div><div class="ng cur" data-cat="ui"><button class="ngb" type="button" aria-expanded="false" aria-controls="ng-ui">UI &amp; Web</button><div class="ngm" id="ng-ui"><p class="ngh">Colour systems, type, icons and hand-off for interfaces.</p><div class="ngl"><a href="/palette"><i aria-hidden="true">◉</i><span><b>Palette Lab</b><small>Colour palettes, 50–950 scales, WCAG and APCA contrast, colour-blind checks</small></span></a><a href="/type"><i aria-hidden="true">Aa</i><span><b>Type Scale</b><small>Fluid clamp() type scales, font pairing and line-length checks</small></span></a><a href="/icons"><i aria-hidden="true">◆</i><span><b>Icon Generator</b><small>Favicon.ico, app icons, maskable PWA icons and the web manifest</small></span></a><a href="/svg"><i aria-hidden="true">⟨⟩</i><span><b>SVG Optimizer</b><small>Minify SVGs with SVGO, convert to React, Vue, data URI or CSS</small></span></a><a href="/shots"><i aria-hidden="true">▢</i><span><b>Screenshot Beautifier</b><small>Frame screenshots on gradients with window chrome, shadow and social sizes</small></span></a><a href="/share-image" aria-current="page"><i aria-hidden="true">▭</i><span><b>Share Image Maker</b><small>Open Graph images for links, with live X, LinkedIn and Slack previews and the meta tags</small></span></a></div><a class="ngall" href="/tools#ui">All UI &amp; Web tools, with what’s planned</a></div></div><div class="ng" data-cat="photo"><button class="ngb" type="button" aria-expanded="false" aria-controls="ng-photo">Photo &amp; Image</button><div class="ngm" id="ng-photo"><p class="ngh">Cut out, enlarge, grade, resize and convert.</p><div class="ngl"><a href="/remove-bg"><i aria-hidden="true">✂︎</i><span><b>Background Remover</b><small>Cut out people, products and pets with on-device AI</small></span></a><a href="/upscale"><i aria-hidden="true">⤢</i><span><b>Image Upscaler</b><small>Enlarge photos and art 2×–4× with on-device AI</small></span></a><a href="/lut"><i aria-hidden="true">◧</i><span><b>LUT Studio</b><small>Colour-grade photos and video, export the look as a .cube LUT for any editor</small></span></a><a href="/social"><i aria-hidden="true">▦</i><span><b>Social Resizer</b><small>Every Instagram, TikTok, YouTube, X and LinkedIn size from one image</small></span></a><a href="/media"><i aria-hidden="true">▤</i><span><b>Media Toolkit</b><small>Compress, convert, resize and crop images and video; GIFs, frames, audio</small></span></a></div><a class="ngall" href="/tools#photo">All Photo &amp; Image tools, with what’s planned</a></div></div><div class="ng" data-cat="video"><button class="ngb" type="button" aria-expanded="false" aria-controls="ng-video">Video &amp; Motion</button><div class="ngm" id="ng-video"><p class="ngh">Animation, titles, captions and motion curves.</p><div class="ngl"><a href="/motion"><i aria-hidden="true">▶</i><span><b>Motion Studio</b><small>Template animations to transparent WebM, MP4, GIF</small></span></a><a href="/captions"><i aria-hidden="true">❝</i><span><b>Video Captions</b><small>Auto subtitles with Whisper, animated word-by-word styles, SRT/VTT and burn-in</small></span></a><a href="/lower-thirds"><i aria-hidden="true">▭</i><span><b>Lower Thirds &amp; Captions</b><small>Animated name titles and SRT captions — transparent WebM, PNG sequence</small></span></a><a href="/curves"><i aria-hidden="true">〰</i><span><b>Easing Curves</b><small>Bezier and spring curves for any tool</small></span></a></div><a class="ngall" href="/tools#video">All Video &amp; Motion tools, with what’s planned</a></div></div><a href="/tools" class="navall">All tools</a></nav>
+  <div class="nright"><button class="kbd-hint" data-cmdk title="Search tools and actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button><button class="icon-btn" data-theme-toggle aria-label="Switch light or dark appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><button class="icon-btn menu-btn" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</header>
+
+<main class="tool">
+  <section class="stage" aria-label="Preview">
+    <div class="stagebar">
+      <h1><small><a class="crumb" href="/tools#ui">UI &amp; Web</a></small>Share Image Maker</h1>
+      <div class="tb" role="toolbar" aria-label="Quick actions"><button class="btn" id="tbCopy">Copy image</button><button class="btn pri" id="tbSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>Save image</button></div>
+    </div>
+    <div class="mstage" id="ogstage">
+      <div class="mframe ogframe" id="ogframe"><canvas id="cv" width="1200" height="630" aria-label="Share image preview"></canvas><div class="ogguides" id="ogguides" aria-hidden="true"></div></div>
+    </div>
+    <ul class="ognotes" id="ognotes" aria-live="polite"></ul>
+    <h2 class="lchd">How the link looks when shared</h2>
+    <div class="lcs">
+      <figure><div class="lc lc-x" id="lc-x"></div><figcaption>X / Twitter</figcaption></figure>
+      <figure><div class="lc lc-li" id="lc-li"></div><figcaption>LinkedIn</figcaption></figure>
+      <figure><div class="lc lc-fb" id="lc-fb"></div><figcaption>Facebook</figcaption></figure>
+      <figure><div class="lc lc-sl" id="lc-sl"></div><figcaption>Slack</figcaption></figure>
+      <figure><div class="lc lc-im" id="lc-im"></div><figcaption>iMessage</figcaption></figure>
+    </div>
+    <p class="note">Drop or paste (<span class="kbd">⌘V</span>) a photo onto the preview. <span class="kbd">P</span> save · <span class="kbd">C</span> copy · <span class="kbd">[</span><span class="kbd">]</span> change template. Previews are close approximations; each site crops slightly differently.</p>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Controls">
+    <div class="sec">
+      <h2><span class="n">1</span>Text</h2>
+      <div class="stack">
+        <label class="fld"><span>Title <em><span id="titleN">0</span> / 60</em></span><textarea id="title" rows="2" maxlength="200"></textarea></label>
+        <label class="fld"><span>Description <em><span id="descN">0</span> / 150</em></span><textarea id="desc" rows="2" maxlength="300"></textarea></label>
+        <div class="row two"><label for="eyebrow">Label</label><input type="text" id="eyebrow" maxlength="40" placeholder="Category or site"></div>
+        <div class="row two"><label for="author">Author</label><input type="text" id="author" maxlength="40"></div>
+        <div class="row two"><label for="date">Date</label><input type="text" id="date" maxlength="30" placeholder="Optional"></div>
+        <div class="row two"><label for="site">Site name</label><input type="text" id="site" maxlength="40"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">2</span>Template</h2>
+      <div class="stack">
+        <div class="ogtpls" id="tpls" role="group" aria-label="Template"></div>
+        <div class="row two"><label for="size">Size</label><select id="size"></select></div>
+        <label class="row sw"><span>Crop guides</span><input type="checkbox" id="guides"></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">3</span>Brand</h2>
+      <div class="stack">
+        <div class="pres" id="themes" role="group" aria-label="Colour theme"></div>
+        <div class="swrow"><label>Background<input type="color" id="bg"></label><label id="bg2Row">Gradient to<input type="color" id="bg2"></label><label>Text<input type="color" id="ink"></label><label>Accent<input type="color" id="accent"></label></div>
+        <label class="row sw"><span>Gradient background</span><input type="checkbox" id="grad"></label>
+        <label class="row sw"><span>Film grain</span><input type="checkbox" id="grain"></label>
+        <div class="row two"><label for="font">Font</label><div class="fontpick"><select id="font"></select><button class="btn sm" id="fontUp" type="button">Upload</button></div></div>
+        <input type="file" id="fontIn" accept=".ttf,.otf,.woff,.woff2" hidden>
+        <div class="row two"><span>Logo</span><div class="imgpick"><div class="drop sm" id="logoDrop" role="button" tabindex="0"><b>Drop or choose a logo</b></div><button class="btn sm ghost" id="logoClear" type="button" hidden>Remove</button></div></div>
+        <input type="file" id="logoIn" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden>
+        <div class="row two"><label for="logoText">No logo? Initials</label><input type="text" id="logoText" maxlength="3"></div>
+        <div class="row two"><span>Photo</span><div class="imgpick"><div class="drop sm" id="photoDrop" role="button" tabindex="0"><b>Drop or choose a photo</b></div><button class="btn sm ghost" id="photoClear" type="button" hidden>Remove</button></div></div>
+        <input type="file" id="photoIn" accept="image/*" hidden>
+        <button class="btn sm ghost" id="reset" type="button">Reset style</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">4</span>Export</h2>
+      <div class="stack">
+        <div class="row two"><label for="fmt">Format</label><select id="fmt"><option value="png">PNG</option><option value="jpg">JPG (smaller)</option><option value="webp">WebP</option></select></div>
+        <div class="exgrid"><button class="btn" id="copyImg" type="button">Copy image</button><button class="btn pri" id="savePng" type="button">Save · <span id="outSize"></span></button></div>
+        <p class="msg" id="exMsg" aria-live="polite"></p>
+        <div class="row two"><label for="pageUrl">Page URL</label><input type="url" id="pageUrl" spellcheck="false" maxlength="300"></div>
+        <div class="row two"><label for="alt">Image alt text</label><input type="text" id="alt" maxlength="200" placeholder="Defaults to the title"></div>
+        <pre class="metaout" id="metaOut" tabindex="0" aria-label="Meta tags"></pre>
+        <button class="btn" id="copyMeta" type="button">Copy meta tags</button>
+        <p class="help">Upload the image to your site (the tags assume <code>/og/&lt;title&gt;</code> — edit the path if yours differs), then paste the tags into the page’s <code>&lt;head&gt;</code>.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <h2><span class="n">5</span>Batch</h2>
+      <div class="stack">
+        <label class="fld"><span>One card per line: <code>Title | description</code></span><textarea id="batch" rows="4" placeholder="Shipping faster with design tokens | A practical guide&#10;Our 2027 roadmap"></textarea></label>
+        <button class="btn" id="batchBtn" type="button">Make all (ZIP)</button>
+        <p class="msg" id="batchMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="legal">Everything is drawn on your device — nothing is uploaded. Logos, photos and fonts you add are kept in this browser only.</p>
+  </aside>
+</main>
+<!-- @related --><section class="related" aria-labelledby="rel-h"><div class="relhd"><h2 id="rel-h">More in UI &amp; Web</h2><a href="/tools">See all tools</a></div><div class="relg"><a class="relc" href="/palette"><i aria-hidden="true">◉</i><span><b>Palette Lab</b><small>Colour palettes, 50–950 scales, WCAG and APCA contrast, colour-blind checks</small></span></a><a class="relc" href="/type"><i aria-hidden="true">Aa</i><span><b>Type Scale</b><small>Fluid clamp() type scales, font pairing and line-length checks</small></span></a><a class="relc" href="/icons"><i aria-hidden="true">◆</i><span><b>Icon Generator</b><small>Favicon.ico, app icons, maskable PWA icons and the web manifest</small></span></a><a class="relc" href="/svg"><i aria-hidden="true">⟨⟩</i><span><b>SVG Optimizer</b><small>Minify SVGs with SVGO, convert to React, Vue, data URI or CSS</small></span></a><a class="relc" href="/shots"><i aria-hidden="true">▢</i><span><b>Screenshot Beautifier</b><small>Frame screenshots on gradients with window chrome, shadow and social sizes</small></span></a></div></section><!-- /@related -->
+<footer class="sfoot">
+  <p class="fnote">Every tool runs on your device. Images, logos, models and palettes never leave your browser — there is no account, no upload and no tracking.</p>
+  <!-- @ftools --><div class="ftools"><div><h2><a href="/tools#brand">Brand &amp; Graphics</a></h2><a href="/lab">Geometry Lab</a><a href="/brand">Brand Kit</a><a href="/holo">Holo Foil Studio</a><a href="/patterns">Pattern Generator</a><a href="/gradients">Gradient Studio</a><a href="/mockup">Mockup Studio</a></div><div><h2><a href="/tools#ui">UI &amp; Web</a></h2><a href="/palette">Palette Lab</a><a href="/type">Type Scale</a><a href="/icons">Icon Generator</a><a href="/svg">SVG Optimizer</a><a href="/shots">Screenshot Beautifier</a><a href="/share-image">Share Image Maker</a></div><div><h2><a href="/tools#photo">Photo &amp; Image</a></h2><a href="/remove-bg">Background Remover</a><a href="/upscale">Image Upscaler</a><a href="/lut">LUT Studio</a><a href="/social">Social Resizer</a><a href="/media">Media Toolkit</a></div><div><h2><a href="/tools#video">Video &amp; Motion</a></h2><a href="/motion">Motion Studio</a><a href="/captions">Video Captions</a><a href="/lower-thirds">Lower Thirds &amp; Captions</a><a href="/curves">Easing Curves</a></div></div><!-- /@ftools -->
+  <div class="fcols">
+    
+    <div><h2>For</h2><a href="/?for=design#roles">Designers</a><a href="/?for=uiux#roles">UI/UX designers</a><a href="/?for=graphic#roles">Graphic designers</a><a href="/?for=video#roles">Video editors</a><a href="/?for=motion#roles">Motion designers</a></div>
+    <div><h2>Studio</h2><a href="#" data-keys>Keyboard shortcuts</a><a href="#" data-install>Install as an app</a><a href="#" data-theme-toggle>Light / dark appearance</a><a href="/privacy">Privacy</a></div>
+    <div><h2>Credits</h2><a href="https://www.instagram.com/eternldraft/" target="_blank" rel="noopener">Instagram @eternldraft</a><a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a><a href="/vendor/models/NOTICE.md">U²-Net · MODNet (Apache-2.0)</a><a href="/vendor/onnxruntime/LICENSE">ONNX Runtime (MIT)</a> · <a href="https://github.com/xinntao/Real-ESRGAN" target="_blank" rel="noopener">Real-ESRGAN (BSD-3)</a><a href="https://github.com/airbnb/lottie-web" target="_blank" rel="noopener">lottie-web (MIT)</a></div>
+  </div>
+  <div class="fbot"><span>Copyright © 2026 eternldraft · Asif Khan. All rights reserved.</span><nav><a href="/support">Support the artist</a><a href="/pro">Pro</a><a href="/privacy">Privacy</a><a href="/sitemap.xml">Site map</a><a href="#" data-keys>Shortcuts</a></nav></div>
+</footer>
+<script src="/assets/common.js"></script>
+<script type="module" src="/assets/og-maker.js"></script>
+</body></html>

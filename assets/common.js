@@ -75,7 +75,7 @@
 
   const shortcuts = [
     [`${MOD}K`, "Search tools and actions"], ["/", "Search"], ["?", "Keyboard shortcuts"],
-    ["⇧D", "Switch light / dark appearance"], ["G then H / L / B / F / X / G / O / K / Y / I / V / S / R / U / E / A / T / M / W / N / C / Z", "Go to Overview, Geometry Lab, Brand Kit, Holo Foil Studio, Pattern Generator, Gradient Studio, Mockup Studio, Palette Lab, Type Scale, Icon Generator, SVG Optimizer, Screenshot Beautifier, Background Remover, Image Upscaler, LUT Studio, Social Resizer, Media Toolkit, Motion Studio, Video Captions, Lower Thirds & Captions, Easing Curves, All tools"],
+    ["⇧D", "Switch light / dark appearance"], ["G then H / L / B / F / X / G / O / K / Y / I / V / S / D / R / U / E / A / T / M / W / N / C / Z", "Go to Overview, Geometry Lab, Brand Kit, Holo Foil Studio, Pattern Generator, Gradient Studio, Mockup Studio, Palette Lab, Type Scale, Icon Generator, SVG Optimizer, Screenshot Beautifier, Share Image Maker, Background Remover, Image Upscaler, LUT Studio, Social Resizer, Media Toolkit, Motion Studio, Video Captions, Lower Thirds & Captions, Easing Curves, All tools"],
   ];
   function showKeys() {
     const rows = shortcuts.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("");
@@ -107,6 +107,7 @@
     { t: "Icon Generator", d: "UI & Web · Favicon.ico, app icons, maskable PWA icons and the web manifest", i: "◆", go: "/icons", k: "favicon ico apple touch icon app icon android ios pwa manifest maskable generator" },
     { t: "SVG Optimizer", d: "UI & Web · Minify SVGs with SVGO, convert to React, Vue, data URI or CSS", i: "⟨⟩", go: "/svg", k: "svg optimize optimise minify svgo compress react jsx tsx vue data uri base64 sprite icon developer" },
     { t: "Screenshot Beautifier", d: "UI & Web · Frame screenshots on gradients with window chrome, shadow and social sizes", i: "▢", go: "/shots", k: "screenshot beautify frame browser mockup window shadow background social" },
+    { t: "Share Image Maker", d: "UI & Web · Open Graph images for links, with live X, LinkedIn and Slack previews and the meta tags", i: "▭", go: "/share-image", k: "og open graph share image social card twitter card link preview meta tags thumbnail blog cover 1200x630" },
     { t: "Background Remover", d: "Photo & Image · Cut out people, products and pets with on-device AI", i: "✂︎", go: "/remove-bg", k: "remove background bg cutout cut out transparent png erase mask product photo portrait sticker ai" },
     { t: "Image Upscaler", d: "Photo & Image · Enlarge photos and art 2×–4× with on-device AI", i: "⤢", go: "/upscale", k: "upscale upscaler enlarge resize bigger super resolution esrgan sharpen hd 4k photo ai" },
     { t: "LUT Studio", d: "Photo & Image · Colour-grade photos and video, export the look as a .cube LUT for any editor", i: "◧", go: "/lut", k: "lut luts cube 3d lut color colour grade grading film look preset filter premiere resolve davinci final cut capcut lumetri hald teal orange curves wheels" },
@@ -177,7 +178,7 @@
     else if (e.key === "D" && e.shiftKey) { e.preventDefault(); toggleTheme(); }
     else if (e.key === "g") { gPending = Date.now(); }
     else if (gPending && Date.now() - gPending < 1200) {
-      const to = { h: "/", p: "/brand", z: "/tools", l: "/lab", b: "/brand", f: "/holo", x: "/patterns", g: "/gradients", o: "/mockup", k: "/palette", y: "/type", i: "/icons", v: "/svg", s: "/shots", r: "/remove-bg", u: "/upscale", e: "/lut", a: "/social", t: "/media", m: "/motion", w: "/captions", n: "/lower-thirds", c: "/curves" }[e.key]; gPending = 0;
+      const to = { h: "/", p: "/brand", z: "/tools", l: "/lab", b: "/brand", f: "/holo", x: "/patterns", g: "/gradients", o: "/mockup", k: "/palette", y: "/type", i: "/icons", v: "/svg", s: "/shots", d: "/share-image", r: "/remove-bg", u: "/upscale", e: "/lut", a: "/social", t: "/media", m: "/motion", w: "/captions", n: "/lower-thirds", c: "/curves" }[e.key]; gPending = 0;
       if (to) { e.preventDefault(); location.href = to; }
     }
   });

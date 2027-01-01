@@ -477,6 +477,34 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     await c.close();
   }
 
+  if (!only || only === "og") {
+    console.log("\n# Share Image Maker");
+    const c = await ctx(b); const errs = []; const p = await page(c, B + "/share-image", errs);
+    await p.evaluate(() => localStorage.removeItem("ed-og-v1")); await p.reload(); await p.waitForTimeout(900);
+    const px = () => p.evaluate(() => { const c = document.getElementById("cv"); return Array.from(c.getContext("2d").getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 97 === 0)).join(","); });
+    ok((await p.$$("#tpls button")).length === 8 && (await p.$$("#lc-x img, #lc-li img, #lc-fb img, #lc-sl img, #lc-im img")).length === 5, "8 templates and 5 link-card previews");
+    const a = await px(); await p.click('#tpls [data-v="center"]'); await p.waitForTimeout(250); ok((await px()) !== a, "switching template redraws");
+    await p.fill("#title", "Hello share cards"); await p.waitForTimeout(300);
+    ok((await p.textContent("#lc-li b")) === "Hello share cards" && /og:title" content="Hello share cards"/.test(await p.textContent("#metaOut")), "title flows into the link cards and meta tags");
+    await p.fill("#title", "A <b>\"quoted\"</b> & title"); await p.waitForTimeout(300);
+    ok(!(await p.$("#lc-li b b")) && /content="A &lt;b&gt;&quot;quoted&quot;&lt;\/b&gt; &amp; title"/.test(await p.textContent("#metaOut")), "HTML in the title is escaped in cards and tags");
+    await p.fill("#title", "This is a very long title that keeps going and going well past the point where a link card would cut it off for sure"); await p.waitForTimeout(300);
+    ok(/characters/.test(await p.textContent("#ognotes")), "long titles are flagged");
+    await p.fill("#title", "Launch day"); await p.click('#themes [data-theme="Paper"]'); await p.waitForTimeout(200);
+    ok((await p.inputValue("#bg")) === "#f7f5f0", "a theme sets the colours");
+    let f = await dl(p, "#savePng"); ok(f.name === "launch-day.png" && f.buf.readUInt32BE(0) === 0x89504e47 && f.buf.readUInt32BE(16) === 1200 && f.buf.readUInt32BE(20) === 630, "saves a 1200 × 630 PNG named from the title");
+    await p.selectOption("#size", "x"); await p.selectOption("#fmt", "jpg"); f = await dl(p, "#savePng");
+    ok(f.name === "launch-day.jpg" && f.buf[0] === 0xff && f.buf[1] === 0xd8, "X size as JPG");
+    await p.setInputFiles("#photoIn", path.join(root, "portrait.webp")); await p.waitForTimeout(400); await p.click('#tpls [data-v="split"]'); await p.waitForTimeout(300);
+    ok(await p.isVisible("#photoClear"), "a photo can be added");
+    await p.reload(); await p.waitForTimeout(1200); ok((await p.inputValue("#title")) === "Launch day" && await p.isVisible("#photoClear"), "text, style and photo survive a reload");
+    await p.fill("#batch", "First post | one\nSecond post\n\nFirst post | again"); f = await dl(p, "#batchBtn", 60000);
+    const names = []; for (let i = 0; i + 30 < f.buf.length;) { if (f.buf.readUInt32LE(i) !== 0x04034b50) break; const cs = f.buf.readUInt32LE(i + 18), nl = f.buf.readUInt16LE(i + 26), el = f.buf.readUInt16LE(i + 28); names.push(f.buf.slice(i + 30, i + 30 + nl).toString()); i += 30 + nl + el + cs; }
+    ok(f.name === "share-images.zip" && names.join() === "first-post.jpg,second-post.jpg,first-post-3.jpg,index.tsv", "batch ZIP with unique names: " + names.join());
+    ok(errs.length === 0, "no console errors" + (errs.length ? ": " + errs.join(" | ") : ""));
+    await c.close();
+  }
+
   if (!only || only === "tools") {
     console.log("\n# All tools and grouped nav");
     const data = JSON.parse(fs.readFileSync(path.join(root, "scripts/tools.json"), "utf8"));

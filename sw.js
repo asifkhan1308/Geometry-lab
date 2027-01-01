@@ -1,6 +1,7 @@
 // eternldraft Studio service worker: pages network-first (fresh when online, cached when offline), static files cache-first.
-const VERSION = "ed-studio-2027-01-01a";
+const VERSION = "ed-studio-2027-01-01b";
 const SHELL = [
+  "/share-image", "/assets/og-maker.js", "/assets/og-core.js",
   "/", "/tools", "/lab", "/holo", "/motion", "/mockup", "/media", "/icons", "/gradients", "/shots", "/palette", "/type", "/patterns", "/lower-thirds", "/svg", "/remove-bg", "/upscale", "/social", "/captions", "/lut", "/curves", "/brand", "/pro", "/support", "/assets/pro.js", "/privacy",
   "/assets/site.css", "/assets/common.js", "/assets/hub.js", "/assets/home.js", "/assets/home-hero.js", "/assets/holo-studio.js", "/assets/motion.js", "/assets/motion-studio.js", "/assets/mockup-studio.js", "/assets/media-toolkit.js", "/assets/icon-studio.js", "/assets/gradient-studio.js", "/assets/shot-studio.js", "/assets/palette-lab.js", "/assets/type-scale.js", "/assets/pattern-studio.js", "/assets/lower-thirds.js", "/assets/svg-optimizer.js", "/assets/svg-simplify.js", "/assets/bg-remover.js", "/assets/upscaler.js", "/assets/social-resizer.js", "/assets/captions.js", "/assets/whisper-worker.js", "/assets/lut-studio.js", "/assets/lut-engine.js", "/portrait.webp", "/assets/upscale-demo-hi.webp", "/assets/upscale-demo-lo.png", "/assets/cutout-demo.webp", "/assets/portrait-sm.webp", "/assets/pattern-studio.js", "/assets/brand.js", "/assets/lab-theme.css", "/assets/sigil.svg",
   "/assets/kit/kit.css", "/assets/kit/templates.js", "/assets/kit/export.js", "/assets/kit/store.js", "/assets/kit/logo3d.js",
