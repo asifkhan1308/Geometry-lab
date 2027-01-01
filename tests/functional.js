@@ -781,6 +781,29 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(svgOk, "favicon.svg renders in the browser");
     await p.click('#srcSeg [data-src="text"]'); await p.fill("#text", "Az"); await p.click('#shapes [data-shape="circle"]'); await p.waitForTimeout(300);
     f = await dl(p, "#icoBtn"); ok(f.name === "favicon.ico" && f.buf.readUInt16LE(4) === 3, "letters → favicon.ico on its own");
+    // favicon pack extras: iOS 18 variants, Android themed icon
+    const cj = JSON.parse(entries["AppIcon.appiconset/Contents.json"].toString());
+    ok(cj.images.length === 3 && cj.images.some((i) => i.appearances?.[0].value === "dark") && entries["AppIcon.appiconset/AppIcon-1024-tinted.png"] && entries["AppIcon.appiconset/AppIcon-1024-dark.png"], "iOS app icon has the iOS 18 dark and tinted versions");
+    ok(entries["android/mipmap-anydpi-v26/ic_launcher.xml"].toString().includes("monochrome") && entries["android/mipmap-xxxhdpi/ic_launcher_monochrome.png"], "Android adaptive icon has a monochrome (themed) layer");
+    // tab check: dark text on a transparent background vanishes on a dark tab
+    await p.selectOption("#bg", "none"); await p.fill("#ink", "#111114"); await p.dispatchEvent("#ink", "input"); await p.waitForTimeout(300);
+    ok((await p.textContent("#visD")) === "Nearly invisible" && (await p.textContent("#visL")) === "Clear" && await p.isVisible("#visTip"), "warns when the favicon disappears on dark tabs");
+    await p.check("#dark"); await p.fill("#dInk", "#ffffff"); await p.dispatchEvent("#dInk", "input"); await p.waitForTimeout(300);
+    ok((await p.textContent("#visD")) === "Clear" && await p.isHidden("#visTip"), "a dark-mode version fixes it");
+    const tabD = await p.$eval("#pv-tabD", (c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let mx = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) mx = Math.max(mx, d[i]); return mx; });
+    ok(tabD > 200, `dark tab preview uses the dark version (brightest ${tabD})`);
+    // small-size mark + badge + download
+    await p.check("#smOn"); await p.fill("#smText", "Q"); await p.dispatchEvent("#smText", "input"); await p.check("#badgeOn"); await p.waitForTimeout(300);
+    f = await dl(p, "#genBtn"); const E2 = {}; for (let o = 0; f.buf.readUInt32LE(o) === 0x04034b50;) { const n = f.buf.readUInt16LE(o + 26), sz = f.buf.readUInt32LE(o + 18), nm = f.buf.slice(o + 30, o + 30 + n).toString(); E2[nm] = f.buf.slice(o + 30 + n, o + 30 + n + sz); o += 30 + n + sz; }
+    const sv = E2["favicon.svg"].toString();
+    ok(/prefers-color-scheme:dark/.test(sv) && />Q</.test(sv) && E2["favicon-dark-32x32.png"], "favicon.svg carries the dark colours and the small-size mark");
+    const svgDark = await p.evaluate(async (s) => { const im = new Image(); im.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(s))); await im.decode(); const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) n++; return n; }, sv);
+    ok(svgDark > 30, "that favicon.svg renders");
+    const bs = E2["favicon-badge.js"]?.toString() || ""; ok(/setFaviconBadge/.test(bs) && /function drawBadge/.test(bs) && E2["head.html"].toString().includes("favicon-badge.js"), "badge script and its tag are included");
+    const badgeWorks = await p.evaluate(async ([js, png]) => { const l = document.createElement("link"); l.rel = "icon"; l.href = "/favicon.ico"; document.head.append(l);
+      const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(png), (ch) => ch.charCodeAt(0))], { type: "image/png" })); (0, eval)(js.replace(/const SRC = "[^"]*"/, `const SRC = "${u}"`));
+      await window.setFaviconBadge(4); const a = l.getAttribute("href").startsWith("data:image/png"); await window.setFaviconBadge(0); return a && l.getAttribute("href") === "/favicon.ico"; }, [bs, E2["favicon-96x96.png"].toString("base64")]);
+    ok(badgeWorks, "setFaviconBadge swaps the tab icon and restores it");
     await p.reload(); await p.waitForTimeout(800);
     ok((await p.inputValue("#text")) === "Az" && (await p.getAttribute('#shapes [data-shape="circle"]', "aria-pressed")) === "true" && (await p.inputValue("#name")) === "Acme Studio", "settings survive reload");
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
