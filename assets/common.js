@@ -213,5 +213,34 @@
   const command = (c) => commands.push(c);
   const shortcut = (k, d) => shortcuts.push([k, d]);
 
-  window.ED = { $, $$, toast, copy, download, dropZone, paintAll, stamp, sheet, command, shortcut, setTheme, openCmdk, isMac, MOD };
+  // ------------------------------------------------------------ safe state
+  // Settings come back from localStorage or a shared link (#t=…). Only keys the tool defines, with the same type,
+  // are accepted, so a crafted link can't smuggle markup into a setting that ends up in the page.
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i, DIG = /^\d+$/, DIMS = /^\d+x\d+$/;
+  const safeLeaf = (v) => typeof v === "number" ? Number.isFinite(v) : typeof v === "boolean" || v === null || (typeof v === "string" && v.length <= 200 && !/[<>"'`]/.test(v));
+  const safeArr = (v) => Array.isArray(v) && v.length <= 1000 && v.every((x) => Array.isArray(x) ? safeArr(x) : x && typeof x === "object" ? Object.values(x).every((y) => Array.isArray(y) ? safeArr(y) : safeLeaf(y)) : safeLeaf(x));
+  function typed(def, o) {
+    const out = structuredClone(def);
+    if (!o || typeof o !== "object") return out;
+    for (const k of Object.keys(def)) {
+      const d = def[k], v = o[k];
+      if (v === undefined) continue;
+      if (typeof d === "number") { if (typeof v === "number" && Number.isFinite(v)) out[k] = v; }
+      else if (typeof d === "boolean") { if (typeof v === "boolean") out[k] = v; }
+      else if (typeof d === "string") { if (typeof v === "string" && v.length <= 20000 && (!HEX.test(d) || HEX.test(v)) && (!DIG.test(d) || DIG.test(v)) && (!DIMS.test(d) || DIMS.test(v) || /^[a-z]+$/.test(v))) out[k] = v; }
+      else if (Array.isArray(d)) { if (safeArr(v)) out[k] = structuredClone(v); }
+      else if (d && typeof d === "object") out[k] = typed(d, v);
+      else if (d === null && safeLeaf(v)) out[k] = v;
+    }
+    return out;
+  }
+  /** Saved settings for a tool, checked against its defaults. */
+  function loadState(key, def) { let o = null; try { o = JSON.parse(localStorage.getItem(key) || "null"); } catch {} return typed(def, o); }
+  /** Settings from a shared link (#p=base64json) merged over cur, checked against def; cur unchanged if there are none. */
+  function hashState(prefix, def, cur) {
+    try { const h = location.hash.slice(1); if (!h.startsWith(prefix)) return cur; return typed(def, { ...cur, ...JSON.parse(decodeURIComponent(escape(atob(h.slice(prefix.length))))) }); } catch { return cur; }
+  }
+
+  window.ED = { esc, typed, loadState, hashState, $, $$, toast, copy, download, dropZone, paintAll, stamp, sheet, command, shortcut, setTheme, openCmdk, isMac, MOD };
 })();

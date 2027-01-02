@@ -315,7 +315,7 @@ function syncStyle() {
   outs();
 }
 async function fonts() { const saved = await loadSavedFonts().catch(() => []); const list = [...FONTS, ...saved.filter((f) => !FONTS.includes(f))]; if (!list.includes(S.style.font)) list.push(S.style.font);
-  $("#sFont").innerHTML = list.map((f) => `<option>${f.replace(/</g, "")}</option>`).join(""); $("#sFont").value = S.style.font; }
+  $("#sFont").innerHTML = list.map((f) => `<option>${ED.esc(f)}</option>`).join(""); $("#sFont").value = S.style.font; }
 $("#fontUp").addEventListener("click", () => $("#fontIn").click());
 $("#fontIn").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = await saveFont(f); await fonts(); S.style.font = n; save(); syncStyle(); restyle(); toast(`${n} added — it’s saved for every studio`); } catch { toast("That font file couldn’t be read"); } });
 

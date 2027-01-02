@@ -83,7 +83,7 @@ function fontOptions() {
   const opts = [...Object.keys(SYSTEM_FONTS), ...savedFonts];
   for (const [id, k] of [["fontH", "fontH"], ["fontB", "fontB"]]) { if (!opts.includes(S[k])) S[k] = "System Sans"; $("#" + id).innerHTML = opts.map((o) => `<option>${esc(o)}</option>`).join(""); $("#" + id).value = S[k]; }
 }
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = ED.esc;
 [["bname", "name"], ["btag", "tagline"], ["babout", "about"]].forEach(([id, k]) => { $("#" + id).value = S[k]; $("#" + id).addEventListener("input", (e) => { S[k] = e.target.value; changed(); }); });
 ["fontH", "fontB"].forEach((id) => $("#" + id).addEventListener("change", async (e) => { S[id] = e.target.value; await fontsReady(); changed(); }));
 async function fontsReady() { try { await Promise.all([S.fontH, S.fontB].map((f) => document.fonts.load(`700 40px ${fontCSS(f)}`))); } catch {} }

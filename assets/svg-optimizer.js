@@ -21,7 +21,7 @@ const OPTS = [
   ["pretty", "Pretty print", "Indented, readable output (larger)", false],
 ];
 const DEF = { precision: 3, simplify: 0, ...Object.fromEntries(OPTS.map(([k, , , v]) => [k, v])), bg: "checker", fmt: "svg", view: "side", pngScale: 2, pngWhite: false };
-let S = { ...DEF }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+let S = ED.loadState(KEY, DEF);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 const isSprite = (src) => /<symbol[\s>]/i.test(src);
@@ -182,12 +182,14 @@ function renderList() {
   const a = FILES.reduce((s, f) => s + bytes(f.src), 0), b = FILES.reduce((s, f) => s + (f.out ? bytes(f.out) : bytes(f.src)), 0);
   $("#total").innerHTML = FILES.length ? `<b>${FILES.length} file${FILES.length > 1 ? "s" : ""}</b> · ${fmtB(a)} → ${fmtB(b)} <span class="save">−${a ? Math.round((1 - b / a) * 100) : 0}%</span>` : "";
   $("#flist").innerHTML = FILES.map((f) => { const s0 = bytes(f.src), s1 = f.out ? bytes(f.out) : s0; return `<li data-id="${f.id}"${f === cur ? ' aria-current="true"' : ""}>
-    <img alt="" src="${f.out ? URL.createObjectURL(new Blob([look(f.out)], { type: "image/svg+xml" })) : ""}"><span class="nm">${f.name.replace(/[<&]/g, "")}</span>
+    <img alt="" src="${thumb(f)}"><span class="nm">${f.name.replace(/[<&]/g, "")}</span>
     <span class="sz">${f.err ? `<em class="bad">Error</em>` : `${fmtB(s0)} → ${fmtB(s1)} <b class="save">−${Math.max(0, Math.round((1 - s1 / s0) * 100))}%</b>`}</span>
     <button class="icon-btn" data-rm aria-label="Remove ${f.name.replace(/"/g, "")}">✕</button></li>`; }).join("");
-  $$("#flist li").forEach((li) => { li.addEventListener("click", (e) => { const f = FILES.find((x) => x.id === +li.dataset.id); if (e.target.closest("[data-rm]")) { FILES = FILES.filter((x) => x !== f); if (cur === f) cur = FILES[0] || null; renderList(); renderColours(); show(); return; } cur = f; renderList(); show(); }); });
+  $$("#flist li").forEach((li) => { li.addEventListener("click", (e) => { const f = FILES.find((x) => x.id === +li.dataset.id); if (e.target.closest("[data-rm]")) { if (f.thumb) URL.revokeObjectURL(f.thumb); FILES = FILES.filter((x) => x !== f); if (cur === f) cur = FILES[0] || null; renderList(); renderColours(); show(); return; } cur = f; renderList(); show(); }); });
 }
 let urls = [];
+// list thumbnails: one object URL per file output, freed when the output changes
+const thumb = (f) => { if (!f.out) return ""; if (f.thumbFor !== f.out) { if (f.thumb) URL.revokeObjectURL(f.thumb); f.thumb = URL.createObjectURL(new Blob([look(f.out)], { type: "image/svg+xml" })); f.thumbFor = f.out; } return f.thumb; };
 async function show(keepSrc = false) {
   urls.forEach(URL.revokeObjectURL); urls = []; const f = cur; if (!f) return;
   const u = (s) => { const x = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" })); urls.push(x); return x; };
@@ -212,7 +214,7 @@ async function show(keepSrc = false) {
 }
 
 // controls
-const h = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const h = ED.esc;
 $("#opts").innerHTML = OPTS.map(([k, label, help]) => `<label class="row sw" title="${h(help)}"><span>${h(label)}<small>${h(help)}</small></span><input type="checkbox" id="o-${k}"></label>`).join("");
 for (const [k] of OPTS) $("#o-" + k).addEventListener("change", (e) => { S[k] = e.target.checked; save(); rerun(); });
 $("#precision").addEventListener("input", (e) => { S.precision = +e.target.value; $("#precisionV").textContent = S.precision; save(); rerun(); });
@@ -246,7 +248,7 @@ $("#sprite").addEventListener("click", () => { const ok = FILES.filter((f) => f.
   const syms = ok.map((f) => { const m = f.out.match(/<svg([^>]*)>([\s\S]*)<\/svg>\s*$/); if (!m) return ""; const vb = m[1].match(/viewBox="([^"]+)"/); return `<symbol id="${slug(f.name)}"${vb ? ` viewBox="${vb[1]}"` : ""}>${m[2]}</symbol>`; }).join("");
   const sp = `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${syms}</svg>`;
   download(new Blob([sp], { type: "image/svg+xml" }), "sprite.svg"); toast(`Sprite with ${ok.length} symbols — use <svg><use href="sprite.svg#${slug(ok[0].name)}"/></svg>`); });
-$("#clearAll").addEventListener("click", () => { FILES = []; cur = null; COLMAP.clear(); renderList(); renderColours(); });
+$("#clearAll").addEventListener("click", () => { FILES.forEach((x) => x.thumb && URL.revokeObjectURL(x.thumb)); FILES = []; cur = null; COLMAP.clear(); renderList(); renderColours(); });
 
 addEventListener("keydown", (e) => {
   if (e.target.closest?.("input,select,textarea") || e.metaKey || e.ctrlKey || $(".sheet-ovl")) return;

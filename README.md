@@ -21,6 +21,7 @@ Static site, no build step. Twenty browser tools in four groups (see `/tools`) f
 | `/shots` (`shots.html` + `assets/shot-studio.js`) | Screenshot Beautifier: gradient / ambient-blur / solid / transparent backgrounds, macOS and browser frames, corners, shadows, padding, peek layout, social sizes; PNG/WebP/JPG 1× and 2×, clipboard copy, batch ZIP |
 | `/gradients` (`gradients.html` + `assets/gradient-studio.js`) | Gradient & Grain Studio: WebGL 2 mesh, aurora, linear, radial and conic gradients blended in OKLab, noise warp, film grain, vignette, seamless loops; PNG/JPG/WebP up to 8K, looping MP4/WebM/GIF, CSS and share links |
 | `/icons` (`icons.html` + `assets/icon-studio.js`) | Icon Generator: logo, letters or emoji → favicon.ico (16/32/48), favicon.svg, PNG favicons, Apple touch icon, Android / maskable PWA icons, site.webmanifest and head tags; optional Xcode AppIcon.appiconset, Android mipmap + adaptive icon sets and every PNG size Favicon pack extras: a dark-mode favicon.svg (prefers-color-scheme), a simpler mark for 16 and 32 px with optional sharpening, a light/dark tab visibility check, favicon-badge.js (dot or count), iOS 18 dark and tinted app icons, and an Android 13 themed (monochrome) layer. |
+| `/share-image` (`share-image.html` + `assets/og-maker.js`, `assets/og-core.js`) | Share Image Maker: Open Graph and social share images from 8 templates, live X / LinkedIn / Facebook / Slack / iMessage link-card previews, crop guides, length and contrast checks, meta tags, and a batch ZIP from a list of titles. |
 | `/media` (`media.html` + `assets/media-toolkit.js`) | Media Toolkit: batch image compress / convert / resize (WebP, AVIF, JPG, PNG), target file size, crop to 14 social sizes in one ZIP, before/after slider; video trim, crop to 9:16 · 1:1 · 4:5 · 16:9, compress to MP4 / WebM by quality or target MB, GIF, frame and audio (WAV, M4A, Opus) extraction |
 | `/motion` (`motion.html` + `assets/motion-studio.js`) | Motion Studio: 111 animation templates and After Effects imports (Lottie, PNG sequence, video) → transparent WebM, MP4, GIF, PNG sequence, web pack with embed code |
 | `/brand` (`brand.html` + `assets/brand.js`) | Brand Kit: logo, fonts and palette → brand book PDF, palette files (ASE, ACO, GPL, Procreate, CSS, SCSS, Tailwind, DTCG and Figma tokens, SVG/PNG), and logo / 3D logo / text animations |
@@ -80,13 +81,23 @@ The `tests/` folder has browser checks. They serve the site straight from disk, 
 cd tests
 npm install
 npx playwright install chromium
-npm test            # end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Type Scale, Pattern Generator, Lower Thirds & Captions, SVG Optimizer, Background Remover, Brand Kit, Geometry Lab
+npm run test:unit   # no browser: Share Image helpers, LUT engine, SVG simplify, payment API (Dodo mocked), vercel.json and tools.json checks
+npm test            # unit tests, then end-to-end: shell, Easing Curves, Motion Studio, Mockup Studio, Media Toolkit, Icon Generator, Gradient Studio, Screenshot Beautifier, Palette Lab, Type Scale, Pattern Generator, Lower Thirds & Captions, SVG Optimizer, Background Remover, Brand Kit, Geometry Lab
 npm run test:holo   # Holo Foil end-to-end (needs a GPU to be quick)
 npm run audit       # axe accessibility, console errors, broken links, layout overflow on every page in light, dark, desktop and mobile
 ```
+
+The browser tests serve every page with the same headers `vercel.json` sets (CSP included), so a policy that would break a tool fails the tests first. `node functional.js .. <suite>` runs one suite (e.g. `og`, `upscale`, `type`).
 
 Video export needs WebCodecs (Chrome, Edge, Safari 16.4+, Firefox 130+); without it the tools fall back to real-time recording.
 
 ## Payments (optional Pro unlock, Dodo Payments)
 
 Serverless functions in `api/` (checkout, verify, webhook) sell a one-time **Pro** unlock. No database: after payment, `/api/verify` asks Dodo for the checkout session's status and returns an HMAC-signed key that the browser stores. See `.env.example` for the five environment variables. Feature gating is off by default (`GATING` in `assets/pro.js`); every tool stays free until you flip it.
+
+## Security
+
+- **Headers** (`vercel.json`): Content-Security-Policy (scripts only from this site and cdn.jsdelivr.net; no plugins, no framing, no `eval` except WebAssembly), `X-Frame-Options: DENY`, `nosniff`, a strict Referrer-Policy, and a Permissions-Policy that turns off camera, microphone, location, payment, USB and sensors — no tool uses them. API responses are `no-store`.
+- **Saved settings and share links** are untrusted input: every tool reads them through `ED.loadState` / `ED.hashState` (`assets/common.js`), which keep only known keys of the expected type and reject markup. Text from files (names, fonts, errors) goes through `ED.esc` before it touches HTML.
+- **Payments**: keys only in environment variables (see `.env.example`; `.env*` is git-ignored). The return URL comes from `SITE_URL` or Vercel's production domain, never from request headers. `/api/checkout` and `/api/verify` are rate-limited per instance and reject bad input with 400; `/api/verify` returns only a signed token, no personal data. Webhooks are signature-checked.
+- **Not covered here**: Pro keys last ten years and are not revoked on refund (there is no database); add a Vercel Firewall rule for a global rate limit if abuse appears.

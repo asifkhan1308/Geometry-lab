@@ -8,21 +8,22 @@ export async function checkout() {
   const r = await post("/api/checkout", {});
   if (!r.ok) throw new Error(r.data.error || "Checkout unavailable");
   try { sessionStorage.setItem("ed-pro-sid", r.data.session_id); } catch {}
-  location.href = r.data.checkout_url;
+  let u; try { u = new URL(r.data.checkout_url); } catch {}
+  if (!u || u.protocol !== "https:") throw new Error("Checkout unavailable");
+  location.href = u.href;
 }
 export async function claim() { // after returning from checkout
   let sid = ""; try { sid = sessionStorage.getItem("ed-pro-sid") || ""; } catch {}
   if (!sid) return { state: "none" };
   for (let i = 0; i < 8; i++) {
     const r = await post("/api/verify", { session_id: sid });
-    if (r.ok && r.data.token) { localStorage.setItem(KEY, r.data.token); sessionStorage.removeItem("ed-pro-sid"); return { state: "pro", email: r.data.email }; }
+    if (r.ok && r.data.token) { localStorage.setItem(KEY, r.data.token); sessionStorage.removeItem("ed-pro-sid"); return { state: "pro" }; }
     if (r.status !== 202) return { state: "error" };
     await new Promise((s) => setTimeout(s, 1500)); // payment may take a moment to settle
   }
   return { state: "pending" };
 }
 export async function restore(tok) { const r = await post("/api/verify", { token: tok.trim() }); if (r.data.pro) { localStorage.setItem(KEY, tok.trim()); return true; } return false; }
-export const forget = () => localStorage.removeItem(KEY);
 /** Use in gated features: `if (!(await need("8K export"))) return;` */
 export async function need(feature) {
   if (!GATING || isPro()) return true;

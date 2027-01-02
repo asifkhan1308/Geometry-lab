@@ -11,7 +11,7 @@ const MODELS = {
 };
 const TILE = 160, PAD = 16, CORE = TILE - 2 * PAD, UP = 4, MAX_IN = 2048;
 const DEF = { model: "photo", scale: 4, strength: 100, engine: "auto", fmt: "png", view: "wipe" };
-let S = { ...DEF }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+let S = ED.loadState(KEY, DEF);
 if (!MODELS[S.model]) S.model = "photo";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
@@ -167,8 +167,8 @@ function busy(f, text) {
 function renderList() {
   $("#empty").hidden = !!FILES.length; $("#work").hidden = !FILES.length; $("#batch").hidden = FILES.length < 2;
   $("#total").textContent = FILES.length ? `${FILES.length} image${FILES.length > 1 ? "s" : ""} · ${FILES.filter(ready).length} done` : "";
-  $("#flist").innerHTML = FILES.map((f) => `<li data-id="${f.id}"${f === cur ? ' aria-current="true"' : ""}><img alt="" src="${f.url}"><span class="nm">${f.name.replace(/[<&"]/g, "")}</span>
-    <span class="sz" data-st>${status(f)}</span><button class="icon-btn" data-rm aria-label="Remove ${f.name.replace(/[<&"]/g, "")}">✕</button></li>`).join("");
+  $("#flist").innerHTML = FILES.map((f) => `<li data-id="${f.id}"${f === cur ? ' aria-current="true"' : ""}><img alt="" src="${f.url}"><span class="nm">${ED.esc(f.name)}</span>
+    <span class="sz" data-st>${status(f)}</span><button class="icon-btn" data-rm aria-label="Remove ${ED.esc(f.name)}">✕</button></li>`).join("");
   $$("#flist li").forEach((li) => li.addEventListener("click", (e) => { const f = FILES.find((x) => x.id === +li.dataset.id); if (!f) return;
     if (e.target.closest("[data-rm]")) { if (job?.f === f) cancelJob(); FILES = FILES.filter((x) => x !== f); URL.revokeObjectURL(f.url); if (f.ai) f.ai.width = 0; if (cur === f) cur = FILES[0] || null; renderList(); show(); pump(); return; }
     cur = f; Z.z = 1; Z.x = Z.y = 0; renderList(); show(); if (!job) pump(); }));

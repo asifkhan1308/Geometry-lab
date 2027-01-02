@@ -8,7 +8,7 @@ const { $, $$, toast, copy, download, command, shortcut } = window.ED;
 const KEY = "ed-bg-v1", WORK = 2560;
 const DEF = { model: "u2netp", feather: 1, shift: 0, hard: 60, clean: true, specks: true, bgType: "none", bgCol: "#ffffff", grad: 0, bgBlur: 24,
   shadow: "none", shOp: 35, outline: false, outW: 18, outCol: "#ffffff", crop: "original", pad: 8, fmt: "png", bsize: 40 };
-let S = { ...DEF }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+let S = ED.loadState(KEY, DEF);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const GRADS = [["#e0eafc", "#cfdef3"], ["#fbc2eb", "#a6c1ee"], ["#fddb92", "#d1fdff"], ["#0f2027", "#2c5364"], ["#ff9a9e", "#fecfef"], ["#a1ffce", "#faffd1"], ["#30cfd0", "#330867"], ["#f6d365", "#fda085"]];
 const MODELS = { u2netp: "Anything", modnet: "People" };

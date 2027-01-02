@@ -26,8 +26,8 @@ const CSTYLES = { box: "Box", outline: "Outline", pill: "Pill", karaoke: "Karaok
 const SIZES = { "1920x1080": "1080p · 1920 × 1080", "3840x2160": "4K · 3840 × 2160", "1280x720": "720p · 1280 × 720", "1080x1920": "Vertical · 1080 × 1920", "1080x1350": "Portrait · 1080 × 1350", "1080x1080": "Square · 1080 × 1080" };
 const DEF = { mode: "lower", style: "bar", name: "Alex Morgan", title: "Creative Director, Northwind", line3: "", font: "System Sans", weight: "700", accent: "#0a84ff", ink: "#ffffff", panel: "#111114", pos: "bl", margin: 6, scale: 1, anim: "slide", tin: 0.8, hold: 3, tout: 0.6, fps: 30, canvas: "1920x1080", bg: "sample", srt: SAMPLE, cstyle: "box", cpos: "bottom", csize: 1, upper: false };
 let S = { ...DEF };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-const fromHash = () => { try { const h = location.hash.slice(1); if (h.startsWith("l=")) S = { ...S, ...JSON.parse(decodeURIComponent(escape(atob(h.slice(2))))) }; } catch {} };
+S = ED.loadState(KEY, S);
+const fromHash = () => { S = ED.hashState("l=", DEF, S); };
 fromHash();
 if (S.bg === "image" || S.bg === "video") S.bg = "sample"; // footage is never stored
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -229,7 +229,7 @@ $("#srtDl").addEventListener("click", () => download(new Blob([toSRT(CUES)], { t
 $("#vttDl").addEventListener("click", () => download(new Blob([toVTT(CUES)], { type: "text/vtt" }), "captions.vtt"));
 $("#canvas").innerHTML = Object.entries(SIZES).map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
 let myFonts = [];
-function fontOptions() { $("#font").innerHTML = `<optgroup label="System">${Object.keys(SYSTEM_FONTS).map((f) => `<option>${f}</option>`).join("")}</optgroup>${myFonts.length ? `<optgroup label="Your fonts">${myFonts.map((f) => `<option>${f}</option>`).join("")}</optgroup>` : ""}`; $("#font").value = S.font; }
+function fontOptions() { $("#font").innerHTML = `<optgroup label="System">${Object.keys(SYSTEM_FONTS).map((f) => `<option>${f}</option>`).join("")}</optgroup>${myFonts.length ? `<optgroup label="Your fonts">${myFonts.map((f) => `<option>${ED.esc(f)}</option>`).join("")}</optgroup>` : ""}`; $("#font").value = S.font; }
 $("#fontBtn").addEventListener("click", () => $("#fontIn").click());
 $("#fontIn").addEventListener("change", async (e) => { for (const f of e.target.files) { try { const n = await saveFont(f); if (!myFonts.includes(n)) myFonts.push(n); S.font = n; toast(`${n} added`); } catch { toast(`${f.name} isn’t a font this browser can read`); } } e.target.value = ""; fontOptions(); save(); sync(); });
 sget("brand").then((b) => { if (!b?.palette?.length) return; $("#useBrand").hidden = false; $("#useBrand").addEventListener("click", () => { const p = b.palette; S.accent = p[0]; S.panel = p.slice().sort((x, y) => lum(x) - lum(y))[0]; S.ink = lum(S.panel) > 0.4 ? "#111114" : "#ffffff"; if (b.name && S.name === DEF.name) S.name = b.name; save(); sync(); toast("Brand Kit colours applied"); }); });

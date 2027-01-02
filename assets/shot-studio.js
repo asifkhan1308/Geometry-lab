@@ -17,7 +17,7 @@ const PRESETS = {
 const SIZES = { auto: "Fit to screenshot", "1920x1080": "16:9 · 1920 × 1080", "1600x900": "X / Twitter · 1600 × 900", "1200x630": "Link preview · 1200 × 630", "1080x1080": "Square · 1080 × 1080", "1080x1350": "Portrait post · 1080 × 1350", "1080x1920": "Story / Reel · 1080 × 1920", "1600x1200": "Dribbble · 1600 × 1200", "1270x760": "Product Hunt · 1270 × 760", "2560x1600": "Retina · 2560 × 1600" };
 const DEF = { bg: "preset", preset: "Lagoon", c1: "#0a84ff", c2: "#bf5af2", solid: "#f5f5f7", grain: true, frame: "mac", theme: "light", title: "", url: "eternldraft.app", radius: 12, shadow: "soft", border: true, size: "auto", pad: 0.08, scale: 1, pos: "center" };
 let S = { ...DEF };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+S = ED.loadState(KEY, S);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 // ================================================================== screenshots
@@ -44,7 +44,7 @@ async function addFiles(files) {
 }
 function strip() {
   $("#strip").hidden = !shots.length; $("#zipAll").hidden = shots.length < 2; $("#shotCount").textContent = shots.length ? `${shots.length} screenshot${shots.length > 1 ? "s" : ""}` : "Sample screenshot";
-  $("#strip").innerHTML = shots.map((s, i) => `<button class="sthumb" data-i="${i}" aria-pressed="${i === cur}" aria-label="Screenshot ${i + 1}: ${s.name}"><canvas width="96" height="60"></canvas><span data-rm="${i}" aria-label="Remove">×</span></button>`).join("");
+  $("#strip").innerHTML = shots.map((s, i) => `<button class="sthumb" data-i="${i}" aria-pressed="${i === cur}" aria-label="Screenshot ${i + 1}: ${ED.esc(s.name)}"><canvas width="96" height="60"></canvas><span data-rm="${i}" aria-label="Remove">×</span></button>`).join("");
   $$("#strip .sthumb").forEach((b, i) => { const g = b.querySelector("canvas").getContext("2d"), im = shots[i].img, k = Math.max(96 / im.width, 60 / im.height); g.drawImage(im, (96 - im.width * k) / 2, (60 - im.height * k) / 2, im.width * k, im.height * k); });
 }
 $("#strip").addEventListener("click", (e) => {

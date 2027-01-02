@@ -65,7 +65,7 @@ function scale(hex) {
 // ================================================================== state
 const DEF = { pals: [["#0a84ff", "primary", false], ["#5e5ce6", "secondary", false], ["#ff9f0a", "accent", false], ["#30d158", "highlight", false], ["#6e6e78", "neutral", false]], harmony: "analogous", sim: "none", metric: "wcag", fmt: "css", scales: true, theme: "light" };
 let S = structuredClone(DEF);
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+S = ED.loadState(KEY, S);
 const fromHash = () => { const m = location.hash.match(/^#p=([0-9a-f-]+)/i); if (!m) return; const hx = m[1].split("-").filter((x) => /^[0-9a-f]{6}$/i.test(x)).slice(0, 8); if (hx.length >= 2) S.pals = hx.map((h, i) => ["#" + h.toLowerCase(), NAMES[i] || "color-" + (i + 1), false]); };
 fromHash();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };

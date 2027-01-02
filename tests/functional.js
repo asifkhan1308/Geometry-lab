@@ -6,9 +6,12 @@ const root = path.resolve(process.argv[2] || path.join(__dirname, "..")), only =
 const resolve = (u) => { if (u.endsWith("/")) u += "index.html"; let f = path.join(root, decodeURIComponent(u)); if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html"; return fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ✓", m); } else { fail++; console.log("  ✗", m); } };
+// serve the same headers Vercel would (vercel.json), so every test runs under the real CSP and policies
+const VJ = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+const vercelHeaders = (pn) => { const h = {}; for (const rule of VJ.headers || []) if (new RegExp("^" + rule.source + "$").test(pn)) for (const x of rule.headers) if (x.key.toLowerCase() !== "content-type") h[x.key] = x.value; return h; };
 async function ctx(b, opts = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ignoreHTTPSErrors: true, serviceWorkers: "allow", ...opts });
-  await c.route(/^https?:\/\/site\.local\//, (r) => { const f = resolve(new URL(r.request().url()).pathname); if (!f) return r.fulfill({ status: 404, body: "nf" }); r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: types[path.extname(f)] || "application/octet-stream" }); });
+  await c.route(/^https?:\/\/site\.local\//, (r) => { const pn = new URL(r.request().url()).pathname, f = resolve(pn); if (!f) return r.fulfill({ status: 404, body: "nf" }); r.fulfill({ status: 200, headers: process.env.NOHDR ? {} : vercelHeaders(pn), body: fs.readFileSync(f), contentType: types[path.extname(f)] || "application/octet-stream" }); });
   await c.route(/^https?:\/\/(?!site\.local)/, (r) => r.abort());
   return c;
 }
@@ -261,7 +264,11 @@ async function dl(p, sel, timeout = 60000) { const [d] = await Promise.all([p.wa
     ok(/2 images · 2 done/.test(await p.textContent("#total")) && await p.isVisible("#zipBtn"), "batch list counts finished images");
     f = await dl(p, "#zipBtn", 60000); ok(f.name === "upscaled-2x.zip" && f.buf.readUInt32LE(0) === 0x04034b50 && f.buf.includes("logo-2x.png") && f.buf.includes("dot-2x.png"), "batch ZIP holds every result");
     // switching model re-runs, and Stop / Resume work
-    await p.click('#models [data-v="photo"]'); await p.click("#flist li:nth-child(1)"); await p.waitForSelector("#busy", { state: "visible", timeout: 10000 });
+    await p.click('#models [data-v="photo"]'); await p.click("#flist li:nth-child(1)"); await done("Photo"); ok(true, "switching model re-runs with the Photo model");
+    // a large image keeps the queue busy long enough to stop it, however fast the engine is
+    const big = await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 1600; c.height = 1200; const x = c.getContext("2d"); for (let i = 0; i < 4000; i++) { x.fillStyle = `hsl(${i * 37 % 360},70%,50%)`; x.fillRect((i * 97) % 1600, (i * 53) % 1200, 24, 24); } return c.toDataURL("image/png").split(",")[1]; });
+    await p.setInputFiles("#fileIn", { name: "big.png", mimeType: "image/png", buffer: Buffer.from(big, "base64") }); await p.click("#flist li:nth-child(3)");
+    await p.waitForSelector("#busy", { state: "visible", timeout: 10000 });
     await p.click("#cancelBtn"); await p.waitForTimeout(300); ok(/Stopped/.test(await p.textContent("#busyT")) && (await p.textContent("#cancelBtn")) === "Resume", "Stop halts the queue");
     await p.click("#cancelBtn"); await done("Photo"); ok(true, "Resume finishes with the Photo model");
     ok(/(CPU|GPU) · /.test(await p.textContent("#engineNote")) && /s per tile/.test(await p.textContent("#engineNote")), "engine note reports the device and speed");

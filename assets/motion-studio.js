@@ -244,7 +244,7 @@ function sync() {
   $("#srcBadge").textContent = src ? { lottie: "Lottie", frames: "PNG sequence", video: "Video" }[src.type] + " · " + src.name : "Template · " + T.name;
   setCanvasSize(); paintAll(); updateEmbed();
 }
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = ED.esc;
 
 // ------------------------------------------------------------------ After Effects imports
 let lottieLib = null;

@@ -64,8 +64,8 @@ const SIZES = { "1920x1080": "16:9 · 1920 × 1080", "3840x2160": "4K · 3840 ×
 
 const DEF = { type: "topo", size: 360, w: 0.3, d: 0.35, seed: 7, rot: 0, a: "#1d1d1f", b: "#6e6e73", bg: "#ffffff", clear: false, motion: 0, dir: 45, dur: 6, canvas: "1920x1080" };
 let S = { ...DEF };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-const fromHash = () => { try { const h = location.hash.slice(1); if (h.startsWith("p=")) S = { ...S, ...JSON.parse(decodeURIComponent(escape(atob(h.slice(2))))) }; } catch {} };
+S = ED.loadState(KEY, S);
+const fromHash = () => { S = ED.hashState("p=", DEF, S); };
 fromHash();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const csize = () => S.canvas.split("x").map(Number);

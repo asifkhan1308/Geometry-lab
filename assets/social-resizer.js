@@ -35,7 +35,7 @@ const SIZES = [
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const KEY = "ed-social-v1", MAXSRC = 4096, PREV = 1280;
 const DEF = { sel: SIZES.filter((s) => s.pop).map((s) => s.id), custom: [], fit: "crop", bg: "auto", pad: 6, focus: "smart", fmt: "jpg", q: 90, safe: true };
-let S = { ...DEF }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+let S = ED.loadState(KEY, DEF);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const all = () => [...SIZES, ...S.custom.map((c) => ({ ...c, p: "Custom" }))];
 const chosen = () => all().filter((s) => S.sel.includes(s.id));
@@ -228,7 +228,7 @@ $("#srcFig").addEventListener("click", (e) => { if (!cur) return; const r = $("#
 // ================================================================== list + input
 function renderList() {
   $("#empty").hidden = !!FILES.length; $("#work").hidden = !FILES.length; $("#files").hidden = FILES.length < 2;
-  $("#flist").innerHTML = FILES.map((f) => `<li data-id="${f.id}"${f === cur ? ' aria-current="true"' : ""}><img alt="" src="${f.url}"><span class="nm">${f.name.replace(/[<&"]/g, "")}</span><span class="sz">${f.W} × ${f.H}</span><button class="icon-btn" data-rm aria-label="Remove ${f.name.replace(/[<&"]/g, "")}">✕</button></li>`).join("");
+  $("#flist").innerHTML = FILES.map((f) => `<li data-id="${f.id}"${f === cur ? ' aria-current="true"' : ""}><img alt="" src="${f.url}"><span class="nm">${ED.esc(f.name)}</span><span class="sz">${f.W} × ${f.H}</span><button class="icon-btn" data-rm aria-label="Remove ${ED.esc(f.name)}">✕</button></li>`).join("");
   $("#total").textContent = FILES.length > 1 ? `${FILES.length} images · the ZIP has every size of each` : "";
 }
 $("#flist").addEventListener("click", (e) => { const li = e.target.closest("li"); const f = li && FILES.find((x) => x.id === +li.dataset.id); if (!f) return;

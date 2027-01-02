@@ -24,8 +24,8 @@ const PRESETS = {
 };
 const DEF = { mode: "mesh", pts: PRESETS.Lagoon.pts.map((p) => [...p]), warp: 0.35, scale: 1.6, soft: 0.55, grain: 0.12, grainSize: 1.2, grainAnim: true, vig: 0, angle: 90, sat: 1, bright: 0, motion: 0.4, dur: 8, size: "1920x1080" };
 let S = structuredClone(DEF);
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-const fromHash = () => { try { const h = location.hash.slice(1); if (h.startsWith("g=")) S = { ...S, ...JSON.parse(decodeURIComponent(escape(atob(h.slice(2))))) }; } catch {} };
+S = ED.loadState(KEY, S);
+const fromHash = () => { S = ED.hashState("g=", DEF, S); };
 fromHash();
 let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }, 150); };
 const size = () => S.size.split("x").map(Number);

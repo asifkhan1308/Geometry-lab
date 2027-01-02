@@ -3,7 +3,8 @@
   "private": true,
   "description": "Browser checks for eternldraft Studio: accessibility (axe), console errors, broken links, layout overflow and end-to-end tool behaviour.",
   "scripts": {
-    "test": "node functional.js .. shell && node functional.js .. motion && node functional.js .. palette && node functional.js .. lab",
+    "test": "node --test unit.test.mjs && node functional.js .. shell && node functional.js .. motion && node functional.js .. palette && node functional.js .. lab",
+    "test:unit": "node --test unit.test.mjs",
     "test:holo": "node functional.js .. holo",
     "audit": "node audit.js .."
   },

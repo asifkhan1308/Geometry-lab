@@ -23,7 +23,7 @@ const DEF = {
   author: "Asif Khan", site: "eternldraft.app", date: "", logoText: "ed", grad: true, grain: false, guides: false, alt: "", fmt: "png", pageUrl: "https://eternldraft.app/blog/design-systems",
 };
 let S = { ...DEF };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+S = ED.loadState(KEY, S);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let logo = null, photo = null;
 

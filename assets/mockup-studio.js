@@ -13,7 +13,7 @@ const easeOut = (x) => 1 - (1 - x) ** 3;
 // ------------------------------------------------------------------ state
 const DEF = { device: "phone", finish: "black", custom: "#c2410c", fit: "cover", bg: "studio", bg1: "#f5f5f7", bg2: "#d2d2da", light: "studio", shadow: 0.38, lens: "normal", cam: null, anim: "turntable", dur: 6, size: "1600x1200" };
 let S = { ...DEF };
-try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+S = ED.loadState(KEY, DEF);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const size = () => S.size.split("x").map(Number);
 

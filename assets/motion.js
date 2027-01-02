@@ -285,7 +285,7 @@ if (n < 1 || n >= numKeys) { value; } else {
   const LIB = "ed-motion-lib-v1";
   let lib = []; try { lib = JSON.parse(localStorage.getItem(LIB) || "[]"); } catch {}
   const saveLib = () => { try { localStorage.setItem(LIB, JSON.stringify(lib)); } catch {} };
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const esc = ED.esc;
   function springPts({ m, k, c, v }) {
     const w0 = Math.sqrt(k / m), z = c / (2 * Math.sqrt(k * m)), x0 = -1, T = Math.min(6, Math.max(0.3, 6 / (z * w0 || 1)));
     const at = (t) => { if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 + Math.exp(-z * w0 * t) * (x0 * Math.cos(wd * t) + ((z * w0 * x0 - v) / wd) * Math.sin(wd * t)); } const r = -w0; return 1 + (x0 + (-v + -r * x0) * t) * Math.exp(r * t); };

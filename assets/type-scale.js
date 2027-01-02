@@ -14,8 +14,10 @@ const PAIRS = [
 ];
 const DEF = { baseMin: 16, baseMax: 18, rMin: 1.2, rMax: 1.25, vwMin: 360, vwMax: 1440, down: 2, up: 6, head: "Grotesk Black", body: "System Sans", hw: "700", bw: "400", rem: 16, vw: 1440, measure: 680, round: true };
 let S = { ...DEF };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-const fromHash = () => { try { const h = location.hash.slice(1); if (h.startsWith("t=")) S = { ...S, ...JSON.parse(decodeURIComponent(escape(atob(h.slice(2))))) }; } catch {} };
+S = ED.loadState(KEY, S);
+const W = /^[1-9]00$/, fixW = () => { if (!W.test(S.hw)) S.hw = DEF.hw; if (!W.test(S.bw)) S.bw = DEF.bw; };
+const fromHash = () => { S = ED.hashState("t=", DEF, S); fixW(); };
+fixW();
 fromHash();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let myFonts = [];
@@ -59,7 +61,7 @@ function render() {
     <p style="${at(0)}">Large text gets tighter leading and slightly negative tracking; small text gets a little more room. These defaults are set for you, and every value is exported.</p>
     <h3 style="${at(Math.min(top - 2, 4))}">Hand it off</h3>
     <p style="${at(0)}">Copy the CSS custom properties, a Tailwind theme, SCSS or design tokens — or download a table of pixel sizes for Figma.</p>
-    <p class="acap" style="${at(-2)}">Set in ${S.head} and ${S.body}.</p></div>`;
+    <p class="acap" style="${at(-2)}">Set in ${ED.esc(S.head)} and ${ED.esc(S.body)}.</p></div>`;
   wrap.style.height = Math.ceil(art.scrollHeight * k) + "px";
   // line length (average characters per line of body text)
   const body = st.find((s) => s.i === 0), px = body.at(vw), cpl = Math.round(Math.min(S.measure, vw - 48) / (px * 0.5));
@@ -88,7 +90,7 @@ const EXT = { css: "type-scale.css", tw4: "tailwind-type.css", tw3: "tailwind.co
 
 // ================================================================== controls
 function fontOptions() {
-  const sys = Object.keys(SYSTEM_FONTS).map((f) => `<option>${f}</option>`).join(""), mine = myFonts.length ? `<optgroup label="Your fonts">${myFonts.map((f) => `<option>${f}</option>`).join("")}</optgroup>` : "";
+  const sys = Object.keys(SYSTEM_FONTS).map((f) => `<option>${f}</option>`).join(""), mine = myFonts.length ? `<optgroup label="Your fonts">${myFonts.map((f) => `<option>${ED.esc(f)}</option>`).join("")}</optgroup>` : "";
   for (const id of ["head", "body"]) { $("#" + id).innerHTML = `<optgroup label="System">${sys}</optgroup>${mine}`; $("#" + id).value = S[id]; }
 }
 $("#ratioMin").innerHTML = $("#ratioMax").innerHTML = Object.entries(RATIOS).map(([v, n]) => `<option value="${v}">${v} · ${n}</option>`).join("");

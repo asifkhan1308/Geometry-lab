@@ -48,7 +48,7 @@ try {
   if (!renderer.capabilities.isWebGL2) throw new Error("WebGL 2 is not available");
   holo = new Holo(renderer, { quality: S.scene.quality });
 } catch (err) {
-  statusEl.innerHTML = `<div class="fail"><b>This browser can’t run the foil renderer.</b><span>${String(err.message || err)}. Try a recent Chrome, Edge, Safari or Firefox on a computer with graphics acceleration turned on.</span></div>`;
+  statusEl.innerHTML = `<div class="fail"><b>This browser can’t run the foil renderer.</b><span>${ED.esc(err.message || err)}. Try a recent Chrome, Edge, Safari or Firefox on a computer with graphics acceleration turned on.</span></div>`;
   throw err;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -177,7 +177,6 @@ new ResizeObserver(() => layout()).observe(wrapEl);
 // ---------------------------------------------------------------- motion
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, over: false };
 const pts = new Map(); let pinch0 = 0, zoom0 = 1, last = null, hinted = false;
-const canvasEl = () => renderer.domElement;
 frameEl.addEventListener("contextmenu", (e) => e.preventDefault());
 frameEl.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button,a,.status")) return;
